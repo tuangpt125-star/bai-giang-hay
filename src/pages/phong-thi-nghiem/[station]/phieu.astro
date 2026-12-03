@@ -1,0 +1,98 @@
+---
+import { labStations, stationUrl, type LabStation } from '../../../science/lab-room';
+import { labWorksheets } from '../../../science/lab-worksheets';
+
+export function getStaticPaths() {
+  return labStations.map((station) => ({ params: { station: station.slug }, props: { station } }));
+}
+const { station } = Astro.props as { station: LabStation };
+const worksheet = labWorksheets[station.id];
+---
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Phiếu thực hành: {station.title} · Bài Giảng Hay</title>
+</head>
+<body>
+  <main>
+    <nav aria-label="Thao tác với phiếu">
+      <a href={stationUrl(station)}>← Quay lại trạm</a>
+      <button type="button" data-print-worksheet hidden>In phiếu / Lưu PDF</button>
+    </nav>
+    <article aria-labelledby="worksheet-title">
+      <header>
+        <p class="eyebrow">Phiếu thực hành · {station.subject} {station.grade} · Bài {station.lesson}</p>
+        <h1 id="worksheet-title">{station.title}</h1>
+        <p class="name">Họ tên / Nhóm: <span></span> Lớp: <span></span></p>
+      </header>
+      <section aria-labelledby="predict">
+        <h2 id="predict">1. Dự đoán</h2>
+        <p>{worksheet.predict}</p>
+        <div class="write" aria-hidden="true"></div>
+      </section>
+      <section aria-labelledby="measure">
+        <h2 id="measure">2. Thao tác và ghi số đo</h2>
+        <ol>{worksheet.steps.map((step) => <li>{step}</li>)}</ol>
+        <table aria-label="Bảng để ghi kết quả">
+          <thead><tr>{worksheet.columns.map((column) => <th scope="col">{column}</th>)}</tr></thead>
+          <tbody>{worksheet.rows.map(([label, ...cells]) => <tr><th scope="row">{label}</th>{cells.map((cell) => <td>{cell}</td>)}</tr>)}</tbody>
+        </table>
+      </section>
+      <section aria-labelledby="conclude">
+        <h2 id="conclude">3. Kết luận bằng số liệu</h2>
+        {worksheet.conclusion.map((question) => <div class="question"><p>{question}</p><div class="write" aria-hidden="true"></div><div class="write" aria-hidden="true"></div></div>)}
+      </section>
+      <p class="note">Số liệu trên trạm là giả lập. Phiếu này không thay hướng dẫn làm thí nghiệm thật.</p>
+    </article>
+    <details class="teacher">
+      <summary>Gợi ý đáp án dành cho giáo viên</summary>
+      <ul>{worksheet.teacher.map((item) => <li>{item}</li>)}</ul>
+      <p>Phần này không xuất hiện trên phiếu in, kể cả khi đang mở.</p>
+    </details>
+  </main>
+</body>
+</html>
+<script>
+  const button = document.querySelector<HTMLButtonElement>('[data-print-worksheet]');
+  if (button) {
+    button.hidden = false;
+    button.addEventListener('click', () => window.print());
+  }
+</script>
+<style>
+  :global(body) { margin: 0; background: #eaf1ed; color: #142e29; font: 16px/1.42 system-ui, sans-serif; }
+  main { width: min(47rem, calc(100% - 1.25rem)); margin: 1.1rem auto; }
+  article, .teacher { padding: clamp(.8rem, 3vw, 1.9rem); background: #fff; border: 1px solid #bcd1c6; border-radius: .65rem; }
+  nav { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .4rem; margin-bottom: .7rem; }
+  a { color: #144c3b; }
+  button { padding: .55rem .8rem; border: 1px solid #134d40; border-radius: .35rem; background: #145849; color: #fff; font: inherit; cursor: pointer; min-height: 44px; }
+  .eyebrow { margin: 0; font-weight: 680; }
+  h1 { font-size: clamp(1.6rem, 5vw, 2rem); line-height: 1.1; margin: .25rem 0 .65rem; }
+  h2 { font-size: 1.15rem; margin: .75rem 0 .25rem; }
+  p, ol, ul { margin: .25rem 0 .45rem; }
+  ol, ul { padding-inline-start: 1.35rem; }
+  .name { display: flex; gap: .35rem; align-items: baseline; }
+  .name span { display: inline-block; min-width: 2em; height: 1em; border-bottom: 1px dotted #617971; flex: 1; }
+  .name span:first-of-type { flex: 3; }
+  table { border-collapse: collapse; table-layout: fixed; width: 100%; margin-block: .55rem; }
+  th, td { border: 1px solid #607870; padding: .3rem .35rem; height: 1.42rem; text-align: left; overflow-wrap: anywhere; }
+  thead { background: #eff6f2; }
+  tbody th { font-weight: 550; }
+  .write { height: 1.25rem; border-bottom: 1px dotted #617971; }
+  .question { margin-top: .55rem; }
+  .note { margin-top: .85rem; font-size: .88rem; }
+  .teacher { margin-top: .65rem; padding-block: .65rem; }
+  .teacher summary { cursor: pointer; font-weight: 700; }
+  @media (max-width: 450px) { th, td { font-size: .87rem; padding-inline: .18rem; } }
+  @media print {
+    @page { size: A4; margin: 14mm; }
+    :global(body) { background: #fff; color: #000; font-size: 11pt; }
+    main { width: auto; margin: 0; }
+    nav, .teacher { display: none !important; }
+    article { padding: 0; border: 0; }
+    table, .question, header { break-inside: avoid; }
+    th, td { font-size: 10pt; }
+  }
+</style>
