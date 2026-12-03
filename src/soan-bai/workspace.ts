@@ -82,6 +82,7 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
   };
 
   const unsavedDrafts = new Map<string, Draft>();
+  const draftsProcessingPictures = new Map<string, Draft>();
   const pendingPictures = new WeakMap<Card, symbol>();
   let mode: Mode = 'student';
   let edition: Edition = 'personal';
@@ -130,18 +131,23 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
     };
   }
 
+  function persistDraft(key: string, entry: Draft) {
+    try {
+      localStorage.setItem(key, JSON.stringify(entry));
+      unsavedDrafts.delete(key);
+      if (key === storageKey) saveStatus.textContent = 'Đã lưu trên trình duyệt này.';
+    } catch {
+      unsavedDrafts.set(key, entry);
+      if (key === storageKey) {
+        saveStatus.textContent = 'Trình duyệt không lưu được bản nháp. Các chỉnh sửa chỉ còn trong tab này; hãy lưu PDF trước khi đóng trang.';
+      }
+    }
+  }
+
   function flushSave() {
     if (saveTimer !== undefined) clearTimeout(saveTimer);
     saveTimer = undefined;
-    if (!draft) return;
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(draft));
-      unsavedDrafts.delete(storageKey);
-      saveStatus.textContent = 'Đã lưu trên trình duyệt này.';
-    } catch {
-      unsavedDrafts.set(storageKey, draft);
-      saveStatus.textContent = 'Trình duyệt không lưu được bản nháp. Các chỉnh sửa chỉ còn trong tab này; hãy lưu PDF trước khi đóng trang.';
-    }
+    if (draft) persistDraft(storageKey, draft);
   }
 
   function scheduleSave() {
@@ -232,9 +238,13 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
     storageKey = storagePrefix + lesson.value + ':' + mode + (isSample ? ':sample' : '');
     const initial = startingDraft();
     const unsaved = unsavedDrafts.get(storageKey);
+    const processing = draftsProcessingPictures.get(storageKey);
     if (unsaved) {
       draft = unsaved;
       saveStatus.textContent = 'Các chỉnh sửa chưa lưu chỉ còn trong tab này.';
+    } else if (processing) {
+      draft = processing;
+      saveStatus.textContent = 'Bản nháp sẽ được lưu trên trình duyệt này.';
     } else {
       try {
         const saved = localStorage.getItem(storageKey);
@@ -349,6 +359,7 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
   imageInput.addEventListener('change', async () => {
     const file = imageInput.files?.[0];
     if (!file) return;
+    const targetKey = storageKey;
     const targetDraft = draft;
     const card = draft.cards[active];
     pendingPictures.delete(card);
@@ -359,11 +370,16 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
     }
     const task = Symbol();
     pendingPictures.set(card, task);
+    draftsProcessingPictures.set(targetKey, targetDraft);
     fileStatus.textContent = 'Đang xử lí ảnh…';
     try {
       const image = await imageFromFile(file);
-      if (pendingPictures.get(card) !== task || draft !== targetDraft || !draft.cards.includes(card)) return;
+      if (pendingPictures.get(card) !== task || !targetDraft.cards.includes(card)) return;
       card.image = image;
+      if (draft !== targetDraft) {
+        persistDraft(targetKey, targetDraft);
+        return;
+      }
       if (draft.cards[active] === card) {
         showPictureControls(card);
         renderPreview();
@@ -376,6 +392,9 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
       }
     } finally {
       if (pendingPictures.get(card) === task) pendingPictures.delete(card);
+      if (draftsProcessingPictures.get(targetKey) === targetDraft && !targetDraft.cards.some((entry) => pendingPictures.has(entry))) {
+        draftsProcessingPictures.delete(targetKey);
+      }
     }
   });
   find('remove-image').addEventListener('click', () => {

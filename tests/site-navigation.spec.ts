@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 
@@ -68,7 +68,7 @@ test('mọi liên kết nội bộ trong bản dựng đến được trang, t�
   expect([...errors], 'Liên kết nội bộ hỏng trong bản dựng').toEqual([]);
 });
 
-test('ảnh đang xử lí được lưu vào đúng slide khi chuyển sang slide khác', async ({ page }) => {
+async function startDeferredPicture(page: Page, url: string) {
   await page.addInitScript(() => {
     window.Image = class extends Image {
       set src(url: string) {
@@ -76,21 +76,43 @@ test('ảnh đang xử lí được lưu vào đúng slide khi chuyển sang sli
       }
     };
   });
-  await page.goto(`${prefix}soan-bai/`);
-  const slides = page.getByRole('navigation', { name: 'Chọn phần soạn' });
-  const first = slides.getByRole('button', { name: 'Slide 1', exact: true });
-  const second = slides.getByRole('button', { name: 'Slide 2', exact: true });
-  const image = page.locator('[data-preview] [data-output-image]');
+  await page.goto(url);
   await page.getByLabel('Thêm ảnh minh họa').setInputFiles({
     name: 'slide.png', mimeType: 'image/png',
     buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aFioAAAAASUVORK5CYII=', 'base64'),
   });
   await expect(page.locator('[data-file-status]')).toHaveText('Đang xử lí ảnh…');
+}
+
+test('ảnh đang xử lí được lưu vào đúng slide khi chuyển sang slide khác', async ({ page }) => {
+  await startDeferredPicture(page, `${prefix}soan-bai/`);
+  const slides = page.getByRole('navigation', { name: 'Chọn phần soạn' });
+  const first = slides.getByRole('button', { name: 'Slide 1', exact: true });
+  const second = slides.getByRole('button', { name: 'Slide 2', exact: true });
+  const image = page.locator('[data-preview] [data-output-image]');
   await second.click();
   await page.evaluate(() => window.dispatchEvent(new Event('test-release-image')));
   await expect(page.locator('[data-save-status]')).toHaveText('Đã lưu trên trình duyệt này.');
   await expect(image).toBeHidden();
   await first.click();
+  await expect(image).toBeVisible();
+  await page.reload();
+  await expect(image).toBeVisible();
+});
+
+test('chuyển sang bài mẫu khi ảnh đang xử lí vẫn lưu đúng bản đang soạn', async ({ page }) => {
+  await startDeferredPicture(page, `${prefix}soan-bai/?bai=8-5`);
+  const image = page.locator('[data-preview] [data-output-image]');
+  const showSample = page.getByRole('button', { name: 'Dùng bài mẫu', exact: true });
+  const showDraft = page.getByRole('button', { name: 'Về bản đang soạn', exact: true });
+  await showSample.click();
+  await showDraft.click();
+  await expect(page.locator('[data-file-status]')).toHaveText('Đang xử lí ảnh…');
+  await showSample.click();
+  await page.evaluate(() => window.dispatchEvent(new Event('test-release-image')));
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('bai-giang-hay:soan-bai:v1:8-5:student'))).toContain('data:image/');
+  await expect(image).toBeHidden();
+  await showDraft.click();
   await expect(image).toBeVisible();
   await page.reload();
   await expect(image).toBeVisible();
