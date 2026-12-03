@@ -97,6 +97,40 @@ test('bảng khối lượng riêng chỉ rõ mẫu chưa nhập và mẫu cần
   await expect(form.locator('[aria-invalid="true"]')).toHaveCount(0);
 });
 
+test('đồ thị xe giữ thời điểm khi đổi thẻ và ghi được cặp số đang xem', async ({ page }) => {
+  const start = new Date('2026-01-01T00:00:00Z');
+  await page.clock.install({ time: start });
+  await page.clock.pauseAt(new Date(start.getTime() + 60_000));
+  await page.goto(`${prefix}ket-noi-tri-thuc/lop-7/khoa-hoc-tu-nhien/do-thi-quang-duong-thoi-gian/`);
+  const simulation = page.getByRole('region', { name: 'Xe chạy và đồ thị quãng đường – thời gian' });
+  const play = simulation.getByRole('button', { name: 'Chạy', exact: true });
+  const slider = simulation.getByRole('slider', { name: 'Thời điểm' });
+  await play.click();
+  await page.clock.runFor(5_000);
+  await expect(slider).toHaveAttribute('aria-valuetext', '5,0 s, đã đi 8,0 m');
+  await page.evaluate(() => {
+    Object.defineProperty(document, 'hidden', { configurable: true, value: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await page.clock.fastForward(10_000);
+  await expect(play).toBeVisible();
+  await expect(slider).toHaveAttribute('aria-valuetext', '5,0 s, đã đi 8,0 m');
+  await page.evaluate(() => {
+    Reflect.deleteProperty(document, 'hidden');
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  const record = simulation.getByRole('button', { name: 'Ghi số đo hiện tại' });
+  await record.click();
+  await play.click();
+  await page.clock.runFor(2_500);
+  await simulation.getByRole('button', { name: 'Tạm dừng' }).click();
+  await record.click();
+  await expect(simulation.locator('tbody td:last-child')).toHaveText([
+    'Thời gian 5,0 s · Quãng đường 8,0 m',
+    'Thời gian 7,5 s · Quãng đường 10,0 m',
+  ]);
+});
+
 test('mọi liên kết nội bộ trong bản dựng đến được trang, tệp hoặc mục trong trang', async ({ page }, info) => {
   test.skip(info.project.name !== 'projector-4x3', 'Kiểm tra HTML tĩnh chỉ cần chạy một lần.');
   const files = indexFiles(dist);
