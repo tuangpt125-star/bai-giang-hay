@@ -53,6 +53,7 @@ for (const station of stations) {
   assert(screen.includes('data-lab-project-questions') &&
     (screen.match(/data-lab-classroom-question="[0-2]"/g) ?? []).length === 3,
     station + ' thiếu ba câu hỏi trình chiếu.');
+  assert(screen.includes('data-lab-copy-button'), station + ' thiếu nút sao chép số liệu.');
   const worksheet = station + '/phieu';
   const answer = station + '/dap-an';
   link(root, station);

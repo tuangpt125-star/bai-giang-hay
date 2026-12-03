@@ -1,0 +1,80 @@
+<div class="lab-copy" data-lab-copy>
+  <button type="button" class="lab-copy-button" data-lab-copy-button disabled>Sao chép số liệu</button>
+  <span class="lab-copy-status" data-lab-copy-status role="status"></span>
+  <label class="lab-copy-fallback" data-lab-copy-fallback hidden>
+    Bảng số liệu để sao chép thủ công
+    <textarea data-lab-copy-text rows="4" readonly></textarea>
+  </label>
+</div>
+<script>
+  const clean = (value: string | null) => (value ?? '').replace(/\s+/g, ' ').trim();
+  const values = (row: HTMLTableRowElement) => Array.from(row.cells, (cell) => clean(cell.textContent));
+
+  for (const control of document.querySelectorAll<HTMLElement>('[data-lab-copy]')) {
+    const notebook = control.closest('[data-lab-notebook]');
+    const table = notebook?.querySelector<HTMLTableElement>('table');
+    if (!table) continue;
+    const button = control.querySelector<HTMLButtonElement>('[data-lab-copy-button]')!;
+    const status = control.querySelector<HTMLElement>('[data-lab-copy-status]')!;
+    const fallback = control.querySelector<HTMLLabelElement>('[data-lab-copy-fallback]')!;
+    const text = control.querySelector<HTMLTextAreaElement>('[data-lab-copy-text]')!;
+    const recorded = () => [...table.querySelectorAll<HTMLTableRowElement>('tbody tr[data-lab-observed]')];
+    let generation = 0;
+
+    function refresh() {
+      ++generation;
+      button.disabled = recorded().length === 0;
+      status.textContent = '';
+      fallback.hidden = true;
+      text.value = '';
+    }
+
+    function expose(tsv: string) {
+      fallback.hidden = false;
+      text.value = tsv;
+      status.textContent = 'Không tự chép được. Hãy chọn và sao chép nội dung trong ô bên dưới.';
+      if (text.getClientRects().length) {
+        text.scrollIntoView({ block: 'nearest' });
+        text.focus({ preventScroll: true });
+        text.select();
+      }
+    }
+
+    button.addEventListener('click', async () => {
+      const rows = recorded();
+      const header = table.tHead?.rows[0];
+      if (!header || !rows.length) return;
+
+      // Clipboard uses tab-separated columns, ready to paste into a spreadsheet.
+      const context = clean(table.dataset.labCopyContext ?? '');
+      const columns = context ? ['Yếu tố', ...values(header)] : values(header);
+      const records = rows.map((row) => context ? [context, ...values(row)] : values(row));
+      const tsv = [columns, ...records].map((row) => row.join('\t')).join('\n');
+      const operation = ++generation;
+      fallback.hidden = true;
+      text.value = '';
+      status.textContent = '';
+      try {
+        await navigator.clipboard.writeText(tsv);
+        if (operation !== generation) return;
+        status.textContent = 'Đã sao chép ' + rows.length + ' dòng số liệu. Có thể dán vào bảng tính.';
+      } catch {
+        if (operation === generation) expose(tsv);
+      }
+    });
+    new MutationObserver(refresh).observe(table, {
+      subtree: true, childList: true, attributes: true, attributeFilter: ['data-lab-copy-context'],
+    });
+    refresh();
+  }
+</script>
+<style>
+  .lab-copy { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .65rem; min-width: 0; margin-block: .35rem; }
+  .lab-copy-button { min-height: 44px; border: 1px solid #74a296; border-radius: .45rem; padding: .4rem .7rem; background: #eaf7f1; color: #10483c; font: inherit; font-weight: 700; cursor: pointer; }
+  .lab-copy-button:disabled { opacity: .55; cursor: not-allowed; }
+  .lab-copy-button:focus-visible, textarea:focus-visible { outline: 3px solid #966317; outline-offset: 2px; }
+  .lab-copy-status { color: #31574e; font-size: .89em; }
+  .lab-copy-fallback { flex-basis: 100%; }
+  .lab-copy-fallback[hidden] { display: none; }
+  textarea { display: block; box-sizing: border-box; width: 100%; margin-top: .25rem; padding: .45rem; border: 1px solid #87a69d; border-radius: .3rem; background: #fff; color: #153b32; font: .92em/1.5 ui-monospace,monospace; }
+</style>

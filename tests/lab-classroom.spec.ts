@@ -17,9 +17,15 @@ async function ask(page: Page, stage: number) {
 
 async function prepare(page: Page, slug: string) {
   // Deterministically exercise the viewport dialog when the browser rejects native fullscreen.
-  await page.addInitScript(() => {
+  await page.addInitScript((blockClipboard) => {
     Element.prototype.requestFullscreen = () => Promise.reject(new Error('Fullscreen unavailable in this test'));
-  });
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {
+      async writeText(value: string) {
+        if (blockClipboard) throw new Error('Clipboard permission unavailable in this test');
+        document.documentElement.dataset.clipboardForTest = value;
+      },
+    } });
+  }, slug === 'thu-ph');
   await page.goto(room + slug + '/');
   await page.locator('[data-lab-project]').click();
   await expect(page.locator('[data-lab-projection]')).toBeVisible();
@@ -33,10 +39,22 @@ async function closeup(page: Page) {
   await expect(page.locator('[data-lab-ui]')).toBeVisible();
 }
 
-async function finish(page: Page, record: string) {
+async function finish(page: Page, record: string, snippet: string, blocked = false) {
   const notebook = page.getByRole('button', { name: 'Sổ đo', exact: true });
   await notebook.click();
   await expect(page.locator('[data-lab-notebook] table')).toContainText(record);
+  const copy = page.getByRole('button', { name: 'Sao chép số liệu', exact: true });
+  await copy.click();
+  if (blocked) {
+    const text = page.locator('[data-lab-copy-text]');
+    await expect(text).toBeVisible();
+    await expect(text).toHaveValue(snippet);
+    await expect(text).toBeFocused();
+  } else {
+    await expect(page.locator('[data-lab-copy-status]')).toContainText('Đã sao chép 1 dòng');
+    await expect(page.locator('html')).toHaveAttribute('data-clipboard-for-test', snippet);
+  }
+  expect(snippet).not.toContain('Chưa ghi');
   await ask(page, 2);
   await notebook.click();
   await expect(page.locator('[data-lab-notebook] table')).toContainText(record);
@@ -61,7 +79,10 @@ test('Thu khí: không mất lượt đo khi đang chạy và chuyển sang câu
   await page.locator('[data-rate-ml]').fill('12');
   await page.locator('[data-rate-seconds]').fill('29');
   await page.locator('[data-rate-read] button').click();
-  await finish(page, '29');
+  await finish(page, '29', 'Yếu tố\tMẫu\tĐiều kiện\tThời gian\nNồng độ\tB\tNồng độ acid cao hơn\t29 giây');
+  await page.locator('[data-rate-factor]').selectOption('temperature');
+  await expect(page.locator('[data-lab-copy-button]')).toBeDisabled();
+  await expect(page.locator('[data-rate-export]')).toBeEnabled();
 });
 
 test('pH: giữ mẫu và que đã nhúng khi mở câu hỏi', async ({ page }) => {
@@ -76,7 +97,7 @@ test('pH: giữ mẫu và que đã nhúng khi mở câu hỏi', async ({ page })
   await page.locator('[data-ph-read] input[value="2"]').check();
   await page.locator('[data-ph-group]').selectOption('Acid');
   await page.locator('[data-ph-read] button').click();
-  await finish(page, 'Nước chanh');
+  await finish(page, 'Nước chanh', 'Mẫu\tpH gần đúng\tMôi trường\nNước chanh\t2\tAcid', true);
 });
 
 test('Đòn bẩy: giữ lực đã chọn và sổ đo khi đổi màn', async ({ page }) => {
@@ -86,7 +107,9 @@ test('Đòn bẩy: giữ lực đã chọn và sổ đo khi đổi màn', async 
   await closeup(page);
   await expect(page.locator('[data-lever-trial]')).toContainText('cân bằng');
   await page.locator('[data-lever-log]').click();
-  await finish(page, 'Cân bằng');
+  await finish(page, 'Cân bằng', 'Tải (N)\tTải cách O (cm)\tLực tay (N)\tTay cách O (cm)\tXu hướng từ ngang\n18\t20\t9\t40\tCân bằng');
+  await page.reload();
+  await expect(page.locator('[data-lab-copy-button]')).toBeEnabled();
 });
 
 test('Bộ in chỉ hiện trạm đã chọn và không trộn đáp án vào phiếu học sinh', async ({ page }) => {

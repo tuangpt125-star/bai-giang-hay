@@ -1,4 +1,5 @@
 ---
+import LabCopyNotebook from './LabCopyNotebook.astro';
 import LabPresentation from './LabPresentation.astro';
 import RateBench from './RateBench.astro';
 import { rateFactors, rateTargetMl } from '../science/rate-investigation';
@@ -58,7 +59,7 @@ import { rateFactors, rateTargetMl } from '../science/rate-investigation';
     </div>
     <section class="rate-panel rate-notebook" id="rate-project-notebook" data-lab-notebook aria-labelledby="rate-evidence">
       <h3 id="rate-evidence">4. So sánh và kết luận</h3>
-      <table>
+      <table data-rate-copy-table>
         <caption>Thời gian để thu {rateTargetMl} mL khí</caption>
         <thead><tr><th scope="col">Mẫu</th><th scope="col">Điều kiện</th><th scope="col">Thời gian</th></tr></thead>
         <tbody data-rate-rows></tbody>
@@ -74,6 +75,7 @@ import { rateFactors, rateTargetMl } from '../science/rate-investigation';
         <p role="status" data-rate-quiz-feedback></p>
       </div>
       <p data-rate-explanation hidden></p>
+      <LabCopyNotebook />
       <button class="rate-export" type="button" data-rate-export disabled>Tải bảng kết quả (CSV)</button>
       <button class="rate-export" type="button" data-rate-clear disabled>Xóa sổ đo…</button>
       <div class="rate-clear-confirm" data-rate-clear-box hidden>
@@ -255,6 +257,7 @@ import { rateFactors, rateTargetMl } from '../science/rate-investigation';
     function renderNotebook() {
       const item = rateFactors[factor];
       const results = notes.get(factor);
+      el<HTMLTableElement>('copy-table').dataset.labCopyContext = item.label;
       const rows = rateTrials.map((key) => {
         const row = document.createElement('tr');
         const th = document.createElement('th');
@@ -263,6 +266,7 @@ import { rateFactors, rateTargetMl } from '../science/rate-investigation';
         row.append(th);
         row.insertCell().textContent = item.trials[key].label;
         row.insertCell().textContent = results?.[key] === undefined ? 'Chưa ghi' : results[key] + ' giây';
+        row.toggleAttribute('data-lab-observed', results?.[key] !== undefined);
         return row;
       });
       el('rows').replaceChildren(...rows);

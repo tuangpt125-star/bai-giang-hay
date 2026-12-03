@@ -7,6 +7,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: lesson-check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 jobs:
   check-downloads:
     runs-on: ubuntu-latest
@@ -23,5 +27,14 @@ jobs:
       - run: npm run build
       - run: npm run check:downloads
       - run: npm run check:lab-routes
-      - run: npx playwright install --with-deps chromium
+      - name: Select browser for UI tests
+        timeout-minutes: 5
+        run: |
+          chrome="$(command -v google-chrome || command -v google-chrome-stable || true)"
+          if [ -n "$chrome" ] && [ -x "$chrome" ]; then
+            "$chrome" --version
+            printf 'PLAYWRIGHT_CHROMIUM_EXECUTABLE=%s\n' "$chrome" >> "$GITHUB_ENV"
+          else
+            npx playwright install --with-deps chromium
+          fi
       - run: npm run test:browser
