@@ -42,8 +42,9 @@ const science = scienceLesson(book.grade, lesson.number);
 const keyId = book.grade + '-' + lesson.number;
 const hasReading = Boolean(Content || science);
 const allHeadings: MarkdownHeading[] = reading?.headings ?? [];
+const detailed = Boolean(entry?.data.detailed && Content);
 const headings = science ? [
-  { slug: 'kien-thuc', text: 'Kiến thức trong bài' },
+  ...(detailed ? allHeadings.filter((heading) => heading.depth === 2) : [{ slug: 'kien-thuc', text: 'Kiến thức trong bài' }]),
   { slug: 'thuc-hanh-truc-quan', text: 'Thực hành trực quan' },
   { slug: 'tu-kiem-tra', text: 'Tự kiểm tra' },
 ] : allHeadings.filter((heading) => heading.depth === 2);
@@ -68,6 +69,7 @@ const pages = lesson.pages[0] === lesson.pages[1] ? lesson.pages[0] : lesson.pag
         <h1>{lesson.title}</h1>
         <p class="reading-meta">Bài {lesson.number} <span aria-hidden="true">·</span> SGK trang {pages}</p>
         <div class="hero-actions">
+          {detailed && <a class="workspace-link" href="#kien-thuc">Đọc bài đầy đủ</a>}
           {hasReading && <a class="workspace-link" href="#thuc-hanh-truc-quan">Mở thí nghiệm</a>}
           <a class="workspace-link" href={lessonWorkspaceUrl(book, lesson)}>Soạn giáo án hoặc slide cho bài này</a>
         </div>
@@ -75,7 +77,7 @@ const pages = lesson.pages[0] === lesson.pages[1] ? lesson.pages[0] : lesson.pag
           <section class="lesson-downloads" aria-labelledby="lesson-downloads-title">
             <h2 id="lesson-downloads-title">Tài liệu Bài {lesson.number}</h2>
             <MaterialDownloads materials={materials} lessonNumber={lesson.number} />
-            <p>Phiếu có đáp án ở trang 2. Chỉ in trang 1 để phát cho học sinh.</p>
+            <p>{detailed && "Slide dùng để trình chiếu; phần bài đầy đủ ở bên dưới. "}Phiếu có đáp án ở trang 2. Chỉ in trang 1 để phát cho học sinh.</p>
           </section>
         )}
       </div>
@@ -96,7 +98,8 @@ const pages = lesson.pages[0] === lesson.pages[1] ? lesson.pages[0] : lesson.pag
             </details>
           </nav>
           <article class="lesson-text">
-            {science ? <ScienceReading keyId={keyId} data={science} book={book} /> : Content && <Content />}
+            {detailed && Content && <div id="kien-thuc" data-detailed-reading><Content /></div>}
+            {science ? <ScienceReading keyId={keyId} data={science} book={book} supplementOnly={detailed} /> : !detailed && Content && <Content />}
           </article>
         </>
       ) : (

@@ -32,6 +32,10 @@ Bản xem riêng tư chứa các bài đọc HTML cùng hình và bảng trong b
 
 [Nguồn mục lục lớp 7](https://sachdientu.nxbgd.vn/thu-vien-so/doc-sach/shs-khoa-hoc-tu-nhien.4492017677) · [Nguồn mục lục lớp 8](https://online.pubhtml5.com/ngvcn/wlly/#p=5)
 
+## Bài đọc theo sách giáo khoa
+
+Bài 5–6 Hóa 8 có bản đọc chi tiết tự biên soạn, gồm toàn bộ mạch kiến thức cốt lõi, ví dụ từng bước, luyện tập có lời giải và gợi ý dạy. Các mục đối chiếu từng trang nằm trong [bảng rà soát nội dung](docs/coverage-hoa-8.md). Không dùng slide hay phiếu rút gọn để thay bản bài dạy hoặc chép nguyên văn sách.
+
 ## Mở bài mẫu trong Soạn bài
 
 Chọn Bài 5 hoặc 6 Hóa 8 rồi bấm **Dùng bài mẫu**. Mỗi bài có mẫu slide và giáo án. Bản mẫu chỉnh sửa được lưu riêng theo từng bài và chế độ trên trình duyệt đang dùng. **Về bản đang soạn** mở lại bản nháp cũ mà không ghi đè.
