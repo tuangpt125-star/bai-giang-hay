@@ -1,0 +1,86 @@
+---
+import { labStations, stationUrl, type LabStation } from '../../../science/lab-room';
+import { labWorksheets } from '../../../science/lab-worksheets';
+import { labAnswerKeys } from '../../../science/lab-answer-keys';
+
+export function getStaticPaths() {
+  return labStations.map((station) => ({ params: { station: station.slug }, props: { station } }));
+}
+const { station } = Astro.props as { station: LabStation };
+const worksheet = labWorksheets[station.id];
+const answer = labAnswerKeys[station.id];
+---
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Đáp án giáo viên: {station.title} · Bài Giảng Hay</title>
+</head>
+<body>
+  <main>
+    <nav aria-label="Thao tác với đáp án">
+      <a href={stationUrl(station) + 'phieu/'}>← Phiếu học sinh</a>
+      <button type="button" data-print-key hidden>In đáp án / Lưu PDF</button>
+    </nav>
+    <article aria-labelledby="key-title">
+      <header>
+        <p class="eyebrow">Đáp án giáo viên · {station.subject} {station.grade} · Bài {station.lesson}</p>
+        <h1 id="key-title">{station.title}</h1>
+        <p>Dùng để đối chiếu sau khi học sinh ghi xong phiếu.</p>
+      </header>
+      <section aria-labelledby="key-table">
+        <h2 id="key-table">1. Bảng kết quả mẫu</h2>
+        <table aria-label="Bảng kết quả mẫu">
+          <thead><tr>{worksheet.columns.map((column) => <th scope="col">{column}</th>)}</tr></thead>
+          <tbody>{answer.rows.map(([label, ...cells]) => <tr><th scope="row">{label}</th>{cells.map((cell) => <td>{cell}</td>)}</tr>)}</tbody>
+        </table>
+      </section>
+      <section aria-labelledby="key-conclude">
+        <h2 id="key-conclude">2. Cách kết luận</h2>
+        <ul>{worksheet.teacher.map((item) => <li>{item}</li>)}</ul>
+      </section>
+      <section aria-labelledby="key-rubric">
+        <h2 id="key-rubric">3. Gợi ý chấm theo thang 10</h2>
+        <ul>{answer.rubric.map(([points, criterion]) => <li><strong>{points} điểm:</strong> {criterion}</li>)}</ul>
+      </section>
+      <p class="misconception"><strong>Lỗi dễ gặp:</strong> {answer.misconception}</p>
+    </article>
+  </main>
+</body>
+</html>
+<script>
+  const button = document.querySelector<HTMLButtonElement>('[data-print-key]');
+  if (button) {
+    button.hidden = false;
+    button.addEventListener('click', () => window.print());
+  }
+</script>
+<style>
+  :global(body) { margin: 0; background: #eaf1ed; color: #142e29; font: 16px/1.42 system-ui, sans-serif; }
+  main { width: min(47rem, calc(100% - 1.25rem)); margin: 1.1rem auto; }
+  article { padding: clamp(.8rem, 3vw, 1.9rem); background: #fff; border: 1px solid #bcd1c6; border-radius: .65rem; }
+  nav { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .4rem; margin-bottom: .7rem; }
+  a { color: #144c3b; }
+  button { padding: .55rem .8rem; border: 1px solid #134d40; border-radius: .35rem; background: #145849; color: #fff; font: inherit; cursor: pointer; min-height: 44px; }
+  .eyebrow { margin: 0; font-weight: 750; }
+  h1 { font-size: clamp(1.6rem, 5vw, 2rem); line-height: 1.1; margin: .25rem 0 .65rem; }
+  h2 { font-size: 1.15rem; margin: .75rem 0 .25rem; }
+  p, ul { margin: .25rem 0 .45rem; }
+  ul { padding-inline-start: 1.3rem; }
+  li + li { margin-top: .24rem; }
+  table { border-collapse: collapse; table-layout: fixed; width: 100%; margin-block: .55rem; }
+  th, td { border: 1px solid #607870; padding: .3rem .35rem; text-align: left; overflow-wrap: anywhere; }
+  thead { background: #eff6f2; }
+  .misconception { margin-top: .85rem; border-left: 3px solid #947327; padding-left: .65rem; }
+  @media (max-width: 450px) { th, td { font-size: .87rem; padding-inline: .18rem; } }
+  @media print {
+    @page { size: A4; margin: 14mm; }
+    :global(body) { background: #fff; color: #000; font-size: 11pt; }
+    main { width: auto; margin: 0; }
+    nav { display: none !important; }
+    article { padding: 0; border: 0; }
+    table, section, header { break-inside: avoid; }
+    th, td { font-size: 10pt; }
+  }
+</style>

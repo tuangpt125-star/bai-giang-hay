@@ -49,6 +49,7 @@ const worksheet = labWorksheets[station.id];
     <details class="teacher">
       <summary>Gợi ý đáp án dành cho giáo viên</summary>
       <ul>{worksheet.teacher.map((item) => <li>{item}</li>)}</ul>
+      <p><a href={stationUrl(station) + 'dap-an/'}>Mở bản đáp án in riêng và thang chấm</a></p>
       <p>Phần này không xuất hiện trên phiếu in, kể cả khi đang mở.</p>
     </details>
   </main>
