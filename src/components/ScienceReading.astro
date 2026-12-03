@@ -1,13 +1,13 @@
 ---
 import ScienceLab from './ScienceLab.astro';
 import LabStation from './LabStation.astro';
-import { inlineStation, stationUrl } from '../science/lab-room';
+import { relatedLabStation, stationUrl } from '../science/lab-room';
 import type { ScienceLesson } from '../science/lesson';
 import type { Book } from '../book';
 
 interface Props { keyId: string; data: ScienceLesson; book: Book; supplementOnly?: boolean }
 const { keyId, data, book, supplementOnly = false } = Astro.props;
-const station = inlineStation(book, keyId);
+const station = relatedLabStation(book, keyId);
 ---
 {!supplementOnly && (
   <>
@@ -21,10 +21,17 @@ const station = inlineStation(book, keyId);
     ))}
   </>
 )}
-{station ? <>
+{station?.inline ? <>
   <LabStation station={station} />
   <p><a href={stationUrl(station)}>Mở trạm này trong Phòng thí nghiệm ảo</a></p>
-</> : <ScienceLab keyId={keyId} data={data} />}
+</> : <>
+  {station && <aside class="callout" aria-label="Thực hành bổ sung">
+    <strong>Thực hành bổ sung · {station.minutes}</strong>
+    <p>{station.skill}{'lessonBridge' in station && ' ' + station.lessonBridge}</p>
+    <a href={stationUrl(station)}>Mở trạm {station.title.toLocaleLowerCase('vi')}</a>
+  </aside>}
+  <ScienceLab keyId={keyId} data={data} />
+</>}
 <h2 id="tu-kiem-tra">Tự kiểm tra</h2>
 <p>{data.question}</p>
 <details class="lesson-answer">
