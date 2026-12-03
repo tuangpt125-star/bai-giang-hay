@@ -160,6 +160,16 @@ const questions = classroomQuestions[labId];
   :global(.lesson-text) .lab-classroom-label { color: #29584c; font-size: .8em; font-weight: 800; margin: 0 0 .65rem; }
   :global(.lesson-text) .lab-classroom-question { margin: 0; font: 720 clamp(1.55rem,3.7vw,3.3rem)/1.2 system-ui,sans-serif; }
   :global(.lesson-text) .lab-classroom-note { color: #36504b; font-size: .88em; margin: .75rem 0 0; }
+  @media (max-width: 550px) {
+    .lab-projection-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .4rem; padding: .48rem .62rem; }
+    .lab-projection-bar > div { grid-row: 1; grid-column: 1; min-width: 0; }
+    .lab-projection-bar .lab-projection-close { grid-row: 1; grid-column: 2; }
+    .lab-projection-bar nav { grid-row: 2; grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .24rem; }
+    .lab-projection-bar nav button { min-width: 0; padding: .25rem .18rem; font-size: .84rem; line-height: 1.15; }
+    .lab-projection-bar kbd, :global(.lesson-text) .lab-projection-kicker { display: none; }
+    .lab-classroom-stages { gap: .3rem; }
+    .lab-classroom-stages button { padding-inline: .55rem; font-size: .88rem; }
+  }
   .lab-projection[data-view=closeup] .lab-projection-kicker { display: none; }
   .lab-projection[data-view=closeup] .lab-projection-body { max-width: 100%; padding-block-start: .4rem; }
   .lab-projection[data-view=closeup] :global([data-lab-workbench]) { grid-template-columns: minmax(0, 1fr); }
