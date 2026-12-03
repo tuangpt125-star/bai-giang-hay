@@ -1,0 +1,13 @@
+---
+interface Props { part: 'prediction' | 'conclusion' }
+const { part } = Astro.props;
+const lines = part === 'prediction' ? 2 : 3;
+---
+<div class="writing-lines" data-writing-lines={part} aria-hidden="true">
+  {Array.from({ length: lines }, () => <div class="writing-line"></div>)}
+</div>
+<style>
+  .writing-lines { break-inside: avoid; }
+  .writing-line { height: 1.35rem; border-bottom: 1px dotted #617971; }
+  @media print { .writing-line { height: 6.5mm; } }
+</style>

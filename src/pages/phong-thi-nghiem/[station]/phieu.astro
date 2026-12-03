@@ -1,5 +1,6 @@
 ---
 import { labStations, stationUrl, type LabStation } from '../../../science/lab-room';
+import LabWritingLines from '../../../components/LabWritingLines.astro';
 import { labWorksheets } from '../../../science/lab-worksheets';
 
 export function getStaticPaths() {
@@ -30,7 +31,7 @@ const worksheet = labWorksheets[station.id];
       <section aria-labelledby="predict">
         <h2 id="predict">1. Dự đoán</h2>
         <p>{worksheet.predict}</p>
-        <div class="write" aria-hidden="true"></div>
+        <LabWritingLines part="prediction" />
       </section>
       <section aria-labelledby="measure">
         <h2 id="measure">2. Thao tác và ghi số đo</h2>
@@ -42,7 +43,7 @@ const worksheet = labWorksheets[station.id];
       </section>
       <section aria-labelledby="conclude">
         <h2 id="conclude">3. Kết luận bằng số liệu</h2>
-        {worksheet.conclusion.map((question) => <div class="question"><p>{question}</p><div class="write" aria-hidden="true"></div><div class="write" aria-hidden="true"></div></div>)}
+        {worksheet.conclusion.map((question) => <div class="question"><p>{question}</p><LabWritingLines part="conclusion" /></div>)}
       </section>
       <p class="note">Số liệu trên trạm là giả lập. Phiếu này không thay hướng dẫn làm thí nghiệm thật.</p>
     </article>
@@ -81,7 +82,6 @@ const worksheet = labWorksheets[station.id];
   th, td { border: 1px solid #607870; padding: .3rem .35rem; height: 1.42rem; text-align: left; overflow-wrap: anywhere; }
   thead { background: #eff6f2; }
   tbody th { font-weight: 550; }
-  .write { height: 1.25rem; border-bottom: 1px dotted #617971; }
   .question { margin-top: .55rem; }
   .note { margin-top: .85rem; font-size: .88rem; }
   .teacher { margin-top: .65rem; padding-block: .65rem; }
