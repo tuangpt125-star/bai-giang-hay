@@ -15,7 +15,7 @@ const backdrop = import.meta.env.BASE_URL + 'images/ban-thi-nghiem-nen.webp';
   <LabPresentation labId="ph" title="Thử pH bằng giấy chỉ thị" instruction="So màu giấy với bảng chuẩn mô phỏng">
     <div data-ph-ui hidden>
       <div class="ph-layout" id="ph-project-workbench" data-lab-workbench>
-        <section class="ph-panel ph-setup" aria-labelledby="ph-setup">
+        <section class="ph-panel ph-setup" data-lab-closeup-hide aria-labelledby="ph-setup">
           <h3 id="ph-setup">1. Chuẩn bị mẫu</h3>
           <label for="ph-sample">Chọn mẫu chất lỏng</label>
           <select id="ph-sample" data-ph-sample>
@@ -30,9 +30,9 @@ const backdrop = import.meta.env.BASE_URL + 'images/ban-thi-nghiem-nen.webp';
           <p class="ph-hint">Dùng một que giấy mới cho mỗi mẫu. Nếu dùng lại giấy đã đổi màu, em không thể tin số đo tiếp theo.</p>
         </section>
         <section class="ph-panel ph-observe" aria-labelledby="ph-observe">
-          <h3 id="ph-observe">2. Thử giấy và so màu</h3>
+          <h3 id="ph-observe" data-lab-closeup-hide>2. Thử giấy và so màu</h3>
           <p data-ph-active>Chưa có mẫu trên bàn.</p>
-          <p class="ph-hint ph-quick">Kéo giấy từ hộp vào cốc, nhấc lên và đặt cạnh bảng màu. Hoặc bấm vào giấy rồi bấm chỗ đặt.</p>
+          <p class="ph-hint ph-quick" data-lab-closeup-hide>Kéo giấy từ hộp vào cốc, nhấc lên và đặt cạnh bảng màu. Hoặc bấm vào giấy rồi bấm chỗ đặt.</p>
           <div class="ph-scene" data-ph-stage data-phase="empty">
             <svg viewBox="0 0 460 239" aria-hidden="true" focusable="false" data-ph-drawing>
               <defs>
@@ -401,4 +401,12 @@ const backdrop = import.meta.env.BASE_URL + 'images/ban-thi-nghiem-nen.webp';
   :global(.lab-projection) .ph-swatch .ph-color { height: 1.4rem; }
   @media(max-width: 820px) { .ph-layout { grid-template-columns: minmax(0,1fr); } }
   @media(max-width: 699px) { :global(.lab-projection) .ph-layout { grid-template-columns: minmax(0,1fr); } }
+  :global(.lab-projection[data-view=closeup]) .ph-observe {
+    padding: 0; border: 0; background: transparent; box-shadow: none;
+  }
+  :global(.lab-projection[data-view=closeup]) .ph-scene,
+  :global(.lab-projection[data-view=closeup]) .ph-scene[data-phase=ready] {
+    width: min(100%, 151dvh, 75rem); margin-inline: auto;
+  }
+  :global(.lab-projection[data-view=closeup]) .ph-state { text-align: center; }
 </style>

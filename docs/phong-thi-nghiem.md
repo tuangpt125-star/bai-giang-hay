@@ -12,6 +12,10 @@
 
 Sổ là của phiên tab hiện tại, không phải hệ thống quản lý lớp hoặc đồng bộ giữa các thiết bị. Luôn nhắc đây là mô phỏng và nêu phần kỹ năng thực hành thật mà mô hình không thay thế được.
 
+## Chiếu lớp
+
+Trong **Chiếu lớp**, dùng **Bàn thí nghiệm** để chọn mẫu và xem hướng dẫn, **Cận cảnh** để ẩn cột chuẩn bị và phóng dụng cụ, **Sổ đo** để đối chiếu số liệu. Chuyển màn trong lúc chạy không làm lại lượt. Xem cận cảnh vẫn kéo/thả và ghi số đo được. Khi thêm trạm, chỉ đánh dấu `data-lab-closeup-hide` cho phần hướng dẫn hoặc chuẩn bị; giữ dụng cụ, trạng thái và biểu mẫu đo.
+
 ## Ảnh lối vào và điểm bấm
 
 `public/images/phong-thi-nghiem-goc-cua.webp` là ảnh minh họa do công cụ tạo ảnh dựng, không phải ảnh của một trường cụ thể. Đề bài tạo ảnh: góc nhìn từ cửa phòng Hóa THCS Việt Nam, ánh sáng thật, lối đi giữa, bàn thu khí ở trái và bàn giấy chỉ thị ở phải, không người, không chữ. Hai vùng bấm khai báo trong `src/pages/phong-thi-nghiem/index.astro` dựa trên vị trí bàn trong ảnh. Nếu đổi ảnh hay thêm bàn, kiểm tra lại tọa độ trên điện thoại và máy tính; luôn giữ liên kết văn bản bên dưới.
