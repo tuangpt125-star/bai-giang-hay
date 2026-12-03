@@ -1,0 +1,163 @@
+---
+import { labRoomUrl, labStations } from '../science/lab-room';
+import { labWorksheets } from '../science/lab-worksheets';
+import { labAnswerKeys } from '../science/lab-answer-keys';
+
+interface Props { edition: 'student' | 'teacher' }
+const { edition } = Astro.props;
+const isTeacher = edition === 'teacher';
+const title = isTeacher ? 'In bộ đáp án giáo viên' : 'In bộ phiếu học sinh';
+---
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title} · Bài Giảng Hay</title>
+</head>
+<body>
+<main data-lab-packet>
+  <header class="packet-controls">
+    <nav aria-label="Điều hướng bộ in"><a href={labRoomUrl + 'giao-vien/'}>← Góc giáo viên</a></nav>
+    <h1>{title}</h1>
+    <p>{isTeacher ? 'Chỉ gồm đáp án và thang chấm. Không phát bộ này cho học sinh.' : 'Chỉ gồm phiếu làm bài. Đáp án không nằm trong bộ này.'}</p>
+    <div data-packet-controls hidden>
+      <fieldset>
+        <legend>Chọn trạm cần in</legend>
+        {labStations.map((station) => <label>
+          <input type="checkbox" value={station.id} data-packet-pick checked />
+          <span>{station.title}</span>
+        </label>)}
+      </fieldset>
+      <div class="packet-actions">
+        <button type="button" data-packet-all>Chọn tất cả</button>
+        <button type="button" data-packet-clear>Bỏ chọn</button>
+        <button type="button" data-packet-print class="primary">In / Lưu PDF</button>
+        <p role="status" data-packet-count></p>
+      </div>
+    </div>
+    <noscript><p>Dùng lệnh In của trình duyệt để in cả bộ. Bật JavaScript để chọn từng trạm.</p></noscript>
+  </header>
+  {labStations.map((station) => {
+    const sheet = labWorksheets[station.id];
+    const answer = labAnswerKeys[station.id];
+    const rows = isTeacher ? answer.rows : sheet.rows;
+    return <article class="packet-page" data-packet-page={station.id} aria-labelledby={station.id + '-packet-heading'}>
+      <header>
+        <p class="kicker">{isTeacher ? 'Đáp án giáo viên' : 'Phiếu thực hành'} · {station.subject} {station.grade} · Bài {station.lesson}</p>
+        <h2 id={station.id + '-packet-heading'}>{station.title}</h2>
+        {!isTeacher && <p class="packet-name">Họ tên / Nhóm: <span></span> Lớp: <span></span></p>}
+      </header>
+      {!isTeacher && <section>
+        <h3>1. Dự đoán</h3>
+        <p>{sheet.predict}</p>
+        <div class="write" aria-hidden="true"></div>
+      </section>}
+      <section>
+        <h3>{isTeacher ? '1. Bảng kết quả mẫu' : '2. Thao tác và ghi số đo'}</h3>
+        {!isTeacher && <ol>{sheet.steps.map((step) => <li>{step}</li>)}</ol>}
+        <table aria-label={isTeacher ? 'Bảng kết quả mẫu' : 'Bảng để ghi kết quả'}>
+          <thead><tr>{sheet.columns.map((col) => <th scope="col">{col}</th>)}</tr></thead>
+          <tbody>{rows.map(([label,...cells]) => <tr><th scope="row">{label}</th>{cells.map((cell) => <td>{cell}</td>)}</tr>)}</tbody>
+        </table>
+      </section>
+      {isTeacher ? <>
+        <section>
+          <h3>2. Cách kết luận</h3>
+          <ul>{sheet.teacher.map((line) => <li>{line}</li>)}</ul>
+        </section>
+        <section>
+          <h3>3. Gợi ý chấm theo thang 10</h3>
+          <ul>{answer.rubric.map(([points,criteria]) => <li><strong>{points} điểm:</strong> {criteria}</li>)}</ul>
+        </section>
+        <p class="note"><strong>Lỗi dễ gặp:</strong> {answer.misconception}</p>
+      </> : <>
+        <section>
+          <h3>3. Kết luận bằng số liệu</h3>
+          {sheet.conclusion.map((question) => <div class="packet-question">
+            <p>{question}</p>
+            <div class="write" aria-hidden="true"></div><div class="write" aria-hidden="true"></div>
+          </div>)}
+        </section>
+        <p class="note">Số liệu trên trạm là giả lập. Phiếu này không thay hướng dẫn làm thí nghiệm thật.</p>
+      </>}
+    </article>;
+  })}
+</main>
+</body>
+</html>
+<script>
+  for (const packet of document.querySelectorAll<HTMLElement>('[data-lab-packet]')) {
+    const controls = packet.querySelector<HTMLElement>('[data-packet-controls]')!;
+    const picks = [...packet.querySelectorAll<HTMLInputElement>('[data-packet-pick]')];
+    const pages = [...packet.querySelectorAll<HTMLElement>('[data-packet-page]')];
+    const all = controls.querySelector<HTMLButtonElement>('[data-packet-all]')!;
+    const clear = controls.querySelector<HTMLButtonElement>('[data-packet-clear]')!;
+    const print = controls.querySelector<HTMLButtonElement>('[data-packet-print]')!;
+    const status = controls.querySelector<HTMLElement>('[data-packet-count]')!;
+
+    function update() {
+      const selected = new Set(picks.filter((pick) => pick.checked).map((pick) => pick.value));
+      for (const page of pages) page.hidden = !selected.has(page.dataset.packetPage!);
+      all.disabled = selected.size === picks.length;
+      clear.disabled = print.disabled = selected.size === 0;
+      status.textContent = selected.size ? 'Đã chọn ' + selected.size + ' trạm, mỗi trạm một trang A4.' : 'Chọn ít nhất một trạm để in.';
+    }
+    function selectAll(checked: boolean) {
+      for (const pick of picks) pick.checked = checked;
+      update();
+      const target = checked ? print : picks[0];
+      target?.focus({ preventScroll: true });
+    }
+    controls.addEventListener('change', update);
+    all.addEventListener('click', () => selectAll(true));
+    clear.addEventListener('click', () => selectAll(false));
+    print.addEventListener('click', () => { if (!print.disabled) window.print(); });
+    window.addEventListener('pageshow', update);
+    controls.hidden = false;
+    update();
+  }
+</script>
+<style>
+  :global(body) { margin: 0; background: #eaf1ed; color: #142e29; font: 16px/1.4 system-ui,sans-serif; }
+  main { width: min(47rem, calc(100% - 1.25rem)); margin: 1rem auto; }
+  [hidden] { display: none !important; }
+  .packet-controls, .packet-page { background: #fff; padding: clamp(.8rem, 3vw, 1.75rem); border: 1px solid #bdd0c6; border-radius: .65rem; }
+  .packet-page { margin-top: .75rem; }
+  .packet-controls a { color: #135144; }
+  h1, h2 { font-size: clamp(1.55rem, 4.6vw, 2rem); line-height: 1.12; margin: .3rem 0 .55rem; }
+  h3 { font-size: 1.12rem; margin: .75rem 0 .3rem; }
+  p, ol, ul { margin: .3rem 0 .42rem; }
+  ol, ul { padding-inline-start: 1.35rem; }
+  li + li { margin-top: .18rem; }
+  .kicker, legend { font-weight: 750; }
+  fieldset { margin: .75rem 0 .55rem; border: 1px solid #bbcec3; border-radius: .35rem; padding: .35rem .65rem; }
+  label { display: flex; gap: .55rem; align-items: center; min-height: 44px; cursor: pointer; }
+  input[type=checkbox] { width: 1.13em; height: 1.13em; accent-color: #145849; flex: none; }
+  .packet-actions { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .packet-actions p { flex-basis: 100%; }
+  button { min-height: 44px; padding: .45rem .65rem; border: 1px solid #8bada1; border-radius: .35rem; background: #eff7f2; color: #134d40; font: 680 1rem system-ui,sans-serif; cursor: pointer; }
+  button.primary { background: #145849; color: #fff; border-color: #145849; }
+  button:disabled { opacity: .58; cursor: default; }
+  :is(input, a, button):focus-visible { outline: 3px solid #9b5c19; outline-offset: 2px; }
+  .packet-name { display: flex; gap: .35rem; align-items: baseline; }
+  .packet-name span { height: 1em; border-bottom: 1px dotted #617971; min-width: 1.5em; flex: 1; }
+  .packet-name span:first-of-type { flex: 3; }
+  table { border-collapse: collapse; table-layout: fixed; width: 100%; margin-block: .55rem; }
+  th, td { border: 1px solid #607870; padding: .3rem .35rem; height: 1.35rem; text-align: left; overflow-wrap: anywhere; }
+  thead { background: #eff6f2; }
+  .write { height: 1.25rem; border-bottom: 1px dotted #617971; }
+  .packet-question { margin-top: .55rem; }
+  .note { margin-top: .85rem; font-size: .89rem; }
+  @media (max-width: 450px) { th, td { font-size: .87rem; padding-inline: .18rem; } }
+  @media print {
+    @page { size: A4; margin: 14mm; }
+    :global(body) { background: #fff; color: #000; font-size: 11pt; }
+    main { width: auto; margin: 0; }
+    .packet-controls { display: none !important; }
+    .packet-page { margin: 0; padding: 0; border: 0; border-radius: 0; }
+    .packet-page:not([hidden]) ~ .packet-page:not([hidden]) { break-before: page; }
+    table, .packet-question, header { break-inside: avoid; }
+    th, td { font-size: 10pt; }
+  }
+</style>
