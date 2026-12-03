@@ -49,6 +49,10 @@ assert(!readPage(studentPacket).includes('key-rubric') && !readPage(studentPacke
   'Bộ phiếu học sinh không được chứa thang chấm.');
 assert(readPage(keyPacket).includes('Gợi ý chấm theo thang 10'), 'Bộ đáp án thiếu thang chấm.');
 for (const station of stations) {
+  const screen = readPage(station);
+  assert(screen.includes('data-lab-project-questions') &&
+    (screen.match(/data-lab-classroom-question="[0-2]"/g) ?? []).length === 3,
+    station + ' thiếu ba câu hỏi trình chiếu.');
   const worksheet = station + '/phieu';
   const answer = station + '/dap-an';
   link(root, station);
