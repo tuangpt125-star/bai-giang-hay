@@ -23,12 +23,12 @@ const station = relatedLabStation(book, keyId);
 )}
 {station?.inline ? <>
   <LabStation station={station} />
-  <p><a href={stationUrl(station)}>Mở trạm này trong Phòng thí nghiệm ảo</a></p>
+  <p><a href={stationUrl(station)}>Mở trạm này trong Phòng thí nghiệm ảo</a> · <a href={stationUrl(station) + "phieu/"}>In phiếu thực hành</a></p>
 </> : <>
   {station && <aside class="callout" aria-label="Thực hành bổ sung">
     <strong>Thực hành bổ sung · {station.minutes}</strong>
     <p>{station.skill}{'lessonBridge' in station && ' ' + station.lessonBridge}</p>
-    <a href={stationUrl(station)}>Mở trạm {station.title.toLocaleLowerCase('vi')}</a>
+    <a href={stationUrl(station)}>Mở trạm {station.title.toLocaleLowerCase('vi')}</a> · <a href={stationUrl(station) + "phieu/"}>In phiếu thực hành</a>
   </aside>}
   <ScienceLab keyId={keyId} data={data} />
 </>}
