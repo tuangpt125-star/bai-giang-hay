@@ -3,6 +3,7 @@ import Shell from '../layouts/Shell.astro';
 import MaterialDownloads from '../components/MaterialDownloads.astro';
 import { books, bookLessons, lessonUrl, lessonWorkspaceUrl, subjects } from '../book';
 import { materialEntries } from '../materials';
+import { hasSample } from '../soan-bai/samples';
 
 const cards = materialEntries.map((item) => {
   const book = books.find((candidate) =>
@@ -27,7 +28,12 @@ const cards = materialEntries.map((item) => {
             <h2><a href={lessonUrl(book, lesson)}>{lesson.title}</a></h2>
             <p>{item.summary}</p>
             <MaterialDownloads materials={item} lessonNumber={lesson.number} distinguish />
-            <p class="card-workspace"><a href={lessonWorkspaceUrl(book, lesson)}>Mở Bài {lesson.number} trong Soạn bài</a></p>
+            <div class="card-workspace">
+              {hasSample(book.grade + '-' + lesson.number) && (
+                <a class="workspace-link" href={lessonWorkspaceUrl(book, lesson) + '&ban=mau'}>Dùng bài mẫu · Bài {lesson.number}</a>
+              )}
+              <a href={lessonWorkspaceUrl(book, lesson)}>Mở Bài {lesson.number} trong Soạn bài</a>
+            </div>
           </article>
         </li>
       ))}
@@ -43,7 +49,7 @@ const cards = materialEntries.map((item) => {
   .materials-list li { padding: clamp(.85rem, 2vw, 1.4rem); border: 1px solid #d5e3de; border-radius: 1rem; background: #fff; min-width: 0; }
   .materials-list h2 { margin: .35rem 0 .6rem; font-size: 1.2rem; }
   .materials-list a { text-underline-offset: .18em; }
-  .card-workspace { margin-bottom: 0; }
+  .card-workspace { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem .75rem; margin-top: .85rem; }
   .card-workspace a { text-decoration: underline; }
   @media (max-width: 800px) { .materials-list { grid-template-columns: 1fr; } }
 </style>

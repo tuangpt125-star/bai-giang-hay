@@ -6,6 +6,12 @@
 .planner-setup, .editor-panel, .preview-panel { background: #fff; border: 1px solid var(--border); border-radius: .9rem; padding: clamp(.7rem, 2vw, 1.15rem); }
 .planner-setup { display: grid; grid-template-columns: 1fr auto; align-items: start; gap: 1rem; margin-bottom: 1rem; }
 .planner-lesson { min-width: 0; }
+.sample-actions {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .55rem 1rem;
+  margin: 0 0 1rem; padding: .75rem; border: 1px solid #c5d8d2;
+  border-radius: .8rem; background: #f2f8f5;
+}
+.sample-actions p { flex: 1 1 15rem; margin: 0; font-size: .9rem; color: #2c5048; }
 .planner-lesson > a { display: inline-block; margin-top: .4rem; color: var(--purple); text-decoration: underline; }
 .planner-mode { display: flex; gap: .65rem; flex-wrap: wrap; border: 0; padding: 0; margin: 0; }
 .planner-mode legend { margin-bottom: .35rem; font-size: .88rem; font-weight: 650; }

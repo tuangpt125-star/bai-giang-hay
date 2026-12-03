@@ -45,9 +45,14 @@ import '../soan-bai/workspace.css';
       <fieldset class="planner-mode">
         <legend>Chế độ soạn</legend>
         <label><input type="radio" name="mode" value="teacher" /> Giáo án giáo viên</label>
-        <label><input type="radio" name="mode" value="student" checked /> Slide học sinh</label>
+        <label><input type="radio" name="mode" value="student" checked /> Slide trình chiếu</label>
       </fieldset>
     </div>
+
+    <section class="sample-actions" data-sample-actions hidden aria-label="Bài mẫu">
+      <button type="button" class="planner-primary" data-sample-toggle>Dùng bài mẫu</button>
+      <p data-sample-status role="status"></p>
+    </section>
 
     <div class="planner-grid" data-editor hidden>
       <section class="editor-panel" aria-labelledby="editor-heading">

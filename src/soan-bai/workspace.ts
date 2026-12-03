@@ -1,4 +1,6 @@
-type Mode = 'student' | 'teacher';
+import { getSample, hasSample, type PlannerMode as Mode } from './samples';
+
+type Edition = 'personal' | 'sample';
 type Card = { title: string; body: string; notes: string; minutes: number; image: string; caption: string };
 type Draft = { title: string; name: string; date: string; materials: string; cards: Card[] };
 
@@ -78,7 +80,9 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
     caption: find<HTMLInputElement>('caption'),
   };
 
+  const unsavedDrafts = new Map<string, Draft>();
   let mode: Mode = 'student';
+  let edition: Edition = 'personal';
   let draft: Draft;
   let active = 0;
   let liveSlide = 0;
@@ -91,6 +95,8 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
   }
 
   function startingDraft(): Draft {
+    const sample = edition === 'sample' ? getSample(lesson.value, mode) : undefined;
+    if (sample) return { title: value('title'), name: '', date: '', ...sample };
     const question = value('question');
     const activity = value('activity');
     const takeaway = value('takeaway');
@@ -129,9 +135,11 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
     if (!draft) return;
     try {
       localStorage.setItem(storageKey, JSON.stringify(draft));
+      unsavedDrafts.delete(storageKey);
       saveStatus.textContent = 'Đã lưu trên trình duyệt này.';
     } catch {
-      saveStatus.textContent = 'Trình duyệt không lưu được bản nháp. Hãy lưu PDF trước khi đóng trang.';
+      unsavedDrafts.set(storageKey, draft);
+      saveStatus.textContent = 'Trình duyệt không lưu được bản nháp. Các chỉnh sửa chỉ còn trong tab này; hãy lưu PDF trước khi đóng trang.';
     }
   }
 
@@ -214,17 +222,31 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
 
   function loadDraft() {
     active = 0;
-    storageKey = storagePrefix + lesson.value + ':' + mode;
+    const supportsSample = hasSample(lesson.value);
+    if (!supportsSample) edition = 'personal';
+    const isSample = edition === 'sample';
+    storageKey = storagePrefix + lesson.value + ':' + mode + (isSample ? ':sample' : '');
     const initial = startingDraft();
-    try {
-      const saved = localStorage.getItem(storageKey);
-      const parsed = saved ? JSON.parse(saved) as Draft : initial;
-      draft = validDraft(parsed) ? parsed : initial;
-      saveStatus.textContent = saved && draft === parsed ? 'Bản nháp đã được mở lại.' : 'Bản nháp sẽ được lưu trên trình duyệt này.';
-    } catch {
-      draft = initial;
-      saveStatus.textContent = 'Bản nháp mới đang mở.';
+    const unsaved = unsavedDrafts.get(storageKey);
+    if (unsaved) {
+      draft = unsaved;
+      saveStatus.textContent = 'Các chỉnh sửa chưa lưu chỉ còn trong tab này.';
+    } else {
+      try {
+        const saved = localStorage.getItem(storageKey);
+        const parsed: unknown = saved ? JSON.parse(saved) : null;
+        draft = validDraft(parsed) ? parsed : initial;
+        saveStatus.textContent = draft === parsed ? 'Bản nháp đã được mở lại.' : 'Bản nháp sẽ được lưu trên trình duyệt này.';
+      } catch {
+        draft = initial;
+        saveStatus.textContent = 'Bản nháp mới đang mở.';
+      }
     }
+    find('sample-actions').hidden = !supportsSample;
+    find('sample-toggle').textContent = isSample ? 'Về bản đang soạn' : 'Dùng bài mẫu';
+    find('sample-status').textContent = isSample
+      ? 'Đang chỉnh bản mẫu riêng. Bản đang soạn không bị thay đổi.'
+      : 'Mở bản mẫu để chỉnh sửa riêng. Nếu đã sửa bản mẫu, bạn sẽ mở lại phần đã sửa.';
     fields.name.value = draft.name;
     fields.date.value = draft.date;
     fields.documentTitle.value = draft.title;
@@ -247,6 +269,8 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
     const current = new URL(location.href);
     current.searchParams.set('bai', lesson.value);
     current.searchParams.set('che-do', mode === 'teacher' ? 'giao-vien' : 'hoc-sinh');
+    if (isSample) current.searchParams.set('ban', 'mau');
+    else current.searchParams.delete('ban');
     history.replaceState(null, '', current);
     showCard();
   }
@@ -272,6 +296,13 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
   edit(fields.cardNotes, (text) => { draft.cards[active].notes = text; });
   edit(fields.minutes, (text) => { draft.cards[active].minutes = Math.max(0, Math.min(240, Math.round(Number(text) || 0))); });
   edit(fields.caption, (text) => { draft.cards[active].caption = text; });
+
+  find('sample-toggle').addEventListener('click', () => {
+    if (!hasSample(lesson.value)) return;
+    if (saveTimer !== undefined) flushSave();
+    edition = edition === 'personal' ? 'sample' : 'personal';
+    loadDraft();
+  });
 
   lesson.addEventListener('change', () => {
     if (saveTimer !== undefined) flushSave();
@@ -401,6 +432,7 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
   lesson.value = [...lesson.options].some((option) => option.value === selected) ? selected! : '8-13';
   mode = parameters.get('che-do') === 'giao-vien' ? 'teacher' : 'student';
   for (const toggle of modes) toggle.checked = toggle.value === mode;
+  edition = parameters.get('ban') === 'mau' ? 'sample' : 'personal';
   loadDraft();
   find('setup').hidden = false;
   find('editor').hidden = false;
