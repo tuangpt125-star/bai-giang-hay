@@ -1,3 +1,7 @@
 node_modules/
 dist/
 .astro/
+
+# Playwright browser test artifacts
+/playwright-report/
+/test-results/
