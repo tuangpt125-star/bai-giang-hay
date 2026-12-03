@@ -67,3 +67,31 @@ test('mọi liên kết nội bộ trong bản dựng đến được trang, t�
   expect(checked).toBeGreaterThan(500);
   expect([...errors], 'Liên kết nội bộ hỏng trong bản dựng').toEqual([]);
 });
+
+test('ảnh đang xử lí được lưu vào đúng slide khi chuyển sang slide khác', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.Image = class extends Image {
+      set src(url: string) {
+        window.addEventListener('test-release-image', () => { super.src = url; }, { once: true });
+      }
+    };
+  });
+  await page.goto(`${prefix}soan-bai/`);
+  const slides = page.getByRole('navigation', { name: 'Chọn phần soạn' });
+  const first = slides.getByRole('button', { name: 'Slide 1', exact: true });
+  const second = slides.getByRole('button', { name: 'Slide 2', exact: true });
+  const image = page.locator('[data-preview] [data-output-image]');
+  await page.getByLabel('Thêm ảnh minh họa').setInputFiles({
+    name: 'slide.png', mimeType: 'image/png',
+    buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aFioAAAAASUVORK5CYII=', 'base64'),
+  });
+  await expect(page.locator('[data-file-status]')).toHaveText('Đang xử lí ảnh…');
+  await second.click();
+  await page.evaluate(() => window.dispatchEvent(new Event('test-release-image')));
+  await expect(page.locator('[data-save-status]')).toHaveText('Đã lưu trên trình duyệt này.');
+  await expect(image).toBeHidden();
+  await first.click();
+  await expect(image).toBeVisible();
+  await page.reload();
+  await expect(image).toBeVisible();
+});

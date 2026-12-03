@@ -81,6 +81,7 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
   };
 
   const unsavedDrafts = new Map<string, Draft>();
+  const pendingPictures = new WeakMap<Card, symbol>();
   let mode: Mode = 'student';
   let edition: Edition = 'personal';
   let draft: Draft;
@@ -88,7 +89,6 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
   let liveSlide = 0;
   let saveTimer: ReturnType<typeof setTimeout> | undefined;
   let storageKey = '';
-  let pictureTask = 0;
 
   function value(name: keyof DOMStringMap) {
     return lesson.selectedOptions[0].dataset[name] ?? '';
@@ -200,8 +200,12 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
     nav.replaceChildren(...buttons);
   }
 
+  function showPictureControls(card: Card) {
+    find('caption-field').hidden = !card.image;
+    find('remove-image').hidden = !card.image;
+  }
+
   function showCard() {
-    pictureTask++;
     const card = draft.cards[active];
     fields.cardTitle.value = card.title;
     fields.cardBody.value = card.body;
@@ -209,9 +213,8 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
     fields.minutes.value = String(card.minutes);
     fields.caption.value = card.caption;
     imageInput.value = '';
-    fileStatus.textContent = '';
-    find('caption-field').hidden = !card.image;
-    find('remove-image').hidden = !card.image;
+    fileStatus.textContent = pendingPictures.has(card) ? 'Đang xử lí ảnh…' : '';
+    showPictureControls(card);
     find<HTMLButtonElement>('add').disabled = draft.cards.length >= maxSlides;
     find<HTMLButtonElement>('remove').disabled = draft.cards.length === 1;
     find<HTMLButtonElement>('move-earlier').disabled = active === 0;
@@ -345,30 +348,40 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
   imageInput.addEventListener('change', async () => {
     const file = imageInput.files?.[0];
     if (!file) return;
-    const task = ++pictureTask;
+    const targetDraft = draft;
+    const card = draft.cards[active];
+    pendingPictures.delete(card);
+    imageInput.value = '';
     if (!['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(file.type) || file.size > 10_000_000) {
       fileStatus.textContent = 'Chọn ảnh JPG, PNG, WebP hoặc GIF dưới 10 MB.';
-      imageInput.value = '';
       return;
     }
+    const task = Symbol();
+    pendingPictures.set(card, task);
     fileStatus.textContent = 'Đang xử lí ảnh…';
     try {
       const image = await imageFromFile(file);
-      if (pictureTask !== task) return;
-      draft.cards[active].image = image;
-      showCard();
-      fileStatus.textContent = 'Đã thêm ảnh.';
+      if (pendingPictures.get(card) !== task || draft !== targetDraft || !draft.cards.includes(card)) return;
+      card.image = image;
+      if (draft.cards[active] === card) {
+        showPictureControls(card);
+        renderPreview();
+        fileStatus.textContent = 'Đã thêm ảnh.';
+      }
       scheduleSave();
     } catch (error) {
-      if (pictureTask === task) {
-        fileStatus.textContent = error instanceof Error ? error.message : 'Không đọc được ảnh.';
-        imageInput.value = '';
+      if (pendingPictures.get(card) === task && draft === targetDraft && draft.cards[active] === card) {
+        fileStatus.textContent = error instanceof Error ? error.message : 'Không đọc được tệp ảnh.';
       }
+    } finally {
+      if (pendingPictures.get(card) === task) pendingPictures.delete(card);
     }
   });
   find('remove-image').addEventListener('click', () => {
-    draft.cards[active].image = '';
-    draft.cards[active].caption = '';
+    const card = draft.cards[active];
+    pendingPictures.delete(card);
+    card.image = '';
+    card.caption = '';
     showCard();
     scheduleSave();
   });
