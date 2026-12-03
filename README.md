@@ -32,6 +32,10 @@ Bản xem riêng tư chứa các bài đọc HTML cùng hình và bảng trong b
 
 [Nguồn mục lục lớp 7](https://sachdientu.nxbgd.vn/thu-vien-so/doc-sach/shs-khoa-hoc-tu-nhien.4492017677) · [Nguồn mục lục lớp 8](https://online.pubhtml5.com/ngvcn/wlly/#p=5)
 
+## Mở bài mẫu trong Soạn bài
+
+Chọn Bài 5 hoặc 6 Hóa 8 rồi bấm **Dùng bài mẫu**. Mỗi bài có mẫu slide và giáo án. Bản mẫu chỉnh sửa được lưu riêng theo từng bài và chế độ trên trình duyệt đang dùng. **Về bản đang soạn** mở lại bản nháp cũ mà không ghi đè.
+
 ## Tạo lại slide và phiếu bài tập Hóa 8
 
 Các tệp PDF tĩnh được lưu trong `public/tai-lieu/`; không cần Python để build hoặc chạy website. Nội dung Bài 5 nằm trong trình tạo PDF, còn nội dung Bài 6 nằm trong `scripts/hoa8_bai6_material.py`. Sau khi chỉnh nội dung, chạy:
