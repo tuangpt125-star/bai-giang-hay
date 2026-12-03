@@ -25,6 +25,7 @@ const related = stationLesson(station);
       <summary>Kịch bản chiếu lớp · {station.minutes}</summary>
       <ol>{station.teaching.steps.map((step) => <li>{step}</li>)}</ol>
       <p><strong>Câu chốt:</strong> {station.teaching.check}</p>
+      <p><a href={stationUrl(station) + 'dap-an/'}>Mở đáp án và thang chấm để in</a></p>
     </details>
     <div class="lesson-text station-lab"><LabStation station={station} /></div>
   </article>
