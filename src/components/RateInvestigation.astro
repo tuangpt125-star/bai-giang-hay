@@ -45,8 +45,8 @@ import { rateFactors, rateTargetMl } from '../science/rate-investigation';
         <h3 id="rate-observe" data-lab-closeup-hide>Quan sát lượt thử</h3>
         <p data-rate-active>Chưa có mẫu trên bàn.</p>
         <p class="rate-notice" data-lab-closeup-hide>Kéo dụng cụ vào đúng khớp. Hoặc bấm vào dụng cụ rồi bấm vị trí lắp.</p>
-        <RateBench />
         <p class="rate-status" role="status" data-rate-status>Chọn mẫu A hoặc B để bắt đầu.</p>
+        <RateBench />
         <p class="rate-notice" data-rate-setup hidden></p>
         <form class="rate-read" data-rate-read hidden>
           <label>Vạch pít-tông (mL)<input type="number" inputmode="numeric" min="0" max="16" step="1" required data-rate-ml></label>
@@ -566,7 +566,9 @@ import { rateFactors, rateTargetMl } from '../science/rate-investigation';
   }
   :global(.lab-projection[data-view=closeup]) .rate-observation :global(.lab-scene),
   :global(.lab-projection[data-view=closeup]) .rate-observation :global(.bench[data-phase=read] .lab-scene) {
-    width: min(100%, 129dvh, 75rem); margin-inline: auto;
+    width: min(100%, max(23rem, calc(153dvh - 17rem)), 75rem); margin-inline: auto;
   }
-  :global(.lab-projection[data-view=closeup]) .rate-status { text-align: center; }
+  :global(.lesson-text) :global(.lab-projection[data-view=closeup]) .rate-status {
+    margin: .25rem 0 .4rem; color: #142e2b; text-align: center; font-weight: 650;
+  }
 </style>

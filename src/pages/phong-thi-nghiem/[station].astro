@@ -20,6 +20,11 @@ const related = stationLesson(station);
       <h1 id="station-title">{station.title}</h1>
       <p><strong>Câu hỏi thực hành:</strong> {station.prompt}</p>
     </header>
+    <details class="station-teaching">
+      <summary>Kịch bản chiếu lớp · {station.minutes}</summary>
+      <ol>{station.teaching.steps.map((step) => <li>{step}</li>)}</ol>
+      <p><strong>Câu chốt:</strong> {station.teaching.check}</p>
+    </details>
     <div class="lesson-text station-lab"><LabStation station={station} /></div>
   </article>
 </Shell>
@@ -29,5 +34,9 @@ const related = stationLesson(station);
   .station-links a { color: #12584e; text-underline-offset: .2em; }
   .station-intro { padding-top: .75rem; }
   .station-intro h1 { font-size: clamp(1.9rem,4vw,3rem); line-height: 1.1; margin: .25rem 0; }
+  .station-teaching { margin-block: 1rem; padding: .7rem 1rem; border: 1px solid #bacfc7; border-radius: .6rem; background: #f1f8f5; }
+  .station-teaching summary { cursor: pointer; font-weight: 700; color: #11483e; }
+  .station-teaching li + li { margin-top: .35rem; }
+  .station-teaching p { margin-block-end: .25rem; }
   .station-lab { max-width: none; }
 </style>
