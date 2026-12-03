@@ -1,6 +1,6 @@
 # Bài Giảng Hay
 
-Website học **Khoa học tự nhiên lớp 7–8**, gồm Vật lí, Hóa học và Sinh học theo bộ sách *Kết nối tri thức với cuộc sống*. Bài học có mục kiến thức, hoạt động trực quan và câu tự kiểm tra tùy nội dung. Kho Tài liệu dạy học gom slide và phiếu bài tập PDF của Bài 5 và 6 Hóa 8.
+Website học **Khoa học tự nhiên lớp 7–8**, gồm Vật lí, Hóa học và Sinh học theo bộ sách *Kết nối tri thức với cuộc sống*. Bài học có mục kiến thức, hoạt động trực quan và câu tự kiểm tra tùy nội dung. Kho Tài liệu dạy học gom slide và phiếu Bài 5–6, 12 phiếu luyện tập và đề ôn Hóa 8 có đáp án tách tệp.
 
 ## Chạy trên máy
 
@@ -12,7 +12,7 @@ npm run dev
 npm run build
 ```
 
-Astro xuất website tĩnh vào `dist/`. Sau khi build, chạy `npm run check:downloads` để kiểm tra các liên kết bài học, liên kết tải và tệp PDF trong kho tài liệu trong bản xuất. GitHub Actions chạy bước này trên pull request với tiền tố `/bai-giang-hay` để kiểm tra đường dẫn kiểu GitHub Pages.
+Astro xuất website tĩnh vào `dist/`. Sau khi build, chạy `npm run check:downloads` để kiểm tra các liên kết bài học, liên kết tải và tệp PDF trong kho tài liệu trong bản xuất. `npm run check:lab-routes` kiểm tra đường giữa bài học, trạm, Góc giáo viên, phiếu, đáp án và bộ in. GitHub Actions chạy cả hai bước trên pull request với tiền tố `/bai-giang-hay` để kiểm tra đường dẫn kiểu GitHub Pages.
 
 ## Cấu trúc nội dung
 
