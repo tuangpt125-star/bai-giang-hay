@@ -1,6 +1,6 @@
 # Rà soát nội dung Hóa 8 · Kết nối tri thức
 
-**Nguồn:** [SGK KHTN 8, NXB Giáo dục Việt Nam](https://partner.olm.vn/thu-vien-so/doc-sach/shs-khoa-hoc-tu-nhien.4492018196), trang 24–30; [Sách giáo viên KHTN 8](https://sachdientu.nxbgd.vn/thu-vien-so/doc-sach/sgv-khoa-hoc-tu-nhien.4492016197), mục Bài 5 và Bài 6.
+**Nguồn:** [SGK KHTN 8, NXB Giáo dục Việt Nam](https://partner.olm.vn/thu-vien-so/doc-sach/shs-khoa-hoc-tu-nhien.4492018196), trang 24–55; [Sách giáo viên KHTN 8](https://sachdientu.nxbgd.vn/thu-vien-so/doc-sach/sgv-khoa-hoc-tu-nhien.4492016197), mục Bài 5–12.
 
 | Bài / trang in | Mạch cần có | Vị trí trong bài đọc |
 | --- | --- | --- |
@@ -11,6 +11,12 @@
 | Bài 6, 28–29 | Tính lượng chất tham gia hoặc sản phẩm; đổi mol, gam, lít khí ở 25 °C và 1 bar | I.1–3; ví dụ 1–2; câu 1–3 |
 | Bài 6, 29 | Đối chiếu lượng khí tính theo phương trình với dữ liệu thu được | Đọc kết quả hoạt động ở I.3; số liệu ghi rõ là minh hoạ |
 | Bài 6, 29–30 | Phân biệt lượng lí thuyết và thực tế; tính hiệu suất và bài tính ngược | II.1–2; ví dụ 3; câu 4–5 |
+| Bài 7, 31–34 | So tốc độ; nồng độ, nhiệt độ, diện tích; chất xúc tác và ứng dụng | I–III; nhiệm vụ giữ một biến; câu 1–5 |
+| Bài 8, 35–38 | Nhận biết acid/gốc acid; quỳ tím, kim loại; ứng dụng H₂SO₄, HCl, CH₃COOH và an toàn | I–III; bài nhận biết và giải thích khí; câu 1–5 |
+| Bài 9, 39–43 | Hydroxide, tính tan; chỉ thị, trung hoà; đo pH và liên hệ | I–III; phân tích giới hạn chỉ thị; câu 1–5 |
+| Bài 10, 44–47 | Tạo/gọi tên oxide; bốn nhóm; oxide acid với base, oxide base với acid | I–III; hiện tượng tạo và giảm kết tủa; câu 1–5 |
+| Bài 11, 48–52 | Thành phần, tên/tính tan của muối; bốn kiểu phản ứng; điều chế và sơ đồ liên hệ | I–IV; bảng dấu hiệu và chuỗi hợp chất; câu 1–5 |
+| Bài 12, 53–55 | Dinh dưỡng cây; đạm/lân/kali/NPK; ô nhiễm, bốn đúng và phân hữu cơ | I–III; đọc nhãn và quan sát; câu 1–5 |
 
 Bài đọc là học liệu tự biên soạn, dùng ví dụ và bài tập riêng. Hình, nguyên văn, câu hỏi gốc và yêu cầu thực hành xem trực tiếp trong SGK/SGV. Phân biệt hoạt động mô phỏng với hoạt động phòng thí nghiệm; không chấm năng lực thao tác từ bài mô phỏng. Slide và phiếu PDF chỉ bổ trợ, không thay bản đọc đầy đủ.
 
