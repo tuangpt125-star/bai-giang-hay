@@ -14,7 +14,7 @@ import { rateFactors, rateTargetMl } from '../science/rate-investigation';
   <LabPresentation labId="rate" title="Tốc độ phản ứng" instruction={`So thời gian để thu cùng ${rateTargetMl} mL khí`}>
     <div data-rate-ui hidden>
     <div class="rate-layout" id="rate-project-workbench" data-lab-workbench>
-      <section class="rate-panel rate-form" aria-label="Chuẩn bị lượt thử">
+      <section class="rate-panel rate-form" data-lab-closeup-hide aria-label="Chuẩn bị lượt thử">
         <label for="rate-factor">1. Chọn yếu tố muốn thay</label>
         <select id="rate-factor" data-rate-factor>
           {Object.entries(rateFactors).map(([id, factor]) => <option value={id}>{factor.label}</option>)}
@@ -42,9 +42,9 @@ import { rateFactors, rateTargetMl } from '../science/rate-investigation';
         </fieldset>
       </section>
       <section class="rate-panel rate-observation" aria-labelledby="rate-observe">
-        <h3 id="rate-observe">Quan sát lượt thử</h3>
+        <h3 id="rate-observe" data-lab-closeup-hide>Quan sát lượt thử</h3>
         <p data-rate-active>Chưa có mẫu trên bàn.</p>
-        <p class="rate-notice">Kéo dụng cụ vào đúng khớp. Hoặc bấm vào dụng cụ rồi bấm vị trí lắp.</p>
+        <p class="rate-notice" data-lab-closeup-hide>Kéo dụng cụ vào đúng khớp. Hoặc bấm vào dụng cụ rồi bấm vị trí lắp.</p>
         <RateBench />
         <p class="rate-status" role="status" data-rate-status>Chọn mẫu A hoặc B để bắt đầu.</p>
         <p class="rate-notice" data-rate-setup hidden></p>
@@ -561,4 +561,12 @@ import { rateFactors, rateTargetMl } from '../science/rate-investigation';
     :global(.lab-projection) .rate-read:not([hidden]) { grid-template-columns: repeat(2,minmax(0,1fr)); }
     :global(.lab-projection) #rate-observe, :global(.lab-projection) #rate-samples { scroll-margin-top: 7rem; }
   }
+  :global(.lab-projection[data-view=closeup]) .rate-observation {
+    padding: 0; border: 0; background: transparent; box-shadow: none;
+  }
+  :global(.lab-projection[data-view=closeup]) .rate-observation :global(.lab-scene),
+  :global(.lab-projection[data-view=closeup]) .rate-observation :global(.bench[data-phase=read] .lab-scene) {
+    width: min(100%, 129dvh, 75rem); margin-inline: auto;
+  }
+  :global(.lab-projection[data-view=closeup]) .rate-status { text-align: center; }
 </style>

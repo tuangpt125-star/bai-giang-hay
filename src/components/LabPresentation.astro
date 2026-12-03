@@ -5,7 +5,7 @@ const { labId, title, instruction } = Astro.props;
 <div data-lab-projection-root>
   <div class="lab-launch" data-lab-launch hidden>
     <button type="button" class="lab-project-button" data-lab-project aria-haspopup="dialog">Chiếu lớp · Toàn màn hình</button>
-    <span>Mở bàn thí nghiệm và sổ đo ở cỡ lớn để chiếu lên bảng.</span>
+    <span>Chọn Cận cảnh để phóng dụng cụ, hoặc mở Sổ đo để cả lớp so kết quả.</span>
   </div>
   <div data-lab-ui-home><div data-lab-ui><slot /></div></div>
   <dialog class="lab-projection" data-lab-projection aria-labelledby={labId + "-project-title"} data-view="bench">
@@ -17,6 +17,7 @@ const { labId, title, instruction } = Astro.props;
       </div>
       <nav aria-label="Nội dung trình chiếu">
         <button type="button" data-lab-project-bench aria-pressed="true" aria-controls={labId + "-project-workbench"}>Bàn thí nghiệm</button>
+        <button type="button" data-lab-project-closeup aria-pressed="false" aria-controls={labId + "-project-workbench"}>Cận cảnh</button>
         <button type="button" data-lab-project-notebook aria-pressed="false" aria-controls={labId + "-project-notebook"}>Sổ đo</button>
       </nav>
       <button type="button" class="lab-projection-close" data-lab-project-close>Thoát chiếu <kbd>Esc</kbd></button>
@@ -34,14 +35,16 @@ const { labId, title, instruction } = Astro.props;
     const launch = el<HTMLButtonElement>('project');
     const closeProjection = el<HTMLButtonElement>('project-close');
     const projectBench = el<HTMLButtonElement>('project-bench');
+    const projectCloseup = el<HTMLButtonElement>('project-closeup');
     const projectNotebook = el<HTMLButtonElement>('project-notebook');
     const ui = el('ui');
     let inFullscreen = false;
     let leavingProjection = false;
 
-    function showProjectionView(view: 'bench' | 'notebook') {
+    function showProjectionView(view: 'bench' | 'closeup' | 'notebook') {
       projection.dataset.view = view;
       projectBench.setAttribute('aria-pressed', String(view === 'bench'));
+      projectCloseup.setAttribute('aria-pressed', String(view === 'closeup'));
       projectNotebook.setAttribute('aria-pressed', String(view === 'notebook'));
       projectionShell.scrollTop = 0;
     }
@@ -72,6 +75,7 @@ const { labId, title, instruction } = Astro.props;
     });
     closeProjection.addEventListener('click', leaveProjection);
     projectBench.addEventListener('click', () => showProjectionView('bench'));
+    projectCloseup.addEventListener('click', () => showProjectionView('closeup'));
     projectNotebook.addEventListener('click', () => showProjectionView('notebook'));
     projection.addEventListener('cancel', (event) => {
       event.preventDefault();
@@ -113,6 +117,10 @@ const { labId, title, instruction } = Astro.props;
   .lab-projection-bar kbd { padding-inline-start: .18em; font-size: .76em; }
   .lab-projection-body, .lab-projection-footer { max-width: 115rem; margin: auto; padding: clamp(.45rem, 1.2vw, 1.15rem); }
   .lab-projection-footer { padding-block: 0 .6rem; color: #36504b; font-size: .78em; }
-  .lab-projection[data-view=bench] :global([data-lab-notebook]),
+  .lab-projection[data-view=closeup] .lab-projection-kicker { display: none; }
+  .lab-projection[data-view=closeup] .lab-projection-body { max-width: 100%; padding-block-start: .4rem; }
+  .lab-projection[data-view=closeup] :global([data-lab-workbench]) { grid-template-columns: minmax(0, 1fr); }
+  .lab-projection[data-view=closeup] :global([data-lab-closeup-hide]),
+  .lab-projection:not([data-view=notebook]) :global([data-lab-notebook]),
   .lab-projection[data-view=notebook] :global([data-lab-workbench]) { display: none; }
 </style>
