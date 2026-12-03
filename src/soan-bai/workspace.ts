@@ -403,7 +403,15 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
       return;
     }
     if (data.lesson !== lesson.value || data.mode !== mode || data.edition !== edition) {
-      backupStatus.textContent = 'Hãy chọn đúng bài, chế độ soạn và bản mẫu hoặc bản cá nhân trước khi mở tệp.';
+      const target = Array.from(lesson.options).find((option) => option.value === data.lesson);
+      if (!target || (data.edition === 'sample' && !hasSample(data.lesson))) {
+        backupStatus.textContent = 'Bài hoặc bản mẫu trong tệp hiện không có trong Soạn bài.';
+        return;
+      }
+      const [grade] = target.value.split('-');
+      const targetMode = data.mode === 'teacher' ? 'Giáo án giáo viên' : 'Slide trình chiếu';
+      const targetEdition = data.edition === 'sample' ? 'bản mẫu' : 'bản cá nhân';
+      backupStatus.textContent = `Chọn lớp ${grade}, Bài ${target.textContent?.trim()}, chế độ ${targetMode} và ${targetEdition}, rồi mở lại tệp.`;
       return;
     }
     if (!window.confirm('Mở tệp sẽ thay nội dung đang soạn bằng bản trong tệp. Tiếp tục?')) return;

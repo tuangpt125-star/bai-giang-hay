@@ -374,7 +374,8 @@ test('tệp sao lưu khôi phục nội dung và ảnh vào đúng bản nháp',
   const teacherDraft = await body.inputValue();
   await backupPanel.click();
   await input.setInputFiles(exported);
-  await expect(status).toContainText('Hãy chọn đúng bài, chế độ soạn');
+  await expect(status).toContainText('Chọn lớp 8, Bài 5.');
+  await expect(status).toContainText('chế độ Slide trình chiếu và bản cá nhân');
   await expect(body).toHaveValue(teacherDraft);
 });
 
