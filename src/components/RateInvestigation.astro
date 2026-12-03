@@ -46,7 +46,7 @@ import { rateFactors, rateTargetMl } from '../science/rate-investigation';
         <h3 id="rate-observe" data-lab-closeup-hide>Quan sát lượt thử</h3>
         <p data-rate-active>Chưa có mẫu trên bàn.</p>
         <p class="rate-notice" data-lab-closeup-hide>Kéo dụng cụ vào đúng khớp. Hoặc bấm vào dụng cụ rồi bấm vị trí lắp.</p>
-        <p class="rate-status" role="status" data-rate-status>Chọn mẫu A hoặc B để bắt đầu.</p>
+        <p class="rate-status" role="status" tabindex="-1" data-rate-status>Chọn mẫu A hoặc B để bắt đầu.</p>
         <RateBench />
         <p class="rate-notice" data-rate-setup hidden></p>
         <form class="rate-read" data-rate-read hidden>
@@ -399,18 +399,21 @@ import { rateFactors, rateTargetMl } from '../science/rate-investigation';
       });
       target(part).addEventListener('click', (event) => finishJoin(part, !event.detail));
     }
-    tool('dose').addEventListener('click', () => { if (phase === 'connected' && trial) start(trial); });
+    tool('dose').addEventListener('click', (event) => {
+      if (phase === 'connected' && trial) start(trial, event.detail === 0);
+    });
     tool('zoom').addEventListener('click', () => {
       zoom.open = !zoom.open;
       if (zoom.open) zoom.scrollIntoView({ block: 'nearest', behavior: 'instant' });
     });
     zoom.addEventListener('toggle', () => tool('zoom').setAttribute('aria-expanded', String(zoom.open)));
 
-    function start(key: RateTrial) {
+    function start(key: RateTrial, fromKeyboard: boolean) {
       const sample: Run = { factor, trial: key, seconds: rateFactors[factor].trials[key].seconds };
       const current = ++generation;
       setPhase('running');
       status.textContent = 'Đồng hồ đang chạy. Quan sát bọt khí và đầu pít-tông đẩy sang phải.';
+      if (fromKeyboard) status.focus({ preventScroll: true });
       const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
       const launch = performance.now();
       function tick(now: number) {
@@ -422,6 +425,7 @@ import { rateFactors, rateTargetMl } from '../science/rate-investigation';
           pending = sample;
           setPhase('read');
           status.textContent = 'Khung hình đã dừng ở vạch mục tiêu. Đọc vạch đầu pít-tông và đổi thời gian trên đồng hồ ra giây để ghi vào sổ.';
+          if (document.activeElement === status) tool('zoom').focus();
           return;
         }
         paint((reduced ? Math.floor(raw) : raw) / sample.seconds, sample.seconds, elapsed / 1000);
@@ -449,7 +453,9 @@ import { rateFactors, rateTargetMl } from '../science/rate-investigation';
       persist();
       status.textContent = 'Đã ghi số đo mẫu ' + pending.trial + ' vào sổ. Chọn mẫu còn lại để so sánh.';
       pending = undefined;
+      const focusWasInForm = read.contains(document.activeElement);
       setPhase('logged');
+      if (focusWasInForm) status.focus();
       renderNotebook();
     });
 

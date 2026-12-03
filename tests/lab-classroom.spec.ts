@@ -85,6 +85,29 @@ test('Thu khí: không mất lượt đo khi đang chạy và chuyển sang câu
   await expect(page.locator('[data-rate-export]')).toBeEnabled();
 });
 
+test('Thu khí: bàn phím theo được lượt đo từ lúc chạy đến lúc ghi sổ', async ({ page }) => {
+  await prepare(page, 'toc-do-phan-ung');
+  await page.locator('[data-rate-sample=B]').press('Enter');
+  await page.locator('[data-rate-tool=seal]').press('Enter');
+  for (const target of ['[data-rate-target=seal]', '[data-rate-tool=tube]', '[data-rate-target=tube]', '[data-rate-tool=dose]']) {
+    await expect(page.locator(target)).toBeFocused();
+    await page.keyboard.press('Enter');
+  }
+  const status = page.locator('[data-rate-status]');
+  const zoom = page.locator('[data-rate-tool=zoom]');
+  await expect(status).toBeFocused();
+  await expect(status).toContainText('Đồng hồ đang chạy');
+  await expect(zoom).toBeFocused({ timeout: 8_000 });
+  await page.keyboard.press('Enter');
+  await expect(zoom).toHaveAttribute('aria-expanded', 'true');
+  await page.locator('[data-rate-ml]').fill('12');
+  const seconds = page.locator('[data-rate-seconds]');
+  await seconds.fill('29');
+  await seconds.press('Enter');
+  await expect(status).toContainText('Đã ghi số đo mẫu B');
+  await expect(status).toBeFocused();
+});
+
 test('pH: giữ mẫu và que đã nhúng khi mở câu hỏi', async ({ page }) => {
   await prepare(page, 'thu-ph');
   await page.locator('[data-ph-sample]').selectOption('lemon');
