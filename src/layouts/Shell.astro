@@ -92,7 +92,11 @@ const otherBooks = books.filter((option) => option.grade !== book.grade);
         sidebar?.classList.toggle('open', open);
       }
 
-      button?.addEventListener('click', () => setMenu(button.getAttribute('aria-expanded') !== 'true'));
+      button?.addEventListener('click', () => {
+        const open = button.getAttribute('aria-expanded') !== 'true';
+        setMenu(open);
+        if (open) sidebar?.querySelector('a')?.focus();
+      });
       sidebar?.addEventListener('click', (event) => {
         if (event.target instanceof Element && event.target.closest('a')) setMenu(false);
       });

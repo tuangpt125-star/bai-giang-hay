@@ -118,3 +118,19 @@ test('nút trình chiếu vẫn trong tầm nhìn khi cuộn slide dài', async 
   await expect(next).toBeDisabled();
   await expect(previous).toBeFocused();
 });
+
+test('mở mục lục trên màn hình nhỏ đưa bàn phím vào các liên kết', async ({ page }, info) => {
+  test.skip(info.project.name !== 'narrow-mobile', 'Nút mục lục chỉ hiện trên màn hình nhỏ.');
+  await page.goto(prefix);
+  const sidebar = page.locator('#site-sidebar');
+  const open = page.getByRole('button', { name: 'Mở mục lục' });
+  await open.focus();
+  await page.keyboard.press('Enter');
+  await expect(sidebar.getByRole('link', { name: 'Bài Giảng Hay', exact: true })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(sidebar.getByRole('link', { name: 'Mục lục KHTN 8' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(sidebar).toBeHidden();
+  await expect(open).toHaveAttribute('aria-expanded', 'false');
+  await expect(open).toBeFocused();
+});
