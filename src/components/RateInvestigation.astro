@@ -5,14 +5,14 @@ import { rateFactors, rateTargetMl } from '../science/rate-investigation';
 <section class="rate-lab" id="thuc-hanh-truc-quan" aria-labelledby="rate-heading" data-rate-lab>
   <header class="rate-intro">
     <p class="rate-kicker">MÔ PHỎNG ĐỐI CHỨNG · HÓA 8</p>
-    <h2 id="rate-heading">Thực hành trực quan: Tốc độ phản ứng</h2>
-    <p>Thay đúng một yếu tố. So xem mẫu nào đạt cùng mốc <strong>{rateTargetMl} mL khí</strong> sớm hơn.</p>
+    <h2 id="rate-heading">Bàn thí nghiệm ảo: Tốc độ phản ứng</h2>
+    <p>Lắp dụng cụ, cho hai chất tiếp xúc và tự ghi số đo. So xem mẫu nào đạt cùng mốc <strong>{rateTargetMl} mL khí</strong> sớm hơn.</p>
   </header>
-  <p class="rate-notice">Số liệu giả lập. Bàn ảo dùng để luyện quan sát, đọc vạch và phân tích số đo khi không có phòng thực hành; không thay việc tập sử dụng dụng cụ thật.</p>
+  <p class="rate-notice">Thực hành trên màn hình, không phải hướng dẫn tự pha hóa chất. Thời gian đã được tua nhanh; số đo là giả lập.</p>
   <noscript><p>Bật JavaScript để chạy mô phỏng. Em vẫn có thể đọc cách thiết kế đối chứng trong bài.</p></noscript>
   <div data-rate-ui hidden>
     <div class="rate-layout">
-      <form class="rate-panel rate-form" data-rate-form>
+      <section class="rate-panel rate-form" aria-label="Chuẩn bị lượt thử">
         <label for="rate-factor">1. Chọn yếu tố muốn thay</label>
         <select id="rate-factor" data-rate-factor>
           {Object.entries(rateFactors).map(([id, factor]) => <option value={id}>{factor.label}</option>)}
@@ -27,38 +27,30 @@ import { rateFactors, rateTargetMl } from '../science/rate-investigation';
         </select>
         <p class="rate-notice">Có thể bỏ qua dự đoán. Sau khi ghi lượt đầu, dự đoán của yếu tố này được giữ nguyên.</p>
         <fieldset id="rate-samples">
-          <legend>3. Đặt mẫu lên bàn thí nghiệm</legend>
+          <legend>3. Chọn điều kiện của mẫu</legend>
           <div class="rate-cards">
-            <button type="button" class="rate-choice" aria-pressed="false" draggable="true" data-rate-sample="A">
+            <button type="button" class="rate-choice" aria-pressed="false" data-rate-sample="A">
               <strong>A · Đối chứng</strong><span data-rate-label-a>{rateFactors.concentration.trials.A.label}</span>
             </button>
-            <button type="button" class="rate-choice" aria-pressed="false" draggable="true" data-rate-sample="B">
+            <button type="button" class="rate-choice" aria-pressed="false" data-rate-sample="B">
               <strong>B · Đổi một yếu tố</strong><span data-rate-label-b>{rateFactors.concentration.trials.B.label}</span>
             </button>
           </div>
-          <p class="rate-notice">Kéo một thẻ vào bàn, hoặc bấm trực tiếp vào thẻ.</p>
+          <p class="rate-notice">Đổi mẫu sẽ tháo bộ dụng cụ và đặt đồng hồ về 0. Các lượt đã ghi vẫn còn trong sổ.</p>
         </fieldset>
-        <div class="rate-actions">
-          <button class="rate-primary" type="submit" data-rate-run disabled>Chạy thử</button>
-        </div>
-      </form>
+      </section>
       <section class="rate-panel" aria-labelledby="rate-observe">
         <h3 id="rate-observe">Quan sát lượt thử</h3>
         <p data-rate-active>Chưa có mẫu trên bàn.</p>
         <RateBench />
-        <div class="rate-meter">
-          <label for="rate-volume">Thể tích khí đến mốc {rateTargetMl} mL</label>
-          <progress id="rate-volume" value="0" max={rateTargetMl} data-rate-volume></progress>
-          <dl class="rate-data">
-            <div><dt>Thể tích mô phỏng</dt><dd><span data-rate-ml>0,0</span> mL</dd></div>
-            <div><dt>Thời gian mô phỏng</dt><dd><span data-rate-seconds>0</span> giây</dd></div>
-          </dl>
-        </div>
-        <p class="rate-status" role="status" data-rate-status>Đặt mẫu A hoặc B, sau đó bấm Chạy thử.</p>
-        <div class="rate-actions">
-          <button type="button" data-rate-save disabled>Ghi kết quả</button>
-          <a class="rate-back" href="#rate-samples">Về chọn mẫu</a>
-        </div>
+        <p class="rate-status" role="status" data-rate-status>Chọn mẫu A hoặc B để bắt đầu.</p>
+        <p class="rate-notice" data-rate-setup hidden></p>
+        <form class="rate-read" data-rate-read hidden>
+          <label>Vạch pít-tông (mL)<input type="number" inputmode="numeric" min="0" max="16" step="1" required data-rate-ml></label>
+          <label>Thời gian (giây)<input type="number" inputmode="numeric" min="0" step="1" required data-rate-seconds></label>
+          <div class="rate-actions"><button type="submit">Ghi vào sổ</button></div>
+        </form>
+        <div class="rate-actions"><button type="button" data-rate-reset disabled>Làm lại lượt này</button><a class="rate-back" href="#rate-samples">Về chọn mẫu</a></div>
       </section>
     </div>
     <section class="rate-panel rate-notebook" aria-labelledby="rate-evidence">
@@ -92,8 +84,13 @@ import { rateFactors, rateTargetMl } from '../science/rate-investigation';
 
   type Prediction = RateTrial | 'same' | '';
   type Run = { factor: RateFactorId; trial: RateTrial; seconds: number };
-  const msPerSimulatedSecond = 24;
-  const locale = new Intl.NumberFormat('vi-VN', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const msPerSimulatedSecond = 95;
+  const setups: Record<RateFactorId, [string, string]> = {
+    concentration: ['Trong bình: dải kim loại. Cổng nạp: dung dịch acid nồng độ thấp hơn.', 'Trong bình: dải kim loại cùng kích thước. Cổng nạp: dung dịch acid nồng độ cao hơn.'],
+    temperature: ['Trong bình: viên sủi. Cổng nạp: nước mát.', 'Trong bình: cùng loại viên sủi. Cổng nạp: nước ấm.'],
+    surface: ['Trong bình: một miếng đá vôi. Cổng nạp: dung dịch acid.', 'Trong bình: cùng khối lượng đá vôi, chia nhỏ. Cổng nạp: cùng dung dịch acid.'],
+    catalyst: ['Trong bình: dung dịch hydrogen peroxide. Cổng nạp: mẫu trắng không có xúc tác.', 'Trong bình: dung dịch hydrogen peroxide giống mẫu A. Cổng nạp: mẫu có chất xúc tác, cùng thể tích và dung môi với mẫu trắng.'],
+  };
   for (const root of document.querySelectorAll<HTMLElement>('[data-rate-lab]')) {
     const el = <T extends Element = HTMLElement>(key: string) => root.querySelector<T>('[data-rate-' + key + ']')!;
     const selector = el<HTMLSelectElement>('factor');
@@ -102,37 +99,55 @@ import { rateFactors, rateTargetMl } from '../science/rate-investigation';
     const choices = [...root.querySelectorAll<HTMLButtonElement>('[data-rate-answer]')];
     const stage = el('stage');
     const bubbles = [...root.querySelectorAll<SVGCircleElement>('[data-rate-bubbles] circle')];
-    const collectorBubbles = [...root.querySelectorAll<SVGCircleElement>('[data-rate-collector-bubbles] circle')];
-    const run = el<HTMLButtonElement>('run');
-    const save = el<HTMLButtonElement>('save');
-    const figure = el<HTMLProgressElement>('volume');
+    const toolButtons = [...root.querySelectorAll<HTMLButtonElement>('[data-rate-tool]')];
+    const reset = el<HTMLButtonElement>('reset');
+    const read = el<HTMLFormElement>('read');
     const status = el('status');
     const notes = new Map<RateFactorId, Partial<Record<RateTrial, number>>>();
     const predictions = new Map<RateFactorId, Prediction>();
-    let factor: RateFactorId = 'concentration';
     const conclusions = new Map<RateFactorId, string>();
+    type Phase = 'empty' | 'selected' | 'sealed' | 'connected' | 'running' | 'read' | 'logged';
+    let factor: RateFactorId = 'concentration';
     let trial: RateTrial | undefined;
-    let dragged: RateTrial | undefined;
+    let phase: Phase = 'empty';
     let frame = 0;
+    let generation = 0;
     let pending: Run | undefined;
 
-    function paint(fraction: number, seconds: number) {
-      const volume = rateTargetMl * fraction;
-      figure.value = volume;
-      el('ml').textContent = locale.format(volume);
-      el('seconds').textContent = String(Math.floor(seconds * fraction));
-      const gasHeight = fraction * 124;
-      el<SVGRectElement>('gas').setAttribute('height', String(gasHeight));
-      const surfaceY = String(46 + gasHeight);
-      el<SVGLineElement>('meniscus').setAttribute('y1', surfaceY);
-      el<SVGLineElement>('meniscus').setAttribute('y2', surfaceY);
-      for (const [i, bubble] of bubbles.entries()) {
-        const height = ((fraction * 7 + i * .31) % 1) * 62;
-        bubble.setAttribute('transform', 'translate(' + (Math.sin(fraction * 27 + i) * 4) + ' ' + (-height) + ')');
+    function setPhase(value: Phase) {
+      phase = value;
+      stage.dataset.phase = value;
+      stage.toggleAttribute('data-sealed', !['empty', 'selected'].includes(value));
+      stage.toggleAttribute('data-connected', !['empty', 'selected', 'sealed'].includes(value));
+      stage.toggleAttribute('data-dosed', ['running', 'read', 'logged'].includes(value));
+      stage.toggleAttribute('data-running', value === 'running');
+      const next = { empty: '', selected: 'seal', sealed: 'tube', connected: 'dose', running: '', read: '', logged: '' }[value];
+      for (const button of toolButtons) {
+        button.toggleAttribute('data-next', button.dataset.rateTool === next);
+        button.disabled = ['running', 'read', 'logged'].includes(value);
       }
-      for (const [i, bubble] of collectorBubbles.entries()) {
-        const height = ((fraction * 6 + i * .24) % 1) * Math.max(10, 132 - gasHeight);
-        bubble.setAttribute('transform', 'translate(0 ' + (-height) + ')');
+      prediction.disabled = ['running', 'read', 'logged'].includes(value) || notes.has(factor);
+      reset.disabled = !trial;
+      read.hidden = value !== 'read';
+    }
+
+    function paint(fraction: number, seconds: number, elapsed: number) {
+      // Normalized exponential: faster at the beginning, slows as reactants are consumed.
+      const volume = rateTargetMl * (Math.expm1(-1.18 * fraction) / Math.expm1(-1.18));
+      el<SVGRectElement>('gas').setAttribute('width', String(volume * 10));
+      el<SVGGElement>('piston').setAttribute('transform', 'translate(' + (volume * 10) + ' 0)');
+      el<SVGPathElement>('pointer').setAttribute('transform', 'translate(' + (volume * 16) + ' 0)');
+      const time = Math.floor(seconds * fraction);
+      const clock = String(Math.floor(time / 60)).padStart(2, '0') + ':' + String(time % 60).padStart(2, '0');
+      el<SVGTextElement>('clock').textContent = clock;
+      if (fraction === 0 || fraction === 1) {
+        el('reading-a11y').textContent = 'Vạch pít-tông: ' + Math.round(volume) + ' mL. Đồng hồ: ' + clock + ' (phút:giây).';
+      }
+      const frequency = (1.46 - fraction * .65) * (.86 + (60 / Math.max(15, seconds)) * .22);
+      for (const [i, bubble] of bubbles.entries()) {
+        const offset = ((elapsed * frequency + i * .161) % 1);
+        bubble.setAttribute('transform', 'translate(' + Math.sin(elapsed * 9 + i) * 3 + ' ' + (-offset * 45) + ')');
+        bubble.setAttribute('opacity', String(Math.min(1, offset * 14, (1 - offset) * 9)));
       }
     }
 
@@ -165,7 +180,7 @@ import { rateFactors, rateTargetMl } from '../science/rate-investigation';
       const faster = results.A === results.B ? 'same' : results.A < results.B ? 'A' : 'B';
       const correct = faster === answer;
       el('quiz-feedback').textContent = correct ? 'Đúng rồi. Em đã dùng thời gian đến cùng một mốc để so sánh.'
-        : answer === 'total' ? 'Ta dừng ở 12 mL, chưa biết tổng lượng khí cuối. Hãy so hai số đo thời gian.'
+        : answer === 'total' ? 'Ta dừng phép đo ở 12 mL, chưa biết tổng lượng khí cuối. Hãy so hai số đo thời gian.'
         : answer ? 'Mẫu nhanh hơn dùng ít giây hơn để đạt 12 mL. Đọc lại hai hàng và thử lại.' : '';
       if (!correct) {
         el('comparison').textContent = 'Đã đủ hai lượt. Đọc bảng rồi chọn kết luận bên dưới.';
@@ -182,21 +197,19 @@ import { rateFactors, rateTargetMl } from '../science/rate-investigation';
     }
 
     function prepare() {
+      generation++;
       cancelAnimationFrame(frame);
       pending = undefined;
-      run.disabled = !trial;
-      save.disabled = true;
-      stage.removeAttribute('data-running');
-      stage.removeAttribute('data-over');
-      prediction.disabled = notes.has(factor);
-      paint(0, 0);
+      read.reset();
+      setPhase(trial ? 'selected' : 'empty');
+      paint(0, 0, 0);
       stage.dataset.factor = factor;
       stage.dataset.sample = trial ?? '';
-      el<SVGTextElement>('stage-letter').textContent = trial ?? '—';
       for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.rateSample === trial));
       el('active').textContent = trial ? 'Mẫu ' + trial + ' · ' + rateFactors[factor].trials[trial].label : 'Chưa có mẫu trên bàn.';
-      el('drop-label').textContent = trial ? 'Đã đặt mẫu ' + trial + ' vào bộ mô phỏng.' : 'Thả thẻ mẫu vào bàn, hoặc bấm vào thẻ để đặt mẫu.';
-      status.textContent = trial ? 'Bấm Chạy thử để quan sát.' : 'Đặt mẫu A hoặc B, sau đó bấm Chạy thử.';
+      el('setup').hidden = !trial;
+      el('setup').textContent = trial ? setups[factor][trial === 'A' ? 0 : 1] : '';
+      status.textContent = trial ? 'Bắt đầu bằng cách lắp nút kín vào cổ bình.' : 'Chọn mẫu A hoặc B để bắt đầu.';
     }
 
     function selectFactor() {
@@ -204,7 +217,6 @@ import { rateFactors, rateTargetMl } from '../science/rate-investigation';
       const item = rateFactors[factor];
       if (!item) return;
       trial = undefined;
-      dragged = undefined;
       el('kept').textContent = item.keep;
       el('label-a').textContent = item.trials.A.label;
       el('label-b').textContent = item.trials.B.label;
@@ -218,93 +230,86 @@ import { rateFactors, rateTargetMl } from '../science/rate-investigation';
       predictions.set(factor, prediction.value as Prediction);
       renderNotebook();
     });
-    function place(value: string | undefined) {
-      if (value !== 'A' && value !== 'B') return;
+    for (const button of buttons) button.addEventListener('click', () => {
+      const value = button.dataset.rateSample;
+      if ((value !== 'A' && value !== 'B') || trial === value) return;
       trial = value;
       prepare();
-    }
-    for (const button of buttons) {
-      button.addEventListener('click', () => place(button.dataset.rateSample));
-      button.addEventListener('dragstart', (event) => {
-        const value = button.dataset.rateSample;
-        if ((value !== 'A' && value !== 'B') || !event.dataTransfer) return;
-        dragged = value;
-        event.dataTransfer.setData('text/plain', value);
-        event.dataTransfer.effectAllowed = 'copy';
-      });
-      button.addEventListener('dragend', () => {
-        dragged = undefined;
-        stage.removeAttribute('data-over');
-      });
-    }
-    stage.addEventListener('dragover', (event) => {
-      if (!dragged) return;
-      event.preventDefault();
-      if (event.dataTransfer) event.dataTransfer.dropEffect = 'copy';
-      stage.setAttribute('data-over', '');
+      if (matchMedia('(max-width: 980px)').matches) {
+        root.querySelector('#rate-observe')?.scrollIntoView({ block: 'start', behavior: 'instant' });
+      }
     });
-    stage.addEventListener('dragleave', (event) => {
-      if (event.relatedTarget instanceof Node && stage.contains(event.relatedTarget)) return;
-      stage.removeAttribute('data-over');
-    });
-    stage.addEventListener('drop', (event) => {
-      if (!dragged) return;
-      event.preventDefault();
-      const value = event.dataTransfer?.getData('text/plain');
-      if (value === dragged) place(value);
-      dragged = undefined;
-      stage.removeAttribute('data-over');
-    });
+    reset.addEventListener('click', prepare);
     for (const option of choices) option.addEventListener('click', () => {
       conclusions.set(factor, option.dataset.rateAnswer ?? '');
       renderNotebook();
     });
 
-    el<HTMLFormElement>('form').addEventListener('submit', (event) => {
-      event.preventDefault();
-      if (run.disabled || !trial) return;
-      prepare();
-      run.disabled = true;
-      prediction.disabled = true;
-      stage.setAttribute('data-running', '');
-      status.textContent = 'Đang chạy mô phỏng…';
-      const sample: Run = { factor, trial, seconds: rateFactors[factor].trials[trial].seconds };
-      function finish() {
-        paint(1, sample.seconds);
-        stage.removeAttribute('data-running');
-        pending = sample;
-        status.textContent = 'Mẫu ' + sample.trial + ' đạt ' + rateTargetMl + ' mL sau ' + sample.seconds + ' giây mô phỏng.';
-        run.disabled = false;
-        save.disabled = false;
-      }
-      if (matchMedia('(max-width: 980px)').matches) {
-        root.querySelector('#rate-observe')?.scrollIntoView({ block: 'center', behavior: 'instant' });
-      }
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        finish();
+    for (const button of toolButtons) button.addEventListener('click', () => {
+      if (!trial) {
+        status.textContent = 'Chọn mẫu trước để biết trong bình và cổng nạp có gì.';
         return;
       }
-      const start = performance.now();
-      const duration = sample.seconds * msPerSimulatedSecond;
-      function tick(now: number) {
-        const progress = Math.min(1, (now - start) / duration);
-        if (progress >= 1) finish();
-        else {
-          paint(progress, sample.seconds);
-          frame = requestAnimationFrame(tick);
-        }
-      }
-      frame = requestAnimationFrame(tick);
+      const tool = button.dataset.rateTool;
+      if (tool === 'seal') {
+        if (phase === 'selected') {
+          setPhase('sealed');
+          status.textContent = 'Nút đã kín. Nối ống dẫn vào đầu ống tiêm thu khí.';
+        } else status.textContent = 'Nút bình đã được lắp.';
+      } else if (tool === 'tube') {
+        if (phase === 'sealed') {
+          setPhase('connected');
+          status.textContent = 'Đã nối kín đường dẫn khí. Ấn pít-tông ở cổng nạp để bắt đầu phản ứng và đồng hồ.';
+        } else status.textContent = phase === 'selected'
+          ? 'Chưa lắp nút kín. Khí sẽ thoát qua cổ bình, làm số đo thiếu.'
+          : 'Ống dẫn đã nối với ống tiêm thu khí.';
+      } else if (phase === 'connected') start(trial);
+      else status.textContent = 'Chưa kín đường dẫn khí. Lắp nút và nối ống trước khi cho hai chất tiếp xúc.';
     });
 
-    save.addEventListener('click', () => {
-      if (!pending || pending.factor !== factor || pending.trial !== trial) return;
+    function start(key: RateTrial) {
+      const sample: Run = { factor, trial: key, seconds: rateFactors[factor].trials[key].seconds };
+      const current = ++generation;
+      setPhase('running');
+      status.textContent = 'Đồng hồ đang chạy. Quan sát bọt khí và đầu pít-tông đẩy sang phải.';
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const launch = performance.now();
+      function tick(now: number) {
+        if (current !== generation) return;
+        const elapsed = Math.max(0, now - launch);
+        const raw = Math.min(sample.seconds, elapsed / msPerSimulatedSecond);
+        if (raw >= sample.seconds) {
+          paint(1, sample.seconds, elapsed / 1000);
+          pending = sample;
+          setPhase('read');
+          status.textContent = 'Khung hình đã dừng ở vạch mục tiêu. Đọc vạch đầu pít-tông và đổi thời gian trên đồng hồ ra giây để ghi vào sổ.';
+          return;
+        }
+        paint((reduced ? Math.floor(raw) : raw) / sample.seconds, sample.seconds, elapsed / 1000);
+        frame = requestAnimationFrame(tick);
+      }
+      frame = requestAnimationFrame(tick);
+    }
+
+    read.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (phase !== 'read' || !pending || pending.factor !== factor || pending.trial !== trial) return;
+      const volume = el<HTMLInputElement>('ml').valueAsNumber;
+      const seconds = el<HTMLInputElement>('seconds').valueAsNumber;
+      if (volume !== rateTargetMl) {
+        status.textContent = 'Vạch chưa đúng. Đọc tại mép trái của đầu pít-tông, sát phần khí. Có thể mở hình phóng lớn.';
+        return;
+      }
+      if (seconds !== pending.seconds) {
+        status.textContent = 'Thời gian chưa đúng. Đồng hồ hiện phút:giây. Nhân số phút với 60 rồi cộng số giây.';
+        return;
+      }
       const results = notes.get(factor) ?? {};
-      results[pending.trial] = pending.seconds;
+      results[pending.trial] = seconds;
       notes.set(factor, results);
-      status.textContent = 'Đã ghi mẫu ' + pending.trial + '.';
+      status.textContent = 'Đã ghi số đo mẫu ' + pending.trial + ' vào sổ. Chọn mẫu còn lại để so sánh.';
       pending = undefined;
-      save.disabled = true;
+      setPhase('logged');
       renderNotebook();
     });
 
@@ -335,12 +340,12 @@ import { rateFactors, rateTargetMl } from '../science/rate-investigation';
   .rate-layout { display: grid; grid-template-columns: minmax(0, .84fr) minmax(0, 1.16fr); gap: .7rem; }
   .rate-panel { min-width: 0; padding: .8rem; background: #fff; border: 1px solid #cbded9; border-radius: .65rem; }
   :global(.lesson-text) .rate-panel h3 { margin: 0 0 .4rem; }
-  .rate-form label, .rate-form legend, .rate-meter label { font-size: .9rem; font-weight: 650; }
+  .rate-form label, .rate-form legend { font-size: .9rem; font-weight: 650; }
   .rate-form select { display: block; width: 100%; margin: .3rem 0 .65rem; background: #fff; color: #183a33; font: inherit; padding: .45rem; border: 1px solid #829e95; border-radius: .4rem; }
   #rate-samples { scroll-margin-top: 5.3rem; }
   .rate-form fieldset { min-inline-size: 0; margin: .6rem 0; padding: .55rem; border: 1px solid #cbded9; border-radius: .45rem; }
   .rate-cards { display: grid; gap: .45rem; }
-  .rate-choice { display: grid; gap: .2rem; width: 100%; padding: .5rem; text-align: left; background: #f4f9fa; border: 1px solid #8eaeb0; color: #183a33; font: inherit; font-size: .88rem; border-radius: .5rem; cursor: grab; }
+  .rate-choice { min-height: 44px; display: grid; gap: .2rem; width: 100%; padding: .5rem; text-align: left; background: #f4f9fa; border: 1px solid #8eaeb0; color: #183a33; font: inherit; font-size: .88rem; border-radius: .5rem; cursor: pointer; }
   .rate-choice strong { color: #115e56; }
   .rate-choice[aria-pressed=true] { border: 2px solid #0f6b61; padding: calc(.5rem - 1px); background: #daf2e9; }
   .rate-choice:focus-visible, .rate-quiz-options button:focus-visible { outline: 3px solid #1c6592; outline-offset: 2px; }
@@ -352,13 +357,13 @@ import { rateFactors, rateTargetMl } from '../science/rate-investigation';
   .rate-kept { font-size: .9rem; }
   .rate-actions { display: flex; gap: .45rem; flex-wrap: wrap; }
   .rate-actions button, .rate-export { min-height: 2.65rem; cursor: pointer; padding: .42rem .7rem; font: inherit; border-radius: .45rem; border: 1px solid #829e95; background: #fff; color: #183a33; }
-  .rate-actions .rate-primary { background: #12665a; border-color: #12665a; color: #fff; }
   .rate-actions button:disabled, .rate-export:disabled { opacity: .6; cursor: default; }
-  .rate-meter { padding: .65rem; background: #ebf5f1; border-radius: .55rem; }
-  .rate-meter progress { display: block; width: 100%; margin-block: .45rem .7rem; height: 1.12rem; accent-color: #12665a; }
-  .rate-data { display: flex; flex-wrap: wrap; gap: .65rem 1.1rem; margin: 0; }
-  .rate-data dt { font-size: .84rem; }
-  .rate-data dd { font-weight: 750; margin: 0; }
+  #rate-observe { scroll-margin-top: 5rem; }
+  .rate-status { background: #eff6f4; border-left: 3px solid #32776b; padding: .55rem .7rem; }
+  .rate-read:not([hidden]) { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .5rem; margin: .65rem 0; }
+  .rate-read label { font-size: .9rem; font-weight: 650; }
+  .rate-read input { display: block; box-sizing: border-box; margin-top: .25rem; width: 100%; min-height: 44px; padding: .4rem; color: #183a33; background: #fff; border: 1px solid #829e95; border-radius: .4rem; font: inherit; }
+  .rate-read .rate-actions { grid-column: 1 / -1; }
   .rate-notebook { margin-top: .7rem; }
   .rate-notebook td, .rate-notebook th { text-align: left; overflow-wrap: anywhere; }
   [data-rate-comparison] { font-weight: 700; }
