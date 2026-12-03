@@ -83,7 +83,7 @@ const hasAll = lessons.every(hasText);
           <h3 id={`${chapter.id}-heading`}><span>{chapterLabel(chapter)} · {subjects[chapter.subject]}</span>{chapter.title}</h3>
           <ul>
             {chapter.lessons.map((lesson) => (
-              <li data-lesson>
+              <li data-lesson={lesson.number}>
                 <a class="lesson-row" href={lessonUrl(book, lesson)}>
                   <span class="lesson-number">Bài {lesson.number}</span>
                   <span class="lesson-name">{lesson.title}</span>
@@ -115,14 +115,19 @@ const hasAll = lessons.every(hasText);
     wrapper.hidden = false;
     search.addEventListener('input', () => {
       const query = search.value.trim();
-      const terms = normalize(query).split(/\s+/);
+      const normalized = normalize(query);
+      const numberMatch = /^(?:bai\s+)?(\d+)$/.exec(normalized);
+      const lessonNumber = numberMatch ? Number(numberMatch[1]) : undefined;
+      const terms = normalized.split(/\s+/);
       if (featured) featured.hidden = query.length > 0;
       let total = 0;
       for (const group of groups) {
         let visibleInGroup = 0;
         for (const row of group.querySelectorAll<HTMLElement>('[data-lesson]')) {
           const text = normalize(row.textContent ?? '').replace(/\s+/g, ' ');
-          row.hidden = !terms.every((term) => text.includes(term));
+          row.hidden = lessonNumber === undefined
+            ? !terms.every((term) => text.includes(term))
+            : Number(row.dataset.lesson) !== lessonNumber;
           if (!row.hidden) visibleInGroup++;
         }
         group.hidden = visibleInGroup === 0;
@@ -131,7 +136,9 @@ const hasAll = lessons.every(hasText);
       if (empty) empty.hidden = total > 0;
       if (status) status.textContent = query ? `${total} bài phù hợp.` : '';
     });
-    document.querySelectorAll<HTMLAnchorElement>('a[href*="#chuong-"]').forEach((link) => {
+    const chapterHashes = new Set(groups.map(({ id }) => '#' + id));
+    document.querySelectorAll<HTMLAnchorElement>('a[href*="#"]').forEach((link) => {
+      if (!chapterHashes.has(link.hash)) return;
       link.addEventListener('click', () => {
         if (!search.value) return;
         search.value = '';

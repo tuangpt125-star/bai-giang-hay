@@ -14,6 +14,27 @@ function indexFiles(dir: string): string[] {
   });
 }
 
+test('mục lục tìm đúng số bài và mở được Mở đầu sau khi lọc', async ({ page }) => {
+  await page.goto(prefix);
+  const search = page.getByRole('searchbox', { name: 'Tìm bài học' });
+  const results = page.locator('[data-lesson]:visible .lesson-number');
+  for (const query of ['Bài 2', '02', 'bai 2']) {
+    await search.fill(query);
+    await expect(results).toHaveText(['Bài 2']);
+  }
+  await search.fill('bai 99');
+  await expect(results).toHaveCount(0);
+  await expect(page.getByText('Không tìm thấy bài phù hợp.')).toBeVisible();
+  await search.fill('tac dung lam quay');
+  await expect(results).toHaveText(['Bài 18']);
+  const introduction = page.locator('#mo-dau');
+  await expect(introduction).toBeHidden();
+  await page.locator('.chapter-card[href="#mo-dau"]').click();
+  await expect(search).toHaveValue('');
+  await expect(introduction).toBeVisible();
+  await expect(page).toHaveURL(/#mo-dau$/);
+});
+
 test('mọi liên kết nội bộ trong bản dựng đến được trang, tệp hoặc mục trong trang', async ({ page }, info) => {
   test.skip(info.project.name !== 'projector-4x3', 'Kiểm tra HTML tĩnh chỉ cần chạy một lần.');
   const files = indexFiles(dist);
