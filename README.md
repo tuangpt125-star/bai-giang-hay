@@ -61,4 +61,4 @@ python scripts/generate-hoa-8-bai-5-pdfs.py --bai 6
 
 Cần font DejaVu Sans và DejaVu Sans Bold. Nếu font không nằm ở `/usr/share/fonts/truetype/dejavu`, đặt biến `DEJAVU_FONT_DIR` thành đường dẫn thư mục chứa hai tệp TTF.
 
-Để đưa bộ tài liệu mới lên kho và trang bài, thêm mục tương ứng trong `src/materials/lessons.json`. Thử lại bằng `npm run build` rồi `npm run check:downloads`.
+Để đưa bộ tài liệu mới lên kho và trang bài, thêm mục tương ứng trong `src/materials/lessons.json`. Dùng trường `studentWorksheet` cho tệp riêng chỉ có đề để phát cho học sinh. Thử lại bằng `npm run build` rồi `npm run check:downloads`.

@@ -81,7 +81,9 @@ const pages = lesson.pages[0] === lesson.pages[1] ? lesson.pages[0] : lesson.pag
           <section class="lesson-downloads" aria-labelledby="lesson-downloads-title">
             <h2 id="lesson-downloads-title">Tài liệu Bài {lesson.number}</h2>
             <MaterialDownloads materials={materials} lessonNumber={lesson.number} />
-            <p>{detailed && "Slide dùng để trình chiếu; phần bài đầy đủ ở bên dưới. "}Phiếu có đáp án ở trang 2. Chỉ in trang 1 để phát cho học sinh.</p>
+            <p>{detailed && 'Phần bài đọc đầy đủ nằm bên dưới. '}{materials.studentWorksheet
+              ? 'Dùng phiếu học sinh để in hoặc gửi cho lớp.'
+              : 'Phiếu có đáp án ở trang 2. Chỉ in trang 1 để phát cho học sinh.'}</p>
           </section>
         )}
       </div>
