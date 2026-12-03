@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Export the chapter-end practice from its MDX source (ReportLab, DejaVu Sans)."""
+"""Export chapter reviews and lesson practice from their MDX sources (ReportLab, DejaVu Sans)."""
 from pathlib import Path
+import json
 import os
 import re
 from xml.sax.saxutils import escape
@@ -11,7 +12,7 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
-from reportlab.platypus import PageBreak, Paragraph, SimpleDocTemplate, Spacer
+from reportlab.platypus import Flowable, PageBreak, Paragraph, SimpleDocTemplate, Spacer
 
 ROOT = Path(__file__).resolve().parents[1]
 BOOK = ROOT / "content/ket-noi-tri-thuc/lop-08/khoa-hoc-tu-nhien/bai-hoc"
@@ -62,6 +63,58 @@ def render(name, info, items):
     )
     doc.build(items, onFirstPage=page_margin, onLaterPages=page_margin)
 
+class LessonBookmark(Flowable):
+    """Give readers a clickable outline without changing printed layout."""
+
+    def __init__(self, lesson, name):
+        super().__init__()
+        self.lesson = lesson
+        self.name = name
+        self.width = self.height = 0
+
+    def draw(self):
+        key = f"bai-{self.lesson}"
+        self.canv.bookmarkPage(key)
+        self.canv.addOutlineEntry(f"Bài {self.lesson}. {self.name}", key, level=0, closed=False)
+
+
+def lesson_exercises(slug):
+    text = (BOOK / f"{slug}.mdx").read_text(encoding="utf8")
+    exercise = re.split(r"(?m)^## Luyện tập (?:và lời giải|từ cơ bản đến vận dụng)$", text, maxsplit=1)[1]
+    questions, solutions = exercise.split("<details", 1)
+    solutions = solutions.split("</summary>", 1)[1].split("</details>", 1)[0]
+    rows = lambda block: re.findall(r"(?m)^\d+\. .+$", block)
+    q, a = rows(questions), rows(solutions)
+    assert len(q) == len(a) == 5, slug
+    return q, a
+
+
+def export_lesson_packs():
+    catalog = json.loads((BOOK.parent / "book.json").read_text(encoding="utf8"))
+    lessons = [item for chapter in catalog["chapters"] for item in chapter["lessons"]
+               if chapter["subject"] == "hoa-hoc"]
+    assert [item["number"] for item in lessons] == list(range(1, 13))
+    questions, answers = [], []
+    for item in lessons:
+        no, name, slug = item["number"], item["title"], item["slug"]
+        q, a = lesson_exercises(slug)
+        for doc, kicker in ((questions, "PHIẾU LUYỆN TẬP  ·  HÓA 8"), (answers, "ĐÁP ÁN  ·  HÓA 8")):
+            if doc:
+                doc.append(PageBreak())
+            doc.extend([LessonBookmark(no, name), paragraph(kicker, label),
+                        paragraph(f"Bài {no}. {name}", title)])
+        questions.append(paragraph("Họ và tên: ............................................................. Lớp: ............."))
+        for exercise in q:
+            questions.append(paragraph(exercise))
+            for _ in range(3):
+                questions.append(paragraph(".............................................................................................................................."))
+            questions.append(Spacer(1, 3))
+        answers.append(paragraph("Lời giải và gợi ý đối chiếu với bài đọc. Chấp nhận cách trình bày tương đương."))
+        answers.extend(paragraph(answer) for answer in a)
+    render("12-phieu-luyen-tap-hoa-8.pdf", "12 phiếu luyện tập Hóa 8", questions)
+    render("dap-an-12-phieu-hoa-8.pdf", "Đáp án 12 phiếu Hóa 8", answers)
+
+
 def main():
     OUTPUT.mkdir(parents=True, exist_ok=True)
     for chapter, suffix, name, slug in CHAPTERS:
@@ -91,6 +144,7 @@ def main():
         ] + [paragraph(line) for line in answers]
         render(f"de-on-chuong-{suffix}.pdf", f"Đề ôn Chương {chapter}", student)
         render(f"dap-an-chuong-{suffix}.pdf", f"Đáp án Chương {chapter}", key)
+    export_lesson_packs()
 
 if __name__ == "__main__":
     main()
