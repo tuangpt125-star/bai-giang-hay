@@ -32,3 +32,7 @@ Bài đọc là học liệu tự biên soạn, dùng ví dụ và bài tập ri
 - Chương I (cuối Bài 7): 6 câu chọn đáp án và 3 câu tự luận, luyện số liệu mol, thể tích khí, độ tan, nồng độ, phương trình, bảo toàn khối lượng và hiệu suất. Câu 1–2 dùng kiểm tra lại chuẩn bị thực hành và phân biệt biến đổi; câu 5–6 kiểm tra đối chứng và vai trò xúc tác.
 - Chương II (cuối Bài 12): 6 câu chọn đáp án và 3 câu tự luận, phân loại acid–base–oxide–muối, đọc pH, giải thích hai giai đoạn ở nước vôi, kết nối phân bón với môi trường.
 - Mỗi đề khoảng 35 phút và có thang điểm 10; 3 điểm cho phần chọn đáp án, 7 điểm cho phần tự luận. Đề trên web đóng phần đáp án mặc định. Đánh giá thao tác thật trong phòng thí nghiệm riêng, không thay bằng điểm đọc mô phỏng.
+
+Bài 6 có bộ 10 câu luyện tính từ cơ bản đến vận dụng. Bài 9 và Bài 11 có bảng tính tan rút từ các ví dụ tiêu biểu để học sinh luyện tra ngay trên web; tra bảng đầy đủ của SGK cho trường hợp khác.
+
+Đề in A4 và đáp án giáo viên được xuất thành hai tệp riêng cho mỗi chương. Sau khi sửa phần đề trong MDX, chạy trình tạo lại PDF để giữ bản in đồng nhất với bản web: `python scripts/generate-hoa-8-chapter-reviews.py`. Dùng môi trường ReportLab và DejaVu như hướng dẫn README.
