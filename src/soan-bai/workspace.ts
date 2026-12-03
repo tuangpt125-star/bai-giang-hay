@@ -1,4 +1,5 @@
 import { getSample, hasSample, type PlannerMode as Mode } from './samples';
+import { coordinateDraftSave, type DraftVersion } from './draft-versions';
 
 type Edition = 'personal' | 'sample';
 type Card = { title: string; body: string; notes: string; minutes: number; image: string; caption: string };
@@ -11,11 +12,16 @@ const teacherStages = ['Khởi động', 'Hình thành kiến thức', 'Luyện 
 const studentStages = ['Câu hỏi mở đầu', 'Cách tìm câu trả lời', 'Kết quả và giải thích', 'Câu hỏi vận dụng'];
 const stagesInMinutes = [5, 20, 12, 8];
 
+function calendarDate(value: string): Date | undefined {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || value.startsWith('0000-')) return;
+  const date = new Date(`${value}T00:00:00Z`);
+  if (Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value) return date;
+}
+
 function validDraft(value: unknown): value is Draft {
   if (!value || typeof value !== 'object') return false;
   const draft = value as Draft;
   return [draft.title, draft.name, draft.date, draft.materials].every((field) => typeof field === 'string')
-    && (!draft.date || /^\d{4}-\d{2}-\d{2}$/.test(draft.date) && Number.isFinite(Date.parse(draft.date)))
     && Array.isArray(draft.cards) && draft.cards.length >= 1 && draft.cards.length <= maxSlides
     && draft.cards.every((card) => card && [card.title, card.body, card.notes, card.image, card.caption].every((field) => typeof field === 'string')
       && Number.isFinite(card.minutes) && (!card.image || /^data:image\/(?:webp|png);base64,/.test(card.image)));
@@ -70,6 +76,7 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
   const imageInput = find<HTMLInputElement>('image-input');
   const fileStatus = find('file-status');
   const saveStatus = find('save-status');
+  const dateStatus = find('date-status');
   const backupInput = find<HTMLInputElement>('open-draft');
   const backupStatus = find('backup-status');
   const template = find<HTMLTemplateElement>('card-template');
@@ -79,7 +86,7 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
   const next = find<HTMLButtonElement>('next');
   const printArea = find('print-area');
   const storagePrefix = 'bai-giang-hay:soan-bai:v1:';
-  const dateFormat = new Intl.DateTimeFormat('vi-VN');
+  const dateFormat = new Intl.DateTimeFormat('vi-VN', { timeZone: 'UTC' });
 
   const fields = {
     name: find<HTMLInputElement>('name'),
@@ -152,36 +159,40 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
     if (key === storageKey) saveStatus.textContent = message;
   }
 
-  function persistDraft(key: string, entry: Draft) {
+  function persistDraft(key: string, entry: Draft, latest?: DraftVersion): DraftVersion | undefined {
     try {
       const current = localStorage.getItem(key);
-      const next = JSON.stringify(entry);
-      if (current !== (savedVersions.get(entry) ?? null) && current !== next) {
+      let version: Partial<DraftVersion> | undefined;
+      try { version = current ? JSON.parse(current)?.savedVersion : undefined; }
+      catch { /* A legacy entry may be invalid JSON. Its raw value still guards against changes. */ }
+      const previousSequence = version?.sequence;
+      const sequence = typeof previousSequence === 'number' && Number.isSafeInteger(previousSequence) && previousSequence >= 0
+        ? previousSequence : 0;
+      const stale = latest && (sequence < latest.sequence || (sequence === latest.sequence && version?.id !== latest.id));
+      if (stale || current !== (savedVersions.get(entry) ?? null)) {
         keepUnsaved(key, entry, 'Bản nháp đã thay đổi ở thẻ khác. Hãy tải tệp trong mục Sao lưu bản nháp trước khi đóng thẻ.');
         return;
       }
-      if (current !== next) localStorage.setItem(key, next);
+      const savedVersion: DraftVersion = { sequence: sequence + 1, id: crypto.randomUUID?.() ?? Math.random().toString(36) };
+      const next = JSON.stringify({ ...entry, savedVersion });
+      localStorage.setItem(key, next);
       savedVersions.set(entry, next);
       unsavedDrafts.delete(key);
       if (key === storageKey) saveStatus.textContent = 'Đã lưu trên trình duyệt này.';
+      return savedVersion;
     } catch {
       keepUnsaved(key, entry, saveFailed);
     }
   }
 
   function queueSave(key: string, entry: Draft) {
-    if (!navigator.locks) {
-      persistDraft(key, entry);
-      return;
-    }
     const waiting = queuedDrafts.has(key);
     queuedDrafts.set(key, entry);
     if (waiting) return;
-    // The version check and write must run together when multiple tabs autosave.
-    void navigator.locks.request(key, () => {
+    void coordinateDraftSave(key, (latest) => {
       const pending = queuedDrafts.get(key);
       queuedDrafts.delete(key);
-      if (pending) persistDraft(key, pending);
+      if (pending) return persistDraft(key, pending, latest);
     }).catch(() => {
       const pending = queuedDrafts.get(key);
       queuedDrafts.delete(key);
@@ -211,7 +222,8 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
     write('output-title', card.title.trim() || (index === 0 ? draft.title : 'Slide mới'));
     write('output-body', card.body);
     write('output-name', draft.name || `SGK trang ${value('pages')}`);
-    write('output-date', draft.date ? dateFormat.format(new Date(draft.date + 'T00:00:00')) : '');
+    const date = calendarDate(draft.date);
+    write('output-date', date ? dateFormat.format(date) : '');
     if (card.image) {
       find('output-figure', node).hidden = false;
       const image = find<HTMLImageElement>('output-image', node);
@@ -278,6 +290,8 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
   function showDraft() {
     fields.name.value = draft.name;
     fields.date.value = draft.date;
+    fields.date.removeAttribute('aria-invalid');
+    dateStatus.textContent = '';
     fields.documentTitle.value = draft.title;
     fields.materials.value = draft.materials;
     showCard();
@@ -305,13 +319,23 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
       try {
         saved = localStorage.getItem(storageKey);
         const parsed: unknown = saved ? JSON.parse(saved) : null;
-        draft = validDraft(parsed) ? parsed : initial;
-        saveStatus.textContent = draft === parsed ? 'Bản nháp đã được mở lại.' : 'Bản nháp sẽ được lưu trên trình duyệt này.';
+        if (validDraft(parsed)) {
+          const { title, name, date, materials, cards } = parsed;
+          draft = { title, name, date, materials, cards };
+          saveStatus.textContent = 'Bản nháp đã được mở lại.';
+        } else {
+          draft = initial;
+          saveStatus.textContent = 'Bản nháp sẽ được lưu trên trình duyệt này.';
+        }
       } catch {
         draft = initial;
         saveStatus.textContent = 'Bản nháp mới đang mở.';
       }
       savedVersions.set(draft, saved);
+      if (draft.date && !calendarDate(draft.date)) {
+        draft.date = '';
+        saveStatus.textContent = 'Đã mở nội dung bản nháp. Hãy nhập lại ngày.';
+      }
     }
     find('sample-actions').hidden = !supportsSample;
     find('sample-toggle').textContent = isSample ? 'Về bản đang soạn' : 'Dùng bài mẫu';
@@ -386,13 +410,16 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
     const restored = data.draft;
     draft.title = restored.title;
     draft.name = restored.name;
-    draft.date = restored.date;
+    const invalidDate = Boolean(restored.date && !calendarDate(restored.date));
+    draft.date = invalidDate ? '' : restored.date;
     draft.materials = restored.materials;
     draft.cards = restored.cards;
     active = 0;
     showDraft();
     scheduleSave();
-    backupStatus.textContent = 'Đã mở bản nháp từ tệp. Bạn có thể chỉnh sửa tiếp.';
+    backupStatus.textContent = invalidDate
+      ? 'Đã mở nội dung từ tệp. Hãy nhập lại ngày.'
+      : 'Đã mở bản nháp từ tệp. Bạn có thể chỉnh sửa tiếp.';
   });
 
   function edit(field: HTMLInputElement | HTMLTextAreaElement, apply: (text: string) => void) {
@@ -404,7 +431,20 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
   }
 
   edit(fields.name, (text) => { draft.name = text; });
-  edit(fields.date, (text) => { draft.date = text; });
+  fields.date.addEventListener('input', () => {
+    const text = fields.date.value;
+    const invalid = !fields.date.validity.valid || Boolean(text && !calendarDate(text));
+    if (invalid) {
+      fields.date.setAttribute('aria-invalid', 'true');
+      dateStatus.textContent = 'Nhập ngày hợp lệ với năm có bốn chữ số.';
+      return;
+    }
+    fields.date.removeAttribute('aria-invalid');
+    dateStatus.textContent = '';
+    draft.date = text;
+    renderPreview();
+    scheduleSave();
+  });
   edit(fields.documentTitle, (text) => { draft.title = text; });
   edit(fields.materials, (text) => { draft.materials = text; });
   edit(fields.cardTitle, (text) => {
@@ -575,7 +615,7 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
       saveTimer = undefined;
       queuedDrafts.set(storageKey, draft);
     }
-    // The page may be discarded before a queued lock callback can run.
+    // The page may be discarded before a queued transaction can run.
     for (const [key, entry] of queuedDrafts) persistDraft(key, entry);
     queuedDrafts.clear();
   });

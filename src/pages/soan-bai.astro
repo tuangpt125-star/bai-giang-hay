@@ -70,8 +70,9 @@ import '../soan-bai/workspace.css';
         </details>
         <div class="editor-metadata">
           <label><span data-name-label>Nhóm hoặc người trình bày</span><input data-name maxlength="100" /></label>
-          <label><span data-date-label>Ngày trình bày</span><input type="date" data-date /></label>
+          <label><span data-date-label>Ngày trình bày</span><input type="date" data-date min="0001-01-01" max="9999-12-31" aria-describedby="planner-date-status" /></label>
         </div>
+        <p id="planner-date-status" class="save-status" data-date-status role="status"></p>
         <label class="editor-field">Tên bài soạn<input data-document-title maxlength="145" /></label>
         <label class="editor-field" data-materials-field hidden>Dụng cụ và học liệu<textarea data-materials rows="2" maxlength="400"></textarea></label>
         <nav class="planner-card-nav" aria-label="Chọn phần soạn" data-card-nav></nav>

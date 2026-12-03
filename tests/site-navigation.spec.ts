@@ -390,6 +390,34 @@ test('tải lại ngay sau khi gõ vẫn giữ bản nháp', async ({ page }) =>
   await expect(body).toHaveValue('Bản nháp được giữ khi tải lại ngay.');
 });
 
+test('ngày sai không làm mất nội dung mới hoặc bản nháp đã lưu', async ({ page }) => {
+  await page.goto(`${prefix}soan-bai/?bai=8-5`);
+  const date = page.locator('[data-date]');
+  const body = page.locator('[data-card-body]');
+  const dateStatus = page.locator('[data-date-status]');
+  await date.fill('2026-12-03');
+  await expect(page.locator('[data-preview] [data-output-date]')).toHaveText(/3\/12\/2026/);
+  await date.fill('12345-01-01');
+  await expect(date).toHaveAttribute('aria-invalid', 'true');
+  await expect(dateStatus).toContainText('năm có bốn chữ số');
+  await body.fill('Nội dung cần giữ khi ngày gõ sai.');
+  await expect(page.locator('[data-save-status]')).toHaveText('Đã lưu trên trình duyệt này.');
+  await page.reload();
+  await expect(date).toHaveValue('2026-12-03');
+  await expect(body).toHaveValue('Nội dung cần giữ khi ngày gõ sai.');
+
+  await page.evaluate(() => {
+    const key = 'bai-giang-hay:soan-bai:v1:8-5:student';
+    const draft = JSON.parse(localStorage.getItem(key)!);
+    draft.date = '2026-02-31';
+    localStorage.setItem(key, JSON.stringify(draft));
+  });
+  await page.reload();
+  await expect(date).toHaveValue('');
+  await expect(body).toHaveValue('Nội dung cần giữ khi ngày gõ sai.');
+  await expect(page.locator('[data-save-status]')).toContainText('Hãy nhập lại ngày');
+});
+
 test('nút trình chiếu vẫn trong tầm nhìn khi cuộn slide dài', async ({ page }) => {
   await page.goto(`${prefix}soan-bai/`);
   await page.locator('[data-card-body]').fill('Một dòng dài trong slide\n'.repeat(27));
