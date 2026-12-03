@@ -1,10 +1,11 @@
 ---
 import RateInvestigation from './RateInvestigation.astro';
 import PhInvestigation from './PhInvestigation.astro';
+import LeverInvestigation from './LeverInvestigation.astro';
 import type { LabStation } from '../science/lab-room';
 interface Props { station: LabStation }
 const { station } = Astro.props;
-const stationComponents = { rate: RateInvestigation, ph: PhInvestigation };
+const stationComponents = { rate: RateInvestigation, ph: PhInvestigation, lever: LeverInvestigation };
 const Station = stationComponents[station.id];
 ---
 <Station />

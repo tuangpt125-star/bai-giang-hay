@@ -16,7 +16,7 @@ const related = stationLesson(station);
       <a href={related.url}>{station.inline ? 'Về' : 'Đọc thêm'} Bài {station.lesson}: {related.lesson.title}</a>
     </nav>
     <header class="station-intro">
-      <p>HÓA {station.grade} · {station.minutes}</p>
+      <p>{station.subject.toLocaleUpperCase('vi')} {station.grade} · {station.minutes}</p>
       <h1 id="station-title">{station.title}</h1>
       <p><strong>Câu hỏi thực hành:</strong> {station.prompt}</p>
     </header>

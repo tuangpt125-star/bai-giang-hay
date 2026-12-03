@@ -1,10 +1,11 @@
 ---
 import '../styles/measurement-lab.css';
 import '../styles/mechanics-lab.css';
+const { collect = false } = Astro.props as { collect?: boolean };
 ---
 <section class="measurement-lab mechanics-lab" data-lever-balance hidden aria-labelledby="lever-balance-title">
   <h3 id="lever-balance-title">Thí nghiệm ảo · Giữ đòn bẩy cân bằng</h3>
-  <p class="mechanics-intro">Bấm <strong>Thả thanh</strong>, rồi chạm từng mức lực để xem điều gì xảy ra.</p>
+  <p class="mechanics-intro" data-lab-closeup-hide>Bấm <strong>Thả thanh</strong>, rồi chạm từng mức lực để xem điều gì xảy ra.</p>
   <div class="mechanics-workbench">
     <div class="mechanics-stage">
       <figure class="mechanics-board">
@@ -33,7 +34,9 @@ import '../styles/mechanics-lab.css';
           {[6, 9, 12].map((value) => <button type="button" data-lever-level={value} aria-pressed="false">{value} N</button>)}
         </div>
       </div>
-      <p class="lab-help mechanics-gesture">Em cũng có thể kéo quả nặng màu đỏ hoặc giữ tay cầm xanh rồi <strong data-lever-direction>ấn xuống</strong>.</p>
+      {collect && <button class="lab-lever-log" type="button" data-lever-log disabled>Ghi lượt đang thử</button>}
+      {collect && <p data-lever-log-message role="status">Treo tải và thử một mức lực để ghi lượt.</p>}
+      <p class="lab-help mechanics-gesture" data-lab-closeup-hide>Em cũng có thể kéo quả nặng màu đỏ hoặc giữ tay cầm xanh rồi <strong data-lever-direction>ấn xuống</strong>.</p>
       <details class="mechanics-settings" data-lever-settings>
         <summary>Đổi cách bố trí, tải và lực thử</summary>
         <div class="lab-layout">
@@ -104,6 +107,7 @@ import '../styles/mechanics-lab.css';
     const trial = find<HTMLElement>('[data-lever-trial]');
     const settingsPanel = find<HTMLDetailsElement>('[data-lever-settings]');
     const levels = lab.querySelectorAll<HTMLButtonElement>('[data-lever-level]');
+    const log = lab.querySelector<HTMLButtonElement>('[data-lever-log]');
     let locked = true;
     let heldForce: number | null = null;
     let attached = true;
@@ -292,6 +296,7 @@ import '../styles/mechanics-lab.css';
       for (const level of levels) {
         level.setAttribute('aria-pressed', String(heldForce === Number(level.dataset.leverLevel)));
       }
+      if (log) log.disabled = locked || !attached || heldForce === null || !!carried;
       beam.wake();
     }
 
@@ -401,6 +406,13 @@ import '../styles/mechanics-lab.css';
       update();
     }
 
+    log?.addEventListener('click', () => {
+      if (log.disabled || heldForce === null) return;
+      lab.dispatchEvent(new CustomEvent('lever-trial-record', { bubbles: true, detail: {
+        load: load.valueAsNumber, loadArm: settings().loadArm,
+        force: heldForce, forceArm: effortArm.valueAsNumber,
+      }}));
+    });
     apply.addEventListener('click', tryForce);
     for (const level of levels) {
       level.addEventListener('click', () => {
