@@ -43,7 +43,7 @@ const keyId = book.grade + '-' + lesson.number;
 const hasReading = Boolean(Content || science);
 const allHeadings: MarkdownHeading[] = reading?.headings ?? [];
 const detailed = Boolean(entry?.data.detailed && Content);
-const headings = science ? [
+const headings: Pick<MarkdownHeading, 'slug' | 'text'>[] = science ? [
   ...(detailed ? allHeadings.filter((heading) => heading.depth === 2) : [{ slug: 'kien-thuc', text: 'Kiến thức trong bài' }]),
   { slug: 'thuc-hanh-truc-quan', text: 'Thực hành trực quan' },
   { slug: 'tu-kiem-tra', text: 'Tự kiểm tra' },
@@ -56,6 +56,10 @@ const circuitMeasurement = book.grade === 8 && (
   lesson.slug === 'cuong-do-dong-dien-va-hieu-dien-the' ||
   lesson.slug === 'thuc-hanh-do-cuong-do-dong-dien-va-hieu-dien-the'
 );
+const buoyancyLesson = book.grade === 8 && lesson.slug === 'luc-day-archimedes';
+if (buoyancyLesson || circuitLesson || circuitMeasurement) {
+  headings.push({ slug: 'phet-title', text: 'Mô phỏng PhET' });
+}
 const densityCover = book.grade === 8 && lesson.slug === 'khoi-luong-rieng';
 const materials = findMaterials(book.seriesSlug, book.grade, book.slug, lesson.slug);
 const pages = lesson.pages[0] === lesson.pages[1] ? lesson.pages[0] : lesson.pages.join('–');
@@ -115,7 +119,7 @@ const pages = lesson.pages[0] === lesson.pages[1] ? lesson.pages[0] : lesson.pag
     {!hasReading && showSimulation && <><PressureSetups /><PressureSimulation /></>}
     {circuitLesson && <CircuitDiagram />}
     {book.grade === 7 && lesson.slug === 'do-thi-quang-duong-thoi-gian' && <DistanceTimeSimulation />}
-    {book.grade === 8 && lesson.slug === 'luc-day-archimedes' && (
+    {buoyancyLesson && (
       <PhetActivity
         title="Thí nghiệm ảo · Lực đẩy Archimedes"
         simulation="buoyancy-basics"

@@ -56,6 +56,25 @@ test('liên kết trong bài đọc đưa tiêu điểm tới nội dung và đ�
   await expect(quizLink).toHaveAttribute('aria-current', 'location');
 });
 
+test('mục lục mở được PhET và liên kết thẻ mới nằm trên khung mô phỏng', async ({ page }) => {
+  const simulationUrl = 'https://phet.colorado.edu/sims/html/circuit-construction-kit-dc-virtual-lab/latest/circuit-construction-kit-dc-virtual-lab_vi.html';
+  await page.route(simulationUrl, (route) => route.fulfill({ contentType: 'text/html; charset=utf-8', body: '<p>Mô phỏng mẫu trong kiểm thử</p>' }));
+  await page.goto(`${prefix}ket-noi-tri-thuc/lop-8/khoa-hoc-tu-nhien/mach-dien-don-gian/`);
+  const toc = page.locator('[data-reading-toc]');
+  if (!(await toc.evaluate((details: HTMLDetailsElement) => details.open))) await toc.locator('summary').click();
+  const link = toc.getByRole('link', { name: 'Mô phỏng PhET', exact: true });
+  await link.press('Enter');
+  await expect(page.locator('#phet-title')).toBeFocused();
+  await expect(link).toHaveAttribute('aria-current', 'location');
+  const external = page.getByRole('link', { name: 'Mở mô phỏng PhET trong thẻ mới' });
+  await expect(external).toHaveAttribute('href', simulationUrl);
+  await expect(external).toHaveAttribute('target', '_blank');
+  await page.keyboard.press('Tab');
+  await expect(external).toBeFocused();
+  await page.getByText('Mở mô phỏng trong bài', { exact: true }).press('Enter');
+  await expect(page.frameLocator('.phet-activity iframe').getByText('Mô phỏng mẫu trong kiểm thử')).toBeVisible();
+});
+
 test('mọi liên kết nội bộ trong bản dựng đến được trang, tệp hoặc mục trong trang', async ({ page }, info) => {
   test.skip(info.project.name !== 'projector-4x3', 'Kiểm tra HTML tĩnh chỉ cần chạy một lần.');
   const files = indexFiles(dist);
