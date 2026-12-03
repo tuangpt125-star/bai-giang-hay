@@ -123,6 +123,43 @@ test('pH: giữ mẫu và que đã nhúng khi mở câu hỏi', async ({ page })
   await finish(page, 'Nước chanh', 'Mẫu\tpH gần đúng\tMôi trường\nNước chanh\t2\tAcid', true);
 });
 
+test('pH: tiêu điểm theo que chỉ thị và giữ nguyên nếu đã chuyển màn', async ({ page }) => {
+  const start = new Date('2026-01-01T00:00:00Z');
+  await page.clock.install({ time: start });
+  await page.clock.pauseAt(new Date(start.getTime() + 60_000));
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await prepare(page, 'thu-ph');
+  await page.locator('[data-ph-sample]').selectOption('lemon');
+  const dryPaper = page.locator('[data-ph-source=cup]');
+  const wetPaper = page.locator('[data-ph-source=card]');
+  const status = page.locator('[data-ph-status]');
+  await dryPaper.press('Enter');
+  await page.keyboard.press('Enter');
+  await expect(status).toBeFocused();
+  await page.clock.fastForward(680);
+  await expect(wetPaper).toBeFocused();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Enter');
+  const reading = page.locator('[data-ph-read] input[value="2"]');
+  await expect(reading).toBeFocused();
+  await page.keyboard.press('Space');
+  await page.locator('[data-ph-group]').selectOption('Acid');
+  await page.locator('[data-ph-read] button').press('Enter');
+  await expect(status).toContainText('Đã ghi vào sổ đo');
+  await expect(status).toBeFocused();
+
+  await page.locator('[data-ph-retry]').press('Enter');
+  await expect(dryPaper).toBeFocused();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Enter');
+  const questions = page.getByRole('button', { name: 'Hỏi lớp', exact: true });
+  await questions.press('Enter');
+  await page.clock.fastForward(680);
+  await expect(questions).toBeFocused();
+  await page.getByRole('button', { name: 'Bàn thí nghiệm', exact: true }).click();
+  await expect(wetPaper).toBeVisible();
+});
+
 test('Đòn bẩy: giữ lực đã chọn và sổ đo khi đổi màn', async ({ page }) => {
   await prepare(page, 'don-bay');
   await page.locator('[data-lever-level="9"]').click();

@@ -34,7 +34,7 @@ const backdrop = import.meta.env.BASE_URL + 'images/ban-thi-nghiem-nen.webp';
           <h3 id="ph-observe" data-lab-closeup-hide>2. Thử giấy và so màu</h3>
           <p data-ph-active>Chưa có mẫu trên bàn.</p>
           <p class="ph-hint ph-quick" data-lab-closeup-hide>Kéo giấy từ hộp vào cốc, nhấc lên và đặt cạnh bảng màu. Hoặc bấm vào giấy rồi bấm chỗ đặt.</p>
-          <p class="ph-state" role="status" data-ph-status>Chọn một mẫu để đưa cốc lên bàn.</p>
+          <p class="ph-state" role="status" tabindex="-1" data-ph-status>Chọn một mẫu để đưa cốc lên bàn.</p>
           <div class="ph-scene" data-ph-stage data-phase="empty">
             <svg viewBox="0 0 460 239" aria-hidden="true" focusable="false" data-ph-drawing>
               <defs>
@@ -219,11 +219,12 @@ const backdrop = import.meta.env.BASE_URL + 'images/ban-thi-nghiem-nen.webp';
       }
       const sample = chosen;
       setPhase('dipping', 'Đầu giấy đang tiếp xúc với mẫu.');
+      if (fromKeyboard) status.focus({ preventScroll: true });
       dipTimeout = window.setTimeout(() => {
         if (chosen !== sample || phase !== 'dipping') return;
         get('tip').setAttribute('fill', phSwatches.find(({ value }) => value === sample.ph)!.color);
         setPhase('wet', 'Đầu giấy đã đổi màu. Nhấc giấy khỏi cốc để đặt lên khay so màu.');
-        if (fromKeyboard) source('card').focus({ preventScroll: true });
+        if (document.activeElement === status) source('card').focus();
       }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 680);
     }
 
@@ -326,8 +327,10 @@ const backdrop = import.meta.env.BASE_URL + 'images/ban-thi-nghiem-nen.webp';
       const guess = prediction.value;
       journal.set(chosen.id, value);
       saveLabSession('ph', Object.fromEntries(journal));
+      const focusWasInForm = form.contains(document.activeElement);
       setPhase('logged', 'Đã ghi vào sổ đo. ' + (!guess ? 'Chọn mẫu khác để đối chiếu.' : guess === classification
         ? 'Kết quả khớp dự đoán.' : 'Kết quả khác dự đoán. Hãy dựa vào pH thay vì vẻ ngoài của mẫu.'));
+      if (focusWasInForm) status.focus();
       renderJournal();
     });
 
