@@ -77,8 +77,8 @@ import { rateFactors, rateTargetMl } from '../science/rate-investigation';
       <p data-rate-explanation hidden></p>
       <LabCopyNotebook />
       <button class="rate-export" type="button" data-rate-export disabled>Tải bảng kết quả (CSV)</button>
-      <button class="rate-export" type="button" data-rate-clear disabled>Xóa sổ đo…</button>
-      <div class="rate-clear-confirm" data-rate-clear-box hidden>
+      <button class="rate-export" type="button" data-rate-clear aria-expanded="false" aria-controls="rate-clear-confirm" disabled>Xóa sổ đo…</button>
+      <div class="rate-clear-confirm" data-rate-clear-box id="rate-clear-confirm" role="group" aria-label="Xác nhận xóa sổ tốc độ" hidden>
         <p>Xóa toàn bộ lượt đo tốc độ phản ứng trong tab này?</p>
         <div class="rate-actions">
           <button type="button" data-rate-clear-yes>Xóa số đo tốc độ</button>
@@ -96,6 +96,7 @@ import { rateFactors, rateTargetMl } from '../science/rate-investigation';
 
   import { readLabSession, saveLabSession } from '../science/lab-session';
   import { downloadTrialCsv } from '../science/trial-notebook';
+  import { connectLabClear } from '../science/lab-clear-confirmation';
 
   type Prediction = RateTrial | 'same' | '';
   type Run = { factor: RateFactorId; trial: RateTrial; seconds: number };
@@ -452,24 +453,20 @@ import { rateFactors, rateTargetMl } from '../science/rate-investigation';
       renderNotebook();
     });
 
-    const clearBox = el('clear-box');
-    const clearButton = el<HTMLButtonElement>('clear');
-    clearButton.addEventListener('click', () => {
-      clearBox.hidden = false;
-      el<HTMLButtonElement>('clear-no').focus();
-    });
-    el('clear-no').addEventListener('click', () => { clearBox.hidden = true; clearButton.focus(); });
-    el('clear-yes').addEventListener('click', () => {
-      notes.clear();
-      predictions.clear();
-      conclusions.clear();
-      persist();
-      clearBox.hidden = true;
-      selectFactor();
-      const message = el('comparison');
-      message.textContent = 'Đã xóa sổ đo. Hãy ghi kết quả mới để so sánh.';
-      message.setAttribute('tabindex', '-1');
-      message.focus();
+    connectLabClear({
+      trigger: el<HTMLButtonElement>('clear'), panel: el('clear-box'), keep: el('clear-no'), erase: el('clear-yes'),
+      projection,
+      onErase() {
+        notes.clear();
+        predictions.clear();
+        conclusions.clear();
+        persist();
+        selectFactor();
+        const message = el('comparison');
+        message.textContent = 'Đã xóa sổ đo. Hãy ghi kết quả mới để so sánh.';
+        message.setAttribute('tabindex', '-1');
+        message.focus();
+      },
     });
 
     el('export').addEventListener('click', () => {

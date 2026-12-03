@@ -111,9 +111,9 @@ const backdrop = import.meta.env.BASE_URL + 'images/ban-thi-nghiem-nen.webp';
         <LabCopyNotebook />
         <div class="ph-actions">
           <button class="ph-button" type="button" data-ph-export disabled>Tải CSV</button>
-          <button class="ph-button" type="button" data-ph-clear disabled>Xóa sổ đo…</button>
+          <button class="ph-button" type="button" data-ph-clear aria-expanded="false" aria-controls="ph-clear-confirm" disabled>Xóa sổ đo…</button>
         </div>
-        <div class="ph-confirm" data-ph-confirm hidden>
+        <div class="ph-confirm" data-ph-confirm id="ph-clear-confirm" role="group" aria-label="Xác nhận xóa sổ pH" hidden>
           <p>Xóa toàn bộ số đo pH trong tab này?</p>
           <button class="ph-button" type="button" data-ph-confirm-yes>Xóa số đo pH</button>
           <button class="ph-button" type="button" data-ph-confirm-no>Giữ lại</button>
@@ -128,6 +128,7 @@ const backdrop = import.meta.env.BASE_URL + 'images/ban-thi-nghiem-nen.webp';
   import { phSamples, phSwatches, phClasses, phClass, type PhSample } from '../science/ph-investigation';
   import { readLabSession, saveLabSession } from '../science/lab-session';
   import { downloadTrialCsv } from '../science/trial-notebook';
+  import { connectLabClear } from '../science/lab-clear-confirmation';
 
   for (const root of document.querySelectorAll<HTMLElement>('[data-ph-lab]')) {
     const get = <T extends Element = HTMLElement>(name: string) => root.querySelector<T>('[data-ph-' + name + ']')!;
@@ -330,17 +331,16 @@ const backdrop = import.meta.env.BASE_URL + 'images/ban-thi-nghiem-nen.webp';
       renderJournal();
     });
 
-    const confirm = get('confirm');
-    const clear = get<HTMLButtonElement>('clear');
-    clear.addEventListener('click', () => { confirm.hidden = false; get<HTMLButtonElement>('confirm-no').focus(); });
-    get('confirm-no').addEventListener('click', () => { confirm.hidden = true; clear.focus(); });
-    get('confirm-yes').addEventListener('click', () => {
-      journal.clear();
-      saveLabSession('ph', {});
-      confirm.hidden = true;
-      renderJournal();
-      get('summary').setAttribute('tabindex','-1');
-      get('summary').focus();
+    connectLabClear({
+      trigger: get<HTMLButtonElement>('clear'), panel: get('confirm'), keep: get('confirm-no'), erase: get('confirm-yes'),
+      projection: root.querySelector<HTMLDialogElement>('[data-lab-projection]'),
+      onErase() {
+        journal.clear();
+        saveLabSession('ph', {});
+        renderJournal();
+        get('summary').setAttribute('tabindex','-1');
+        get('summary').focus();
+      },
     });
 
     get('export').addEventListener('click', () => {

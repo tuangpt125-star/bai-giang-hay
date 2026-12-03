@@ -10,7 +10,7 @@
 4. Dùng `lab-session.ts` với một khoá riêng để giữ sổ trong phiên tab; chỉ đọc lại dữ liệu hợp lệ. Dùng `trial-notebook.ts` xuất CSV và không gửi dữ liệu ra mạng.
 5. Khi đã duyệt nội dung, bật `inline: true` để `ScienceReading.astro` chọn đúng trạm trong bài. Kiểm tra lối vào từ phòng và bài học; thử thao tác sai/đúng, tải CSV, lưu qua tải lại, màn hình 4:3 và 16:9, cùng thao tác chạm/bàn phím.
 
-Sổ là của phiên tab hiện tại, không phải hệ thống quản lý lớp hoặc đồng bộ giữa các thiết bị. Bấm **Sao chép số liệu** để dán các hàng đã ghi vào bảng tính. Trạm thu khí chỉ chép yếu tố đang hiển thị; tải CSV nếu cần tất cả yếu tố. Luôn nhắc đây là mô phỏng và nêu phần kỹ năng thực hành thật mà mô hình không thay thế được.
+Sổ là của phiên tab hiện tại, không phải hệ thống quản lý lớp hoặc đồng bộ giữa các thiết bị. Bấm **Sao chép số liệu** để dán các hàng đã ghi vào bảng tính. Trạm thu khí chỉ chép yếu tố đang hiển thị; tải CSV nếu cần tất cả yếu tố. Nếu cần bắt đầu sổ mới, dùng **Xóa sổ đo…** rồi xác nhận. Dùng nút giữ số đo hoặc Esc để hủy xác nhận mà không thoát chiếu. Luôn nhắc đây là mô phỏng và nêu phần kỹ năng thực hành thật mà mô hình không thay thế được.
 
 ## Chiếu lớp
 

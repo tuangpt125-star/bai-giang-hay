@@ -18,9 +18,19 @@ import LeverBalanceLab from './LeverBalanceLab.astro';
           <tbody data-lever-records></tbody>
         </table>
       </div>
-      <p data-lever-count role="status">Chưa ghi lượt nào.</p>
+      <p data-lever-count role="status" tabindex="-1">Chưa ghi lượt nào.</p>
       <LabCopyNotebook />
-      <button type="button" data-lever-export disabled>Tải CSV</button>
+      <div class="lever-journal-actions">
+        <button type="button" data-lever-export disabled>Tải CSV</button>
+        <button type="button" data-lever-clear aria-expanded="false" aria-controls="lever-clear-confirm" disabled>Xóa sổ đo…</button>
+      </div>
+      <div class="lever-confirm" id="lever-clear-confirm" data-lever-clear-confirm role="group" aria-label="Xác nhận xóa sổ Đòn bẩy" hidden>
+        <p>Xóa toàn bộ lượt đã ghi của trạm Đòn bẩy trong tab này? Bàn đang làm và sổ các trạm khác không thay đổi.</p>
+        <div class="lever-journal-actions">
+          <button type="button" data-lever-clear-no>Giữ số đo</button>
+          <button type="button" data-lever-clear-yes>Xóa số đo Đòn bẩy</button>
+        </div>
+      </div>
       <p>Sổ được lưu trong phiên tab này.</p>
     </section>
   </LabPresentation>
@@ -28,6 +38,7 @@ import LeverBalanceLab from './LeverBalanceLab.astro';
 <script>
   import { readLabSession, saveLabSession } from '../science/lab-session';
   import { downloadTrialCsv } from '../science/trial-notebook';
+  import { connectLabClear } from '../science/lab-clear-confirmation';
   type Row = { load: number; loadArm: number; force: number; forceArm: number };
   function valid(r: unknown): r is Row {
     if (!r || typeof r !== 'object') return false;
@@ -50,6 +61,23 @@ import LeverBalanceLab from './LeverBalanceLab.astro';
     const total = root.querySelector<HTMLElement>('[data-lever-count]')!;
     const button = root.querySelector<HTMLButtonElement>('[data-lever-export]')!;
     const status = root.querySelector<HTMLElement>('[data-lever-log-message]')!;
+    const clear = root.querySelector<HTMLButtonElement>('[data-lever-clear]')!;
+    const confirmation = root.querySelector<HTMLElement>('[data-lever-clear-confirm]')!;
+    const keep = root.querySelector<HTMLButtonElement>('[data-lever-clear-no]')!;
+    const erase = root.querySelector<HTMLButtonElement>('[data-lever-clear-yes]')!;
+
+    connectLabClear({
+      trigger: clear, panel: confirmation, keep, erase,
+      projection: root.querySelector<HTMLDialogElement>('[data-lab-projection]'),
+      onErase() {
+        rows.length = 0;
+        saveLabSession('lever', { rows });
+        render();
+        status.textContent = 'Đã xóa sổ Đòn bẩy. Bàn thí nghiệm không thay đổi.';
+        total.focus({ preventScroll: true });
+      },
+    });
+
     function render() {
       body.replaceChildren(...rows.map((trial) => {
         const row = document.createElement('tr');
@@ -58,7 +86,7 @@ import LeverBalanceLab from './LeverBalanceLab.astro';
         return row;
       }));
       total.textContent = rows.length ? rows.length + '/' + maximum + ' lượt trong sổ.' : 'Chưa ghi lượt nào.';
-      button.disabled = !rows.length;
+      button.disabled = clear.disabled = !rows.length;
     }
     root.addEventListener('lever-trial-record', (event) => {
       const trial = (event as CustomEvent<unknown>).detail;
@@ -79,6 +107,14 @@ import LeverBalanceLab from './LeverBalanceLab.astro';
   .lever-table { overflow-x: auto; }
   .lever-table table { width: 100%; }
   [data-lab-notebook] button { min-height: 44px; }
+  .lever-journal-actions { display: flex; flex-wrap: wrap; gap: .45rem; }
+  .lever-confirm { margin-top: .55rem; padding: .55rem .7rem; background: #fff5dc; border: 1px solid #a88236; border-radius: .4rem; }
+  .lever-confirm[hidden] { display: none; }
+  .lever-confirm p { margin: 0 0 .5rem; }
+  .lever-journal-actions button { border: 1px solid #8ba49c; border-radius: .4rem; background: #f4faf6; color: #153c33; font: inherit; padding: .4rem .62rem; }
+  .lever-journal-actions [data-lever-clear-yes] { border-color: #9a4132; color: #74291d; background: #fff; }
+  .lever-journal-actions button:disabled { opacity: .55; }
+  .lever-journal-actions button:focus-visible, [data-lever-count]:focus-visible { outline: 3px solid #a76017; outline-offset: 2px; }
   :global(.lab-projection) [data-lab-notebook] { max-width: 75rem; margin-inline: auto; }
   :global(.lab-projection) :global([data-lever-balance] .mechanics-stage) { position: static; }
   :global(.lab-projection) :global([data-lever-balance] .lab-board) { width: min(100%, 52rem, 102dvh); }
