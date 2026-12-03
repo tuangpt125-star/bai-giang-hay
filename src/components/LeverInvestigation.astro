@@ -80,5 +80,19 @@ import LeverBalanceLab from './LeverBalanceLab.astro';
   :global(.lab-projection) :global([data-lever-balance] .mechanics-stage) { position: static; }
   :global(.lab-projection) :global([data-lever-balance] .lab-board) { width: min(100%, 52rem, 102dvh); }
   :global(.lab-projection[data-view=closeup]) :global([data-lever-balance] .mechanics-workbench) { grid-template-columns: minmax(0,1fr); }
-  :global(.lab-projection[data-view=closeup]) :global([data-lever-balance] .lab-board) { width: min(100%, 67rem, 117dvh); }
+  :global(.lab-projection[data-view=closeup]) :global([data-lever-balance] .mechanics-console) { display: contents; }
+  :global(.lab-projection[data-view=closeup]) :global([data-lever-balance] .mechanics-trials) {
+    order: -2; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .3rem .7rem;
+  }
+  :global(.lesson-text .lab-projection[data-view=closeup]) :global([data-lever-balance] .mechanics-trials p) { margin: 0; }
+  :global(.lab-projection[data-view=closeup]) :global([data-lever-balance] .mechanics-trials [data-lever-log-message]) {
+    flex-basis: 100%; text-align: center; font-size: .87em;
+  }
+  :global(.lab-projection[data-view=closeup]) :global([data-lever-balance] .mechanics-stage) {
+    display: flex; flex-direction: column; order: -1;
+  }
+  :global(.lab-projection[data-view=closeup]) :global([data-lever-balance] .mechanics-status) { order: -1; text-align: center; }
+  :global(.lab-projection[data-view=closeup]) :global([data-lever-balance] .lab-board) {
+    width: min(100%, max(20rem, calc(155dvh - 26rem)), 62rem);
+  }
 </style>
