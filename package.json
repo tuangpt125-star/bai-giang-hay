@@ -8,6 +8,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "check:downloads": "node scripts/check-lesson-downloads.mjs",
+    "check:lab-routes": "node scripts/check-lab-routes.mjs",
     "preview": "astro preview"
   },
   "dependencies": {
