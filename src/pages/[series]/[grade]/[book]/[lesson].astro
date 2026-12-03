@@ -155,6 +155,23 @@ const pages = lesson.pages[0] === lesson.pages[1] ? lesson.pages[0] : lesson.pag
 <script>
   const toc = document.querySelector<HTMLDetailsElement>('[data-reading-toc]');
   if (toc && matchMedia('(max-width: 700px)').matches) toc.open = false;
+
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('.reading a[href^="#"]')) {
+    const target = document.getElementById(decodeURIComponent(link.hash.slice(1)));
+    if (target && !target.hasAttribute('tabindex')) target.tabIndex = -1;
+  }
+
+  if (toc) {
+    const sectionLinks = toc.querySelectorAll<HTMLAnchorElement>('a[href^="#"]');
+    function markCurrentSection() {
+      for (const link of sectionLinks) {
+        if (link.hash === location.hash) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      }
+    }
+    markCurrentSection();
+    window.addEventListener('hashchange', markCurrentSection);
+  }
 </script>
 
 <style>

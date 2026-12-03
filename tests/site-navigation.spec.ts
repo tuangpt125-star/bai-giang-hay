@@ -35,6 +35,27 @@ test('mục lục tìm đúng số bài và mở được Mở đầu sau khi l�
   await expect(page).toHaveURL(/#mo-dau$/);
 });
 
+test('liên kết trong bài đọc đưa tiêu điểm tới nội dung và đánh dấu mục đang chọn', async ({ page }) => {
+  const lesson = `${prefix}ket-noi-tri-thuc/lop-8/khoa-hoc-tu-nhien/acid/`;
+  await page.goto(lesson);
+  const toc = page.locator('[data-reading-toc]');
+  const practiceLink = toc.locator('a[href="#thuc-hanh-truc-quan"]');
+  const quizLink = toc.locator('a[href="#tu-kiem-tra"]');
+  await page.getByRole('link', { name: 'Mở thí nghiệm', exact: true }).press('Enter');
+  await expect(page.locator('#thuc-hanh-truc-quan')).toBeFocused();
+  await expect(practiceLink).toHaveAttribute('aria-current', 'location');
+  await page.keyboard.press('Tab');
+  await expect(page.locator('#science-setup')).toBeFocused();
+
+  if (!(await toc.evaluate((details: HTMLDetailsElement) => details.open))) await toc.locator('summary').click();
+  await quizLink.press('Enter');
+  await expect(page.locator('#tu-kiem-tra')).toBeFocused();
+  await expect(quizLink).toHaveAttribute('aria-current', 'location');
+  await expect(practiceLink).not.toHaveAttribute('aria-current', 'location');
+  await page.reload();
+  await expect(quizLink).toHaveAttribute('aria-current', 'location');
+});
+
 test('mọi liên kết nội bộ trong bản dựng đến được trang, tệp hoặc mục trong trang', async ({ page }, info) => {
   test.skip(info.project.name !== 'projector-4x3', 'Kiểm tra HTML tĩnh chỉ cần chạy một lần.');
   const files = indexFiles(dist);
