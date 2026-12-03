@@ -11,6 +11,7 @@ type Lab = {
   skill: string;
   prompt: string;
   inline: boolean;
+  lessonBridge?: string;
   teaching: { steps: readonly string[]; check: string };
 };
 export const labStations = [
@@ -32,6 +33,7 @@ export const labStations = [
     id: 'ph', title: 'Thử pH bằng giấy chỉ thị', grade: 8, lesson: 9,
     slug: 'thu-ph', minutes: '5–8 phút', inline: false,
     skill: 'Lấy que giấy, nhúng mẫu, nhấc lên khay so màu rồi phân loại theo pH.',
+    lessonBridge: 'Sau khi đo, quay lại đây để đọc biểu đồ pH và xét tình huống trước/sau khi thêm acid.',
     prompt: 'Bằng cách nào em phân biệt được các mẫu có cùng màu trong suốt bằng giấy chỉ thị?',
     teaching: {
       steps: [
@@ -53,7 +55,7 @@ export function stationLesson(station: LabStation) {
   return { book, lesson, url: lessonUrl(book, lesson) };
 }
 
-export function inlineStation(book: Book, keyId: string) {
+export function relatedLabStation(book: Book, keyId: string) {
   return book.seriesSlug === 'ket-noi-tri-thuc' ? labStations.find((station) =>
-    station.inline && keyId === station.grade + '-' + station.lesson) : undefined;
+    keyId === station.grade + '-' + station.lesson) : undefined;
 }
