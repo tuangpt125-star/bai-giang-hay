@@ -67,10 +67,11 @@ const backdrop = import.meta.env.BASE_URL + 'images/ban-thi-nghiem-nen.webp';
         <rect x="193" y="151" width="0" height="14" rx="2" fill="#b6d4d4" fill-opacity=".25" data-rate-gas/>
         <g data-rate-piston>
           <rect x="193" y="152" width="7" height="14" rx="2" fill="#343e46" stroke="#e2ebed"/>
+          <path class="piston-edge" d="M193 150v16" fill="none" aria-hidden="true"/>
           <path d="M200 159h48m0-9v18" stroke="#c6d5dd" stroke-width="4" stroke-linecap="round"/>
         </g>
         <path d="M364 131v48" stroke="#cedeD6" stroke-width="3" stroke-linecap="round"/>
-        {Array.from({length: 17}, (_, i) => <g><path d={'M'+(193+10*i)+' 149v'+(i%4===0 ? 7.5 : 4)} stroke="#183f36" stroke-width={i%4===0 ? 1.3 : .8}/>{i%4===0 && <text x={193+10*i} y="146" text-anchor="middle" class="engrave">{i}</text>}</g>)}
+        {Array.from({length: 17}, (_, i) => <g><path d={'M'+(193+10*i)+' 149v'+(i%4===0 ? 7.5 : 4)} stroke="#183f36" class:list={['syringe-tick', { major: i%4===0 }]} stroke-width={i%4===0 ? 1.3 : .8}/>{i%4===0 && <text x={193+10*i} y="146" text-anchor="middle" class="engrave">{i}</text>}</g>)}
         <text x="338" y="170" class="vessel-unit">mL</text>
       </g>
       <g class="timer">
@@ -107,6 +108,11 @@ const backdrop = import.meta.env.BASE_URL + 'images/ban-thi-nghiem-nen.webp';
   .lab-scene { position: relative; overflow: hidden; border: 1px solid #637985; border-radius: .75rem; box-shadow: 0 .45rem 1rem #15242e28; }
   .lab-svg, .zoom svg { display: block; width: 100%; height: auto; }
   .engrave { font: 750 9.5px system-ui, sans-serif; fill: #102f29; text-shadow:0 .3px #fff; }
+  .piston-edge { stroke: #762d18; stroke-width: 1.5; }
+  :global(.lab-projection[data-view=closeup]) .piston-edge { stroke-width: 2.25; }
+  :global(.lab-projection[data-view=closeup]) .syringe-tick { stroke-width: 1.15; }
+  :global(.lab-projection[data-view=closeup]) .syringe-tick.major { stroke-width: 1.9; }
+  :global(.lab-projection[data-view=closeup]) .screen { font-size: 24px; }
   .vessel-unit { font:750 8px system-ui,sans-serif; fill:#1b3831; }
   .timer-label { font:650 5.2px system-ui,sans-serif; fill:#d7ddd5; letter-spacing:.65px; }
   .screen { font: 750 21px ui-monospace, monospace; fill: #182725; }

@@ -33,6 +33,7 @@ const backdrop = import.meta.env.BASE_URL + 'images/ban-thi-nghiem-nen.webp';
           <h3 id="ph-observe" data-lab-closeup-hide>2. Thử giấy và so màu</h3>
           <p data-ph-active>Chưa có mẫu trên bàn.</p>
           <p class="ph-hint ph-quick" data-lab-closeup-hide>Kéo giấy từ hộp vào cốc, nhấc lên và đặt cạnh bảng màu. Hoặc bấm vào giấy rồi bấm chỗ đặt.</p>
+          <p class="ph-state" role="status" data-ph-status>Chọn một mẫu để đưa cốc lên bàn.</p>
           <div class="ph-scene" data-ph-stage data-phase="empty">
             <svg viewBox="0 0 460 239" aria-hidden="true" focusable="false" data-ph-drawing>
               <defs>
@@ -50,9 +51,12 @@ const backdrop = import.meta.env.BASE_URL + 'images/ban-thi-nghiem-nen.webp';
               <path d="M62 169h63l8 6H56z" fill="#353f37"/>
               <path d="M70 171h48m-41 3h36" stroke="#f6e7ac" stroke-width="2.3" stroke-linecap="round"/>
               <text x="94" y="195" text-anchor="middle" fill="#fbfff3" font-size="10" font-weight="750">GIẤY CHỈ THỊ</text>
-              <path d="M171 169h75l17 36h-105z" fill="#fcf9e8" stroke="#737e67"/>
-              <path d="M169 197h82" stroke="#8e9a86" stroke-dasharray="2 2"/>
-              {phSwatches.map((item, i) => <rect x={176 + i * 10} y="175" width="8" height="8" rx="1" fill={item.color}/>)}
+              <path d="M168 155h82l15 52H153z" fill="#fcf9e8" stroke="#737e67"/>
+              <path d="M167 198h84" stroke="#8e9a86" stroke-dasharray="2 2"/>
+              {phSwatches.map((item, i) => <g>
+                <rect x={166 + i * 12.5} y="172" width="11" height="11" rx="1" fill={item.color} stroke="#4a5648" stroke-width=".45"/>
+                <text x={171.5 + i * 12.5} y="169" text-anchor="middle" class="ph-tray-value">{item.value}</text>
+              </g>)}
               <text x="210" y="216" text-anchor="middle" class="ph-card-label">KHAY SO MÀU</text>
               <path d="M275 104h109l-8 87q-1 11-12 11h-69q-11 0-12-11z" fill="url(#ph-glass)" stroke="#5c7d72" stroke-width="1.4"/>
               <g clip-path="url(#ph-beaker)">
@@ -72,7 +76,6 @@ const backdrop = import.meta.env.BASE_URL + 'images/ban-thi-nghiem-nen.webp';
             <button type="button" class="ph-hit ph-wet-hit" data-ph-source="card" aria-label="Nhấc giấy đã nhúng khỏi cốc" aria-pressed="false" hidden></button>
             <button type="button" class="ph-hit ph-card-target ph-target" data-ph-target="card" aria-label="Đặt giấy cạnh bảng màu" hidden></button>
           </div>
-          <p class="ph-state" role="status" data-ph-status>Chọn một mẫu để đưa cốc lên bàn.</p>
           <button class="ph-button ph-retry" type="button" data-ph-retry hidden>Dùng giấy mới cho lượt này</button>
           <form class="ph-read" data-ph-read hidden>
             <p class="ph-match"><span class="ph-tip-chip" data-ph-chip aria-hidden="true"></span> Màu trên giấy: <strong data-ph-color></strong></p>
@@ -155,7 +158,7 @@ const backdrop = import.meta.env.BASE_URL + 'images/ban-thi-nghiem-nen.webp';
     }
     function restPaper() {
       if (phase === 'wet' || phase === 'dipping') setPaper({ x: 327, y: 173 });
-      else if (phase === 'ready' || phase === 'logged') setPaper({ x: 176, y: 191 }, 90);
+      else if (phase === 'ready' || phase === 'logged') setPaper({ x: 171, y: 196 }, 90);
       else setPaper({ x: 121, y: 172 }, -90);
     }
     function updateTargets() {
@@ -380,6 +383,7 @@ const backdrop = import.meta.env.BASE_URL + 'images/ban-thi-nghiem-nen.webp';
   .ph-button.primary { background: #125f51; color: #fff; }
   .ph-actions { display: flex; flex-wrap: wrap; gap: .45rem; }
   .ph-state { background: #eaf5f0; border-left: 3px solid #1d7363; padding: .45rem .65rem; }
+  .ph-tray-value { fill: #202d20; font: 800 7.5px system-ui,sans-serif; }
   .ph-match { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
   .ph-tip-chip { width: 2.2rem; height: 1.12rem; border: 1px solid #386055; border-radius: .22rem; }
   .ph-reference { min-inline-size: 0; padding: .4rem; margin: 0 0 .55rem; border: 1px solid #b8cdc6; border-radius: .4rem; }
@@ -406,7 +410,9 @@ const backdrop = import.meta.env.BASE_URL + 'images/ban-thi-nghiem-nen.webp';
   }
   :global(.lab-projection[data-view=closeup]) .ph-scene,
   :global(.lab-projection[data-view=closeup]) .ph-scene[data-phase=ready] {
-    width: min(100%, 151dvh, 75rem); margin-inline: auto;
+    width: min(100%, max(25rem, calc(192dvh - 20rem)), 75rem); margin-inline: auto;
   }
-  :global(.lab-projection[data-view=closeup]) .ph-state { text-align: center; }
+  :global(.lesson-text) :global(.lab-projection[data-view=closeup]) .ph-state {
+    margin: .25rem 0 .4rem; color: #142e2b; text-align: center; font-weight: 650;
+  }
 </style>
