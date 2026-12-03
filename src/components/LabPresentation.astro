@@ -1,11 +1,15 @@
 ---
-interface Props { labId: string; title: string; instruction: string }
+import { classroomQuestions, classroomStages } from '../science/lab-classroom';
+import type { LabStation } from '../science/lab-room';
+
+interface Props { labId: LabStation['id']; title: string; instruction: string }
 const { labId, title, instruction } = Astro.props;
+const questions = classroomQuestions[labId];
 ---
 <div data-lab-projection-root>
   <div class="lab-launch" data-lab-launch hidden>
     <button type="button" class="lab-project-button" data-lab-project aria-haspopup="dialog">Chiếu lớp · Toàn màn hình</button>
-    <span>Chọn Cận cảnh để phóng dụng cụ, hoặc mở Sổ đo để cả lớp so kết quả.</span>
+    <span>Dùng Hỏi lớp để hiện câu hỏi, Cận cảnh để phóng dụng cụ và Sổ đo để so kết quả.</span>
   </div>
   <div data-lab-ui-home><div data-lab-ui><slot /></div></div>
   <dialog class="lab-projection" data-lab-projection aria-labelledby={labId + "-project-title"} data-view="bench">
@@ -18,11 +22,24 @@ const { labId, title, instruction } = Astro.props;
       <nav aria-label="Nội dung trình chiếu">
         <button type="button" data-lab-project-bench aria-pressed="true" aria-controls={labId + "-project-workbench"}>Bàn thí nghiệm</button>
         <button type="button" data-lab-project-closeup aria-pressed="false" aria-controls={labId + "-project-workbench"}>Cận cảnh</button>
+        <button type="button" data-lab-project-questions aria-pressed="false" aria-controls={labId + "-project-questions"}>Hỏi lớp</button>
         <button type="button" data-lab-project-notebook aria-pressed="false" aria-controls={labId + "-project-notebook"}>Sổ đo</button>
       </nav>
       <button type="button" class="lab-projection-close" data-lab-project-close>Thoát chiếu <kbd>Esc</kbd></button>
     </header>
     <div class="lab-projection-body" data-lab-projection-body></div>
+    <section class="lab-classroom" id={labId + "-project-questions"} data-lab-classroom hidden aria-label="Câu hỏi cho cả lớp">
+      <div class="lab-classroom-stages" role="group" aria-label="Bước thảo luận">
+        {classroomStages.map((phase, i) => <button type="button" data-lab-classroom-stage={i} aria-pressed={String(i === 0)}>{phase}</button>)}
+      </div>
+      <div class="lab-classroom-card" aria-live="polite" aria-atomic="true">
+        {questions.map((question, i) => <div data-lab-classroom-question={i} hidden={i !== 0}>
+          <p class="lab-classroom-label">CÂU HỎI {i + 1} / {questions.length} · {classroomStages[i]}</p>
+          <p class="lab-classroom-question">{question}</p>
+        </div>)}
+      </div>
+      <p class="lab-classroom-note">Quay lại Bàn thí nghiệm, Cận cảnh hoặc Sổ đo không làm mất lượt đang thực hiện.</p>
+    </section>
     <footer class="lab-projection-footer">Dữ liệu giả lập · {instruction}</footer>
     </div>
   </dialog>
@@ -37,15 +54,22 @@ const { labId, title, instruction } = Astro.props;
     const projectBench = el<HTMLButtonElement>('project-bench');
     const projectCloseup = el<HTMLButtonElement>('project-closeup');
     const projectNotebook = el<HTMLButtonElement>('project-notebook');
+    const projectQuestions = el<HTMLButtonElement>('project-questions');
+    const classroom = el('classroom');
+    const stages = [...classroom.querySelectorAll<HTMLButtonElement>('[data-lab-classroom-stage]')];
+    const questions = [...classroom.querySelectorAll<HTMLElement>('[data-lab-classroom-question]')];
     const ui = el('ui');
     let inFullscreen = false;
     let leavingProjection = false;
 
-    function showProjectionView(view: 'bench' | 'closeup' | 'notebook') {
+    function showProjectionView(view: 'bench' | 'closeup' | 'notebook' | 'questions') {
       projection.dataset.view = view;
       projectBench.setAttribute('aria-pressed', String(view === 'bench'));
       projectCloseup.setAttribute('aria-pressed', String(view === 'closeup'));
       projectNotebook.setAttribute('aria-pressed', String(view === 'notebook'));
+      projectQuestions.setAttribute('aria-pressed', String(view === 'questions'));
+      classroom.hidden = view !== 'questions';
+      ui.hidden = view === 'questions';
       projectionShell.scrollTop = 0;
     }
 
@@ -55,6 +79,7 @@ const { labId, title, instruction } = Astro.props;
       if (document.fullscreenElement === projectionShell) await document.exitFullscreen().catch(() => {});
       inFullscreen = false;
       projection.close();
+      ui.hidden = false;
       el('ui-home').append(ui);
       leavingProjection = false;
       requestAnimationFrame(() => {
@@ -77,6 +102,14 @@ const { labId, title, instruction } = Astro.props;
     projectBench.addEventListener('click', () => showProjectionView('bench'));
     projectCloseup.addEventListener('click', () => showProjectionView('closeup'));
     projectNotebook.addEventListener('click', () => showProjectionView('notebook'));
+    projectQuestions.addEventListener('click', () => showProjectionView('questions'));
+    for (const stage of stages) {
+      stage.addEventListener('click', () => {
+        const selected = stage.dataset.labClassroomStage;
+        for (const button of stages) button.setAttribute('aria-pressed', String(button === stage));
+        for (const question of questions) question.hidden = question.dataset.labClassroomQuestion !== selected;
+      });
+    }
     projection.addEventListener('cancel', (event) => {
       event.preventDefault();
       leaveProjection();
@@ -117,6 +150,26 @@ const { labId, title, instruction } = Astro.props;
   .lab-projection-bar kbd { padding-inline-start: .18em; font-size: .76em; }
   .lab-projection-body, .lab-projection-footer { max-width: 115rem; margin: auto; padding: clamp(.45rem, 1.2vw, 1.15rem); }
   .lab-projection-footer { padding-block: 0 .6rem; color: #36504b; font-size: .78em; }
+  .lab-projection[data-view=questions] .lab-projection-body { display: none; }
+  .lab-classroom { max-width: 67rem; margin: auto; padding: clamp(.8rem,4vw,3rem); }
+  .lab-classroom-stages { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .85rem; }
+  .lab-classroom-stages button { min-height: 44px; padding: .45rem .75rem; border: 1px solid #71988d; border-radius: .4rem; color: #123b32; background: #f9fdfb; font: inherit; font-weight: 700; cursor: pointer; }
+  .lab-classroom-stages button[aria-pressed=true] { color: #fff; background: #15594b; border-color: #15594b; }
+  .lab-classroom-stages button:focus-visible { outline: 3px solid #ad611b; outline-offset: 3px; }
+  .lab-classroom-card { background: #fff; color: #112d27; border: 1px solid #a5c3b7; border-top: .35rem solid #266657; border-radius: .55rem; padding: clamp(.9rem,3.3vw,2.5rem); }
+  :global(.lesson-text) .lab-classroom-label { color: #29584c; font-size: .8em; font-weight: 800; margin: 0 0 .65rem; }
+  :global(.lesson-text) .lab-classroom-question { margin: 0; font: 720 clamp(1.55rem,3.7vw,3.3rem)/1.2 system-ui,sans-serif; }
+  :global(.lesson-text) .lab-classroom-note { color: #36504b; font-size: .88em; margin: .75rem 0 0; }
+  @media (max-width: 550px) {
+    .lab-projection-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .4rem; padding: .48rem .62rem; }
+    .lab-projection-bar > div { grid-row: 1; grid-column: 1; min-width: 0; }
+    .lab-projection-bar .lab-projection-close { grid-row: 1; grid-column: 2; }
+    .lab-projection-bar nav { grid-row: 2; grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .24rem; }
+    .lab-projection-bar nav button { min-width: 0; padding: .25rem .18rem; font-size: .84rem; line-height: 1.15; }
+    .lab-projection-bar kbd, :global(.lesson-text) .lab-projection-kicker { display: none; }
+    .lab-classroom-stages { gap: .3rem; }
+    .lab-classroom-stages button { padding-inline: .55rem; font-size: .88rem; }
+  }
   .lab-projection[data-view=closeup] .lab-projection-kicker { display: none; }
   .lab-projection[data-view=closeup] .lab-projection-body { max-width: 100%; padding-block-start: .4rem; }
   .lab-projection[data-view=closeup] :global([data-lab-workbench]) { grid-template-columns: minmax(0, 1fr); }

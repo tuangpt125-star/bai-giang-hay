@@ -12,7 +12,16 @@ npm run dev
 npm run build
 ```
 
-Astro xuất website tĩnh vào `dist/`. Sau khi build, chạy `npm run check:downloads` để kiểm tra các liên kết bài học, liên kết tải và tệp PDF trong kho tài liệu trong bản xuất. `npm run check:lab-routes` kiểm tra đường giữa bài học, trạm, Góc giáo viên, phiếu, đáp án và bộ in. GitHub Actions chạy cả hai bước trên pull request với tiền tố `/bai-giang-hay` để kiểm tra đường dẫn kiểu GitHub Pages.
+Astro xuất website tĩnh vào `dist/`. Sau khi build, chạy `npm run check:downloads` để kiểm tra các liên kết bài học, liên kết tải và tệp PDF trong kho tài liệu trong bản xuất. `npm run check:lab-routes` kiểm tra đường giữa bài học, trạm, Góc giáo viên, phiếu, đáp án và bộ in. GitHub Actions chạy cả hai bước và bộ kiểm tra trình duyệt trên pull request với tiền tố `/bai-giang-hay` để kiểm tra đường dẫn kiểu GitHub Pages.
+
+Để kiểm tra luồng Chiếu lớp, đo mẫu và chọn bộ in bằng Chromium sau khi build:
+
+```sh
+npx playwright install chromium
+npm run test:browser
+```
+
+Dùng cùng `ASTRO_BASE` khi build và khi chạy các kiểm tra.
 
 ## Cấu trúc nội dung
 

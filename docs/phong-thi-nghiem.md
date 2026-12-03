@@ -14,7 +14,7 @@ Sổ là của phiên tab hiện tại, không phải hệ thống quản lý l�
 
 ## Chiếu lớp
 
-Trong **Chiếu lớp**, dùng **Bàn thí nghiệm** để chọn mẫu và xem hướng dẫn, **Cận cảnh** để ẩn cột chuẩn bị và phóng dụng cụ, **Sổ đo** để đối chiếu số liệu. Chuyển màn trong lúc chạy không làm lại lượt. Xem cận cảnh vẫn kéo/thả và ghi số đo được. Khi thêm trạm, chỉ đánh dấu `data-lab-closeup-hide` cho phần hướng dẫn hoặc chuẩn bị; giữ dụng cụ, trạng thái và biểu mẫu đo.
+Trong **Chiếu lớp**, dùng **Bàn thí nghiệm** để chọn mẫu và xem hướng dẫn, **Cận cảnh** để ẩn cột chuẩn bị và phóng dụng cụ, **Sổ đo** để đối chiếu số liệu. **Hỏi lớp** hiện lần lượt câu Dự đoán, Quan sát hoặc Kết luận. Không đưa đáp án vào các câu chiếu; đáp án vẫn ở trang giáo viên. Chuyển màn trong lúc chạy không làm lại lượt. Xem cận cảnh vẫn kéo/thả và ghi số đo được. Khi thêm trạm, khai báo ba câu hỏi trong `src/science/lab-classroom.ts`. Kiểm tra đổi sang Hỏi lớp khi đang đo rồi quay về Cận cảnh, ghi sổ và thoát chiếu; thao tác, số đo và vị trí focus phải được giữ đúng. Chỉ đánh dấu `data-lab-closeup-hide` cho phần hướng dẫn hoặc chuẩn bị; giữ dụng cụ, trạng thái và biểu mẫu đo.
 
 ## Ảnh lối vào và điểm bấm
 
