@@ -7,6 +7,7 @@ interface Props { keyId: string; data: ScienceLesson }
 const { keyId, data } = Astro.props;
 const { kind, task, scenarios } = data;
 const balancing = keyId === '8-5';
+const exportable = /^8-(?:[1-9]|1[0-2])$/.test(keyId);
 ---
 <section class="measurement-lab investigation-lab science-lab" id="thuc-hanh-truc-quan"
   data-science={keyId} data-kind={kind} data-scenarios={JSON.stringify(scenarios)} aria-labelledby="science-lab-heading">
@@ -53,12 +54,14 @@ const balancing = keyId === '8-5';
         <tbody data-science-rows></tbody>
       </table>
     </div>
+    {exportable && <button type="button" data-science-export>Tải bảng kết quả (CSV)</button>}
   </details>
 </section>
 
 <script>
   import { keepLabControlVisible, revealLabResult } from '../physics/lab-diagram';
   import { checkWaterEquation } from '../science/chemistry-model';
+  import { downloadTrialCsv } from '../science/trial-notebook';
   import { drawScience } from '../science/draw';
   import type { DiagramKind, Scenario } from '../science/lesson';
 
@@ -80,6 +83,11 @@ const balancing = keyId === '8-5';
     const record = find<HTMLButtonElement>('[data-science-save]');
     const notes = find<HTMLDetailsElement>('[data-science-notebook]');
     const rows = find<HTMLTableSectionElement>('[data-science-rows]');
+    lab.querySelector('[data-science-export]')?.addEventListener('click', () => {
+      const data = Array.from(rows.rows, row => Array.from(row.cells, cell => cell.textContent ?? ''));
+      if (data.length) downloadTrialCsv('hoa-8-bai-' + keyId.split('-')[1] + '-ket-qua.csv',
+        [['Thiết lập và dự đoán', 'Quan sát'], ...data]);
+    });
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
     let frame = 0;
     let previous: { scenario: Scenario; prediction: string } | null = null;
@@ -184,6 +192,7 @@ const balancing = keyId === '8-5';
 <style>
   .lesson-text .science-lab h2 { margin-top: 0; }
   .balance-coefficients { display: flex; gap: .4rem; padding: .3rem; border: 1px solid var(--lesson-rule); }
+  [data-science-export] { margin-top: .55rem; }
   .balance-coefficients label { flex: 1; min-width: 0; text-align: center; }
   .balance-coefficients input { display: block; width: 100%; padding-inline: .25rem; }
 </style>

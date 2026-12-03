@@ -1,5 +1,6 @@
 ---
 import ScienceLab from './ScienceLab.astro';
+import RateInvestigation from './RateInvestigation.astro';
 import type { ScienceLesson } from '../science/lesson';
 import type { Book } from '../book';
 
@@ -18,7 +19,7 @@ const { keyId, data, book, supplementOnly = false } = Astro.props;
     ))}
   </>
 )}
-<ScienceLab keyId={keyId} data={data} />
+{keyId === '8-7' ? <RateInvestigation /> : <ScienceLab keyId={keyId} data={data} />}
 <h2 id="tu-kiem-tra">Tự kiểm tra</h2>
 <p>{data.question}</p>
 <details class="lesson-answer">

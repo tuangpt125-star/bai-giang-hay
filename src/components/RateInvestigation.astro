@@ -1,0 +1,265 @@
+---
+import { rateFactors, rateTargetMl } from '../science/rate-investigation';
+---
+<section class="rate-lab" id="thuc-hanh-truc-quan" aria-labelledby="rate-heading" data-rate-lab>
+  <header class="rate-intro">
+    <p class="rate-kicker">MÔ PHỎNG ĐỐI CHỨNG · HÓA 8</p>
+    <h2 id="rate-heading">Thực hành trực quan: Tốc độ phản ứng</h2>
+    <p>Thay đúng một yếu tố. So xem mẫu nào đạt cùng mốc <strong>{rateTargetMl} mL khí</strong> sớm hơn.</p>
+  </header>
+  <p class="rate-notice">Số liệu giả lập, không phải kết quả đo thực tế. Mỗi lượt dừng ở mốc so sánh, không biểu diễn tổng lượng khí cuối phản ứng.</p>
+  <noscript><p>Bật JavaScript để chạy mô phỏng. Em vẫn có thể đọc cách thiết kế đối chứng trong bài.</p></noscript>
+  <div data-rate-ui hidden>
+    <div class="rate-layout">
+      <form class="rate-panel rate-form" data-rate-form>
+        <label for="rate-factor">1. Chọn yếu tố muốn thay</label>
+        <select id="rate-factor" data-rate-factor>
+          {Object.entries(rateFactors).map(([id, factor]) => <option value={id}>{factor.label}</option>)}
+        </select>
+        <p class="rate-kept"><strong>Điều kiện giữ nguyên:</strong> <span data-rate-kept>{rateFactors.concentration.keep}</span></p>
+        <label for="rate-prediction">2. Dự đoán mẫu đạt mốc sớm hơn</label>
+        <select id="rate-prediction" data-rate-prediction>
+          <option value="">Chưa dự đoán</option>
+          <option value="A">Mẫu A</option>
+          <option value="B">Mẫu B</option>
+          <option value="same">Hai mẫu bằng nhau</option>
+        </select>
+        <p class="rate-notice">Có thể bỏ qua dự đoán. Sau khi ghi lượt đầu, dự đoán của yếu tố này được giữ nguyên.</p>
+        <fieldset id="rate-samples">
+          <legend>3. Chọn mẫu để chạy thử</legend>
+          <label class="rate-choice"><input type="radio" name="rate-trial" value="A" checked /> <span><strong>A · Đối chứng</strong><br /><span data-rate-label-a>{rateFactors.concentration.trials.A.label}</span></span></label>
+          <label class="rate-choice"><input type="radio" name="rate-trial" value="B" /> <span><strong>B · Đổi một yếu tố</strong><br /><span data-rate-label-b>{rateFactors.concentration.trials.B.label}</span></span></label>
+        </fieldset>
+        <div class="rate-actions">
+          <button class="rate-primary" type="submit" data-rate-run>Chạy thử</button>
+        </div>
+      </form>
+      <section class="rate-panel" aria-labelledby="rate-observe">
+        <h3 id="rate-observe">Quan sát lượt thử</h3>
+        <p data-rate-active>Mẫu A · Nồng độ acid thấp hơn</p>
+        <div class="rate-meter">
+          <label for="rate-volume">Thể tích khí đến mốc {rateTargetMl} mL</label>
+          <progress id="rate-volume" value="0" max={rateTargetMl} data-rate-volume></progress>
+          <dl class="rate-data">
+            <div><dt>Thể tích mô phỏng</dt><dd><span data-rate-ml>0,0</span> mL</dd></div>
+            <div><dt>Thời gian mô phỏng</dt><dd><span data-rate-seconds>0</span> giây</dd></div>
+          </dl>
+        </div>
+        <p class="rate-status" role="status" data-rate-status>Chọn mẫu A hoặc B, sau đó bấm Chạy thử.</p>
+        <div class="rate-actions">
+          <button type="button" data-rate-save disabled>Ghi kết quả</button>
+          <a class="rate-back" href="#rate-samples">Về chọn mẫu</a>
+        </div>
+      </section>
+    </div>
+    <section class="rate-panel rate-notebook" aria-labelledby="rate-evidence">
+      <h3 id="rate-evidence">4. So sánh và kết luận</h3>
+      <table>
+        <caption>Thời gian để thu {rateTargetMl} mL khí</caption>
+        <thead><tr><th scope="col">Mẫu</th><th scope="col">Điều kiện</th><th scope="col">Thời gian</th></tr></thead>
+        <tbody data-rate-rows></tbody>
+      </table>
+      <p role="status" data-rate-comparison>Ghi kết quả của cả hai mẫu cùng một yếu tố để so sánh.</p>
+      <p data-rate-explanation hidden></p>
+      <button class="rate-export" type="button" data-rate-export disabled>Tải bảng kết quả (CSV)</button>
+      <p class="rate-notice">Có thể đổi yếu tố rồi quay lại. Kết quả giữ trong tab đang mở; tải bảng nếu muốn lưu.</p>
+    </section>
+  </div>
+</section>
+
+<script>
+  import { rateFactors, rateTargetMl, rateTrials, type RateFactorId, type RateTrial } from '../science/rate-investigation';
+
+  import { downloadTrialCsv } from '../science/trial-notebook';
+
+  type Prediction = RateTrial | 'same' | '';
+  type Run = { factor: RateFactorId; trial: RateTrial; seconds: number };
+  const msPerSimulatedSecond = 24;
+  const locale = new Intl.NumberFormat('vi-VN', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  for (const root of document.querySelectorAll<HTMLElement>('[data-rate-lab]')) {
+    const el = <T extends Element = HTMLElement>(key: string) => root.querySelector<T>('[data-rate-' + key + ']')!;
+    const selector = el<HTMLSelectElement>('factor');
+    const prediction = el<HTMLSelectElement>('prediction');
+    const buttons = [...root.querySelectorAll<HTMLInputElement>('input[name="rate-trial"]')];
+    const run = el<HTMLButtonElement>('run');
+    const save = el<HTMLButtonElement>('save');
+    const figure = el<HTMLProgressElement>('volume');
+    const status = el('status');
+    const notes = new Map<RateFactorId, Partial<Record<RateTrial, number>>>();
+    const predictions = new Map<RateFactorId, Prediction>();
+    let factor: RateFactorId = 'concentration';
+    let trial: RateTrial = 'A';
+    let frame = 0;
+    let pending: Run | undefined;
+
+    function paint(fraction: number, seconds: number) {
+      const volume = rateTargetMl * fraction;
+      figure.value = volume;
+      el('ml').textContent = locale.format(volume);
+      el('seconds').textContent = String(Math.floor(seconds * fraction));
+    }
+
+    function renderNotebook() {
+      const item = rateFactors[factor];
+      const results = notes.get(factor);
+      const rows = rateTrials.map((key) => {
+        const row = document.createElement('tr');
+        const th = document.createElement('th');
+        th.scope = 'row';
+        th.textContent = key;
+        row.append(th);
+        row.insertCell().textContent = item.trials[key].label;
+        row.insertCell().textContent = results?.[key] === undefined ? 'Chưa ghi' : results[key] + ' giây';
+        return row;
+      });
+      el('rows').replaceChildren(...rows);
+      el<HTMLButtonElement>('export').disabled = notes.size === 0;
+      const explain = el('explanation');
+      if (results?.A === undefined || results.B === undefined) {
+        el('comparison').textContent = 'Ghi kết quả của cả hai mẫu cùng một yếu tố để so sánh.';
+        explain.hidden = true;
+        return;
+      }
+      const faster = results.A === results.B ? 'same' : results.A < results.B ? 'A' : 'B';
+      const forecast = predictions.get(factor);
+      const summary = faster === 'same'
+        ? 'Hai mẫu đạt mốc khí trong cùng thời gian.'
+        : 'Mẫu ' + faster + ' đạt ' + rateTargetMl + ' mL khí sớm hơn ' + Math.abs(results.A - results.B) + ' giây.';
+      el('comparison').textContent = summary + (forecast ? (forecast === faster ? ' Kết quả khớp dự đoán.' : ' Kết quả khác dự đoán; hãy xem lại biến đã đổi.') : '');
+      explain.textContent = item.explanation;
+      explain.hidden = false;
+    }
+
+    function prepare() {
+      cancelAnimationFrame(frame);
+      pending = undefined;
+      run.disabled = false;
+      save.disabled = true;
+      prediction.disabled = notes.has(factor);
+      paint(0, 0);
+      el('active').textContent = 'Mẫu ' + trial + ' · ' + rateFactors[factor].trials[trial].label;
+      status.textContent = 'Bấm Chạy thử để quan sát.';
+    }
+
+    function selectFactor() {
+      factor = selector.value as RateFactorId;
+      const item = rateFactors[factor];
+      if (!item) return;
+      trial = 'A';
+      for (const button of buttons) button.checked = button.value === trial;
+      el('kept').textContent = item.keep;
+      el('label-a').textContent = item.trials.A.label;
+      el('label-b').textContent = item.trials.B.label;
+      prediction.value = predictions.get(factor) ?? '';
+      prepare();
+      renderNotebook();
+    }
+
+    selector.addEventListener('change', selectFactor);
+    prediction.addEventListener('change', () => {
+      predictions.set(factor, prediction.value as Prediction);
+      renderNotebook();
+    });
+    for (const button of buttons) button.addEventListener('change', () => {
+      if (!button.checked) return;
+      trial = button.value as RateTrial;
+      prepare();
+    });
+
+    el<HTMLFormElement>('form').addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (run.disabled) return;
+      prepare();
+      run.disabled = true;
+      prediction.disabled = true;
+      status.textContent = 'Đang chạy mô phỏng…';
+      const sample: Run = { factor, trial, seconds: rateFactors[factor].trials[trial].seconds };
+      function finish() {
+        paint(1, sample.seconds);
+        pending = sample;
+        status.textContent = 'Mẫu ' + sample.trial + ' đạt ' + rateTargetMl + ' mL sau ' + sample.seconds + ' giây mô phỏng.';
+        run.disabled = false;
+        save.disabled = false;
+      }
+      if (matchMedia('(max-width: 980px)').matches) {
+        root.querySelector('#rate-observe')?.scrollIntoView({ block: 'center', behavior: 'instant' });
+      }
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        finish();
+        return;
+      }
+      const start = performance.now();
+      const duration = sample.seconds * msPerSimulatedSecond;
+      function tick(now: number) {
+        const progress = Math.min(1, (now - start) / duration);
+        if (progress >= 1) finish();
+        else {
+          paint(progress, sample.seconds);
+          frame = requestAnimationFrame(tick);
+        }
+      }
+      frame = requestAnimationFrame(tick);
+    });
+
+    save.addEventListener('click', () => {
+      if (!pending || pending.factor !== factor || pending.trial !== trial) return;
+      const results = notes.get(factor) ?? {};
+      results[pending.trial] = pending.seconds;
+      notes.set(factor, results);
+      status.textContent = 'Đã ghi mẫu ' + pending.trial + '.';
+      pending = undefined;
+      save.disabled = true;
+      renderNotebook();
+    });
+
+    el('export').addEventListener('click', () => {
+      const rows: string[][] = [['Yếu tố', 'Mẫu', 'Điều kiện', 'Mốc khí (mL)', 'Thời gian (giây)', 'Dự đoán']];
+      for (const [id, result] of notes) {
+        const item = rateFactors[id];
+        const forecast = predictions.get(id) ?? '';
+        for (const key of rateTrials) {
+          if (result[key] !== undefined) rows.push([
+            item.label, key, item.trials[key].label, String(rateTargetMl), String(result[key]),
+            forecast === 'same' ? 'Bằng nhau' : forecast,
+          ]);
+        }
+      }
+      if (rows.length > 1) downloadTrialCsv('hoa-8-bai-7-doi-chung.csv', rows);
+    });
+    selectFactor();
+    el('ui').hidden = false;
+  }
+</script>
+
+<style>
+  .rate-lab { margin-top: 1.65rem; padding: clamp(.75rem, 2.5vw, 1.35rem); border: 1px solid #cbded9; border-radius: .85rem; background: #f2f8f5; color: #183a33; }
+  .lesson-text .rate-intro h2 { margin: .25rem 0 .5rem; }
+  .rate-kicker { color: #0b6053; font-size: .84rem; font-weight: 750; letter-spacing: .025em; }
+  .rate-notice { color: #405952; font-size: .88rem; }
+  .rate-layout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
+  .rate-panel { min-width: 0; padding: .8rem; background: #fff; border: 1px solid #cbded9; border-radius: .65rem; }
+  .lesson-text .rate-panel h3 { margin: 0 0 .4rem; }
+  .rate-form label, .rate-form legend, .rate-meter label { font-size: .9rem; font-weight: 650; }
+  .rate-form select { display: block; width: 100%; margin: .3rem 0 .65rem; background: #fff; color: #183a33; font: inherit; padding: .45rem; border: 1px solid #829e95; border-radius: .4rem; }
+  .rate-form fieldset { min-inline-size: 0; margin: .6rem 0; padding: .55rem; border: 1px solid #cbded9; border-radius: .45rem; }
+  .rate-form .rate-choice { display: flex; align-items: start; gap: .35rem; padding: .3rem 0; font-weight: 400; }
+  .rate-choice input { margin-top: .37rem; accent-color: #12665a; }
+  .rate-kept { font-size: .9rem; }
+  .rate-actions { display: flex; gap: .45rem; flex-wrap: wrap; }
+  .rate-actions button, .rate-export { min-height: 2.65rem; cursor: pointer; padding: .42rem .7rem; font: inherit; border-radius: .45rem; border: 1px solid #829e95; background: #fff; color: #183a33; }
+  .rate-actions .rate-primary { background: #12665a; border-color: #12665a; color: #fff; }
+  .rate-actions button:disabled, .rate-export:disabled { opacity: .6; cursor: default; }
+  .rate-meter { padding: .65rem; background: #ebf5f1; border-radius: .55rem; }
+  .rate-meter progress { display: block; width: 100%; margin-block: .45rem .7rem; height: 1.12rem; accent-color: #12665a; }
+  .rate-data { display: flex; flex-wrap: wrap; gap: .65rem 1.1rem; margin: 0; }
+  .rate-data dt { font-size: .84rem; }
+  .rate-data dd { font-weight: 750; margin: 0; }
+  .rate-notebook { margin-top: .7rem; }
+  .rate-notebook td, .rate-notebook th { text-align: left; overflow-wrap: anywhere; }
+  [data-rate-comparison] { font-weight: 700; }
+  .rate-back { display: none; align-self: center; font-size: .9rem; }
+  @media (max-width: 980px) {
+    .rate-layout { grid-template-columns: minmax(0, 1fr); }
+    .rate-back { display: inline-block; }
+  }
+</style>
