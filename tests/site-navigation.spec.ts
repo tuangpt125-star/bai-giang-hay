@@ -95,3 +95,26 @@ test('ảnh đang xử lí được lưu vào đúng slide khi chuyển sang sli
   await page.reload();
   await expect(image).toBeVisible();
 });
+
+test('nút trình chiếu vẫn trong tầm nhìn khi cuộn slide dài', async ({ page }) => {
+  await page.goto(`${prefix}soan-bai/`);
+  await page.locator('[data-card-body]').fill('Một dòng dài trong slide\n'.repeat(27));
+  await page.getByRole('button', { name: 'Trình chiếu', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Trình chiếu bài soạn' });
+  const slide = dialog.getByRole('region', { name: 'Nội dung slide' });
+  const previous = dialog.getByRole('button', { name: 'Slide trước', exact: true });
+  const next = dialog.getByRole('button', { name: 'Slide sau', exact: true });
+  await expect(next).toBeInViewport({ ratio: 1 });
+  await slide.focus();
+  await page.keyboard.press('End');
+  await expect.poll(() => slide.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+  await expect(next).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press('ArrowRight');
+  await expect(dialog.locator('[data-presentation-count]')).toHaveText('2 / 4');
+  await expect.poll(() => slide.evaluate((element) => element.scrollTop)).toBe(0);
+  await next.focus();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Enter');
+  await expect(next).toBeDisabled();
+  await expect(previous).toBeFocused();
+});

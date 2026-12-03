@@ -62,6 +62,7 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
   const saveStatus = find('save-status');
   const template = find<HTMLTemplateElement>('card-template');
   const presentation = find<HTMLDialogElement>('presentation');
+  const presentationSlide = find('presentation-slide');
   const previous = find<HTMLButtonElement>('previous');
   const next = find<HTMLButtonElement>('next');
   const printArea = find('print-area');
@@ -387,14 +388,20 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
   });
 
   function updatePresentation() {
-    find('presentation-slide').replaceChildren(renderCard(liveSlide));
+    presentationSlide.replaceChildren(renderCard(liveSlide));
+    presentationSlide.scrollTop = 0;
     find('presentation-count').textContent = `${liveSlide + 1} / ${draft.cards.length}`;
     previous.disabled = liveSlide === 0;
     next.disabled = liveSlide >= draft.cards.length - 1;
   }
   function navigatePresentation(step: number) {
-    liveSlide = Math.max(0, Math.min(draft.cards.length - 1, liveSlide + step));
+    const destination = Math.max(0, Math.min(draft.cards.length - 1, liveSlide + step));
+    if (destination === liveSlide) return;
+    const focused = document.activeElement;
+    liveSlide = destination;
     updatePresentation();
+    if (focused === previous && previous.disabled) next.focus();
+    if (focused === next && next.disabled) previous.focus();
   }
 
   find('present').addEventListener('click', () => {
