@@ -1,0 +1,20 @@
+[
+  {
+    "series": "ket-noi-tri-thuc",
+    "grade": 8,
+    "book": "khoa-hoc-tu-nhien",
+    "slug": "dinh-luat-bao-toan-khoi-luong-va-phuong-trinh-hoa-hoc",
+    "summary": "Bảo toàn khối lượng, đếm nguyên tử và cân bằng phương trình.",
+    "slides": "tai-lieu/hoa-8-bai-5/slide-bao-toan-khoi-luong.pdf",
+    "worksheet": "tai-lieu/hoa-8-bai-5/phieu-bai-tap-bai-5.pdf"
+  },
+  {
+    "series": "ket-noi-tri-thuc",
+    "grade": 8,
+    "book": "khoa-hoc-tu-nhien",
+    "slug": "tinh-theo-phuong-trinh-hoa-hoc",
+    "summary": "Đổi khối lượng sang mol, dùng tỉ lệ hệ số và tính hiệu suất.",
+    "slides": "tai-lieu/hoa-8-bai-6/slide-tinh-theo-phuong-trinh.pdf",
+    "worksheet": "tai-lieu/hoa-8-bai-6/phieu-bai-tap-bai-6.pdf"
+  }
+]

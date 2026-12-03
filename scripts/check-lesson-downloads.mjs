@@ -4,26 +4,43 @@ import { resolve } from 'node:path';
 
 const basePath = (process.env.ASTRO_BASE ?? '').replace(/^\/+|\/+$/g, '');
 const prefix = basePath ? '/' + basePath : '';
-const assets = 'tai-lieu/hoa-8-bai-5';
-const lesson = 'ket-noi-tri-thuc/lop-8/khoa-hoc-tu-nhien/'
-  + 'dinh-luat-bao-toan-khoi-luong-va-phuong-trinh-hoa-hoc/index.html';
 const dist = resolve('dist');
-const html = readFileSync(resolve(dist, lesson), 'utf8');
-const downloadLinks = new Set(
+const entries = JSON.parse(readFileSync(
+  new URL('../src/materials/lessons.json', import.meta.url), 'utf8',
+));
+const readPage = (route) => readFileSync(resolve(dist, route, 'index.html'), 'utf8');
+const hrefs = (html, requireDownload = false) => new Set(
   (html.match(/<a\b[^>]*>/gi) ?? [])
-    .filter((tag) => /\sdownload(?:\s|=|>)/i.test(tag))
+    .filter((tag) => !requireDownload || /\sdownload(?:\s|=|>)/i.test(tag))
     .map((tag) => tag.match(/\shref=(?:"([^"]+)"|'([^']+)')/i))
     .filter(Boolean)
     .map((href) => href[1] ?? href[2]),
 );
 
-for (const filename of ['slide-bao-toan-khoi-luong.pdf', 'phieu-bai-tap-bai-5.pdf']) {
-  const href = prefix + '/' + assets + '/' + filename;
-  assert(downloadLinks.has(href), 'Thiếu liên kết tải PDF: ' + href);
-  const pdf = readFileSync(resolve(dist, assets, filename));
-  assert(pdf.subarray(0, 5).toString() === '%PDF-' &&
-    pdf.subarray(-64).toString().trimEnd().endsWith('%%EOF'),
-  'Tệp PDF không hợp lệ hoặc bị cắt: ' + filename);
-}
+assert(entries.length > 0, 'Kho tài liệu không có bài nào.');
+const catalogue = readPage('tai-lieu');
+const indexDownloads = hrefs(catalogue, true);
+const indexLinks = hrefs(catalogue);
+assert(hrefs(readPage('soan-bai')).has(prefix + '/tai-lieu/'),
+  'Soạn bài thiếu liên kết đến kho tài liệu.');
+const seen = new Set();
+for (const { series, grade, book, slug, slides, worksheet } of entries) {
+  const lessonRoute = [series, 'lop-' + grade, book, slug].join('/');
+  assert(!seen.has(lessonRoute), 'Bài có hai mục tài liệu trùng nhau: ' + lessonRoute);
+  seen.add(lessonRoute);
+  assert(indexLinks.has(prefix + '/' + lessonRoute + '/'), 'Kho thiếu liên kết bài: ' + lessonRoute);
+  const lessonDownloads = hrefs(readPage(lessonRoute), true);
 
-console.log('Bài 5 Hóa 8: hai liên kết tải PDF và hai tệp trong dist hợp lệ.');
+  assert.notEqual(slides, worksheet, 'Slide và phiếu trỏ về cùng một tệp: ' + lessonRoute);
+  for (const path of [slides, worksheet]) {
+    assert(/^tai-lieu\/[a-z0-9-]+\/[a-z0-9-]+\.pdf$/.test(path), 'Đường dẫn PDF sai: ' + path);
+    const href = prefix + '/' + path;
+    assert(indexDownloads.has(href), 'Kho tài liệu thiếu liên kết tải PDF: ' + href);
+    assert(lessonDownloads.has(href), 'Trang bài thiếu liên kết tải PDF: ' + href);
+    const pdf = readFileSync(resolve(dist, path));
+    assert(pdf.subarray(0, 5).toString() === '%PDF-' &&
+      pdf.subarray(-64).toString().trimEnd().endsWith('%%EOF'),
+    'Tệp PDF không hợp lệ hoặc bị cắt: ' + path);
+  }
+}
+console.log('Đã kiểm tra kho tài liệu và PDF của ' + entries.length + ' bài.');

@@ -1,0 +1,49 @@
+---
+import Shell from '../layouts/Shell.astro';
+import MaterialDownloads from '../components/MaterialDownloads.astro';
+import { books, bookLessons, lessonUrl, lessonWorkspaceUrl, subjects } from '../book';
+import { materialEntries } from '../materials';
+
+const cards = materialEntries.map((item) => {
+  const book = books.find((candidate) =>
+    candidate.seriesSlug === item.series && candidate.slug === item.book && candidate.grade === item.grade);
+  const lesson = book && bookLessons(book).find((candidate) => candidate.slug === item.slug);
+  if (!book || !lesson) throw new Error('Không tìm thấy bài cho tài liệu: ' + item.slug);
+  return { item, book, lesson };
+}).sort((a, b) => a.book.grade - b.book.grade || a.lesson.number - b.lesson.number);
+---
+<Shell title="Tài liệu dạy học" currentArea="materials">
+  <div class="material-library">
+    <header>
+      <p class="eyebrow">Dành cho giáo viên</p>
+      <h1>Tài liệu dạy học</h1>
+      <p>Tải slide để chiếu và phiếu bài tập để in. Mỗi phiếu có đáp án riêng ở trang 2; chỉ in trang 1 để phát cho học sinh.</p>
+    </header>
+    <ul class="materials-list" aria-label="Các bài có tài liệu">
+      {cards.map(({ item, book, lesson }) => (
+        <li>
+          <article>
+            <p class="eyebrow">{subjects[lesson.chapter.subject]} {book.grade} · Bài {lesson.number}</p>
+            <h2><a href={lessonUrl(book, lesson)}>{lesson.title}</a></h2>
+            <p>{item.summary}</p>
+            <MaterialDownloads materials={item} lessonNumber={lesson.number} distinguish />
+            <p class="card-workspace"><a href={lessonWorkspaceUrl(book, lesson)}>Mở Bài {lesson.number} trong Soạn bài</a></p>
+          </article>
+        </li>
+      ))}
+    </ul>
+  </div>
+</Shell>
+<style>
+  .material-library { max-width: 67rem; margin: 0 auto; }
+  .material-library > header { max-width: 48rem; margin-bottom: 1.5rem; }
+  .material-library h1 { font-size: clamp(1.9rem, 4vw, 3rem); margin: .25rem 0 .6rem; line-height: 1.15; }
+  .eyebrow { color: #08645a; font-size: .875rem; font-weight: 750; margin: 0; }
+  .materials-list { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; }
+  .materials-list li { padding: clamp(.85rem, 2vw, 1.4rem); border: 1px solid #d5e3de; border-radius: 1rem; background: #fff; min-width: 0; }
+  .materials-list h2 { margin: .35rem 0 .6rem; font-size: 1.2rem; }
+  .materials-list a { text-underline-offset: .18em; }
+  .card-workspace { margin-bottom: 0; }
+  .card-workspace a { text-decoration: underline; }
+  @media (max-width: 800px) { .materials-list { grid-template-columns: 1fr; } }
+</style>

@@ -1,0 +1,26 @@
+---
+import { materialUrl, type LessonMaterials } from '../materials';
+
+interface Props {
+  materials: LessonMaterials;
+  lessonNumber: number;
+  distinguish?: boolean;
+}
+
+const { materials, lessonNumber, distinguish = false } = Astro.props;
+const slide = 'Tải slide trình chiếu (PDF)';
+const work = 'Tải phiếu bài tập (PDF)';
+---
+<div class="material-downloads">
+  <div class="hero-actions">
+    <a class="workspace-link" href={materialUrl(materials.slides)}
+      aria-label={distinguish ? slide + ' · Bài ' + lessonNumber : undefined} download>{slide}</a>
+    <a class="workspace-link" href={materialUrl(materials.worksheet)}
+      aria-label={distinguish ? work + ' · Bài ' + lessonNumber : undefined} download>{work}</a>
+  </div>
+</div>
+
+<style>
+  .material-downloads .hero-actions { margin: 0; flex-wrap: wrap; }
+  .material-downloads a { white-space: normal; }
+</style>

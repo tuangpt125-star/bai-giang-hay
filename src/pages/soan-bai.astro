@@ -3,6 +3,7 @@ import Shell from '../layouts/Shell.astro';
 import { books, lessonUrl, bookLessons, subjects, type Subject } from '../book';
 import { scienceLesson } from '../science';
 import { prompts } from '../soan-bai/prompts';
+import { materialsUrl } from '../materials';
 import '../soan-bai/workspace.css';
 ---
 <Shell title="Soạn bài và thuyết trình">
@@ -10,6 +11,7 @@ import '../soan-bai/workspace.css';
     <header class="planner-header">
       <h1>Soạn bài</h1>
       <p>Chọn một bài Khoa học tự nhiên để thiết kế tiết dạy hoặc chuẩn bị bài thuyết trình.</p>
+      <p><a class="workspace-link" href={materialsUrl}>Xem slide và phiếu bài tập có sẵn</a></p>
     </header>
     <noscript><p>Hãy bật JavaScript để mở trình soạn bài.</p></noscript>
     <div class="planner-setup" data-setup hidden>
