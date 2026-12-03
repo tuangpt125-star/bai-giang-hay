@@ -1,6 +1,6 @@
 # Phòng thí nghiệm ảo
 
-Đường vào: `/phong-thi-nghiem/`. Hai trạm đầu tiên chạy trên dữ liệu giả lập: tốc độ phản ứng và giấy chỉ thị pH. Trạm tốc độ (Bài 7) đã dùng chung với bài học. Trạm pH đang đứng riêng, có liên kết tham khảo Bài 9; chưa thay phần thực hành hiện tại của Bài 9.
+Đường vào: `/phong-thi-nghiem/`. Hai trạm đầu tiên chạy trên dữ liệu giả lập: tốc độ phản ứng và giấy chỉ thị pH. Trạm tốc độ (Bài 7) đã dùng chung với bài học. Bài 9 có lối vào trạm pH ở phần thực hành bổ sung, vẫn giữ mô phỏng biểu đồ cũ. Trạm đòn bẩy dùng cùng mô phỏng với Bài 19, thêm chế độ chiếu lớp và sổ so sánh khi mở từ phòng.
 
 ## Thêm một trạm
 
@@ -25,3 +25,7 @@ Trong **Chiếu lớp**, dùng **Bàn thí nghiệm** để chọn mẫu và xem
 Cách tương tác tham khảo [ChemCollective Virtual Lab](https://chemcollective.org/help/vlabWalkthrough): cầm dụng cụ, đưa vào chỗ cần dùng, nhận phản hồi khi khớp. Bố trí ống tiêm nằm ngang trên giá kẹp, đường dẫn tới bình và đồng hồ riêng đối chiếu [ảnh dụng cụ của RSC Education](https://edu.rsc.org/download?ac=515965#page=3). Đây là thiết kế độc lập, không dùng hình hay mã của hai nguồn. Nền WebP tạo riêng theo đề bài ảnh bàn Hóa THCS, góc nhìn ngang, mặt bàn trống phía trước, ánh sáng tự nhiên; bình và đường khí là lớp động. Không mô phỏng lực tay thật và không dùng làm hướng dẫn lắp ngoài đời.
 
 Trạm pH dùng chung ảnh nền mặt bàn với trạm thu khí nhưng dùng dụng cụ riêng: hộp giấy, cốc mẫu và khay so màu. Luồng đo gồm kéo giấy sạch vào cốc, đợi que đổi màu rồi nhấc sang khay; thả sai không ghi dữ liệu. Bấm/chạm nguồn rồi đích hoặc dùng bàn phím cũng đi qua đủ các bước.
+
+## Bàn Vật lý: Đòn bẩy
+
+Bàn 03 nằm trong danh sách thực hành, không gán điểm bấm lên ảnh phòng Hóa. Chỉ ghi khi tải đang treo và đã chọn một mức lực tay. Bảng ghi lực, khoảng cách đến điểm tựa và xu hướng từ ngang theo chênh lệch hai moment. Sổ giữ 20 lượt gần nhất trong phiên tab và xuất CSV. Để so hiệu quả của vị trí đặt tay, giữ nguyên tải, vị trí treo tải và kiểu bố trí.

@@ -1,0 +1,84 @@
+---
+import LabPresentation from './LabPresentation.astro';
+import LeverBalanceLab from './LeverBalanceLab.astro';
+---
+<section data-lever-station>
+  <LabPresentation labId="lever" title="Giữ đòn bẩy cân bằng" instruction="Đối chiếu lực tay và cánh tay đòn">
+    <div id="lever-project-workbench" data-lab-workbench>
+      <LeverBalanceLab collect />
+    </div>
+    <section id="lever-project-notebook" data-lab-notebook aria-labelledby="lever-journal">
+      <h3 id="lever-journal">Sổ đo đòn bẩy</h3>
+      <p>Đối chiếu các lượt giữ nguyên tải và cánh tay đòn của tải.</p>
+      <div class="lever-table" role="region" aria-label="Cuộn bảng kết quả" tabindex="0">
+        <table>
+          <caption>Số liệu giả lập của từng lượt</caption>
+          <thead><tr><th scope="col">Tải (N)</th><th scope="col">Tải cách O (cm)</th><th scope="col">Lực tay (N)</th><th scope="col">Tay cách O (cm)</th><th scope="col">Xu hướng từ ngang</th></tr></thead>
+          <tbody data-lever-records></tbody>
+        </table>
+      </div>
+      <p data-lever-count role="status">Chưa ghi lượt nào.</p>
+      <button type="button" data-lever-export disabled>Tải CSV</button>
+      <p>Sổ được lưu trong phiên tab này.</p>
+    </section>
+  </LabPresentation>
+</section>
+<script>
+  import { readLabSession, saveLabSession } from '../science/lab-session';
+  import { downloadTrialCsv } from '../science/trial-notebook';
+  type Row = { load: number; loadArm: number; force: number; forceArm: number };
+  function valid(r: unknown): r is Row {
+    if (!r || typeof r !== 'object') return false;
+    const { load, loadArm, force, forceArm } = r as Row;
+    return [load, loadArm, force, forceArm].every(Number.isFinite)
+      && load >= 6 && load <= 36 && [20,40].includes(loadArm)
+      && force >= 0 && force <= 150 && forceArm >= 10 && forceArm <= 60;
+  }
+  const maximum = 20;
+  const fmt = new Intl.NumberFormat('vi-VN', {maximumFractionDigits: 2});
+  function cells(r: Row) {
+    const difference = (r.load * r.loadArm - r.force * r.forceArm) / 100;
+    return [fmt.format(r.load), fmt.format(r.loadArm), fmt.format(r.force), fmt.format(r.forceArm),
+      Math.abs(difference) < .01 ? 'Cân bằng' : difference > 0 ? 'Đầu treo tải hạ' : 'Đầu treo tải nâng'];
+  }
+  for (const root of document.querySelectorAll<HTMLElement>('[data-lever-station]')) {
+    const saved = readLabSession('lever').rows;
+    const rows: Row[] = Array.isArray(saved) ? saved.filter(valid).slice(-maximum) : [];
+    const body = root.querySelector<HTMLTableSectionElement>('[data-lever-records]')!;
+    const total = root.querySelector<HTMLElement>('[data-lever-count]')!;
+    const button = root.querySelector<HTMLButtonElement>('[data-lever-export]')!;
+    const status = root.querySelector<HTMLElement>('[data-lever-log-message]')!;
+    function render() {
+      body.replaceChildren(...rows.map((trial) => {
+        const row = document.createElement('tr');
+        for (const item of cells(trial)) row.insertCell().textContent = item;
+        return row;
+      }));
+      total.textContent = rows.length ? rows.length + '/' + maximum + ' lượt trong sổ.' : 'Chưa ghi lượt nào.';
+      button.disabled = !rows.length;
+    }
+    root.addEventListener('lever-trial-record', (event) => {
+      const trial = (event as CustomEvent<unknown>).detail;
+      if (!valid(trial)) return;
+      if (rows.length === maximum) rows.shift();
+      rows.push(trial);
+      saveLabSession('lever', { rows });
+      render();
+      status.textContent = 'Đã ghi lượt: ' + cells(trial)[2] + ' N ở vị trí ' + cells(trial)[3] + ' cm (' + rows.length + ' lượt trong sổ).';
+    });
+    button.addEventListener('click', () => {
+      if (rows.length) downloadTrialCsv('phong-thi-nghiem-don-bay.csv', [['Tải (N)', 'Tải cách O (cm)', 'Lực tay (N)', 'Tay cách O (cm)', 'Xu hướng từ ngang'], ...rows.map(cells)]);
+    });
+    render();
+  }
+</script>
+<style>
+  .lever-table { overflow-x: auto; }
+  .lever-table table { width: 100%; }
+  [data-lab-notebook] button { min-height: 44px; }
+  :global(.lab-projection) [data-lab-notebook] { max-width: 75rem; margin-inline: auto; }
+  :global(.lab-projection) :global([data-lever-balance] .mechanics-stage) { position: static; }
+  :global(.lab-projection) :global([data-lever-balance] .lab-board) { width: min(100%, 52rem, 102dvh); }
+  :global(.lab-projection[data-view=closeup]) :global([data-lever-balance] .mechanics-workbench) { grid-template-columns: minmax(0,1fr); }
+  :global(.lab-projection[data-view=closeup]) :global([data-lever-balance] .lab-board) { width: min(100%, 67rem, 117dvh); }
+</style>

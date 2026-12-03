@@ -4,14 +4,15 @@ import { labStations, stationUrl } from '../../science/lab-room';
 
 const roomImage = import.meta.env.BASE_URL + 'images/phong-thi-nghiem-goc-cua.webp';
 const benches = { rate: { number: '01', side: 'left', equipment: 'Bình phản ứng, ống thu khí và đồng hồ' },
-                  ph: { number: '02', side: 'right', equipment: 'Cốc mẫu, giấy chỉ thị và bảng so màu' } } as const;
+                  ph: { number: '02', side: 'right', equipment: 'Cốc mẫu, giấy chỉ thị và bảng so màu' },
+                  lever: { number: '03', side: null, equipment: 'Thanh đòn, điểm tựa và quả nặng' } } as const;
 ---
 <Shell title="Phòng thí nghiệm ảo" currentArea="labs">
   <div class="room">
     <header class="room-intro">
       <p class="label">KHOA HỌC TỰ NHIÊN · PHÒNG THỰC HÀNH</p>
       <h1>Phòng thí nghiệm ảo</h1>
-      <p>Chọn một bàn trong phòng để bắt đầu thực hành.</p>
+      <p>Chọn bàn Hóa trong ảnh hoặc mở bàn Vật lý từ danh sách bên dưới.</p>
     </header>
 
     <figure class="room-figure" aria-labelledby="goc-phong-caption">
@@ -20,6 +21,7 @@ const benches = { rate: { number: '01', side: 'left', equipment: 'Bình phản �
         alt="Nhìn từ cửa vào phòng thực hành Hóa học: bàn thu khí bên trái, bàn thử giấy chỉ thị bên phải và bàn giáo viên ở cuối phòng." />
       {labStations.map((station) => {
         const bench = benches[station.id];
+        if (!bench.side) return null;
         return <a class={`room-bench room-bench--${bench.side}`} href={stationUrl(station)}
           aria-label={`Vào bàn ${bench.number}: ${station.title}`}>
           <span class="room-badge">
@@ -44,7 +46,7 @@ const benches = { rate: { number: '01', side: 'left', equipment: 'Bình phản �
           <span class="room-card-body">
             <strong>{station.title}</strong>
             <small>{bench.equipment} · {station.minutes}</small>
-            <span>{station.inline ? 'Đã gắn vào' : 'Gợi ý dùng với'} Bài {station.lesson}</span>
+            <span>{station.subject} {station.grade} · {station.inline ? 'Đã gắn vào' : 'Gợi ý dùng với'} Bài {station.lesson}</span>
           </span>
           <span class="room-card-arrow" aria-hidden="true">→</span>
         </a>;

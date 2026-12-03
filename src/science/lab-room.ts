@@ -5,6 +5,7 @@ type Lab = {
   id: string;
   title: string;
   grade: number;
+  subject: 'Hóa' | 'Lý';
   lesson: number;
   slug: string;
   minutes: string;
@@ -16,7 +17,7 @@ type Lab = {
 };
 export const labStations = [
   {
-    id: 'rate', title: 'Đo tốc độ phản ứng', grade: 8, lesson: 7,
+    id: 'rate', title: 'Đo tốc độ phản ứng', subject: 'Hóa', grade: 8, lesson: 7,
     slug: 'toc-do-phan-ung', minutes: '8–12 phút', inline: true,
     skill: 'Lắp bộ thu khí, đọc vạch ống tiêm và đồng hồ; kiểm soát một biến khi so sánh hai mẫu.',
     prompt: 'Khi hai mẫu thu được cùng 12 mL khí, em dựa vào đâu để biết mẫu nào phản ứng nhanh hơn?',
@@ -30,7 +31,7 @@ export const labStations = [
     },
   },
   {
-    id: 'ph', title: 'Thử pH bằng giấy chỉ thị', grade: 8, lesson: 9,
+    id: 'ph', title: 'Thử pH bằng giấy chỉ thị', subject: 'Hóa', grade: 8, lesson: 9,
     slug: 'thu-ph', minutes: '5–8 phút', inline: false,
     skill: 'Lấy que giấy, nhúng mẫu, nhấc lên khay so màu rồi phân loại theo pH.',
     lessonBridge: 'Sau khi đo, quay lại đây để đọc biểu đồ pH và xét tình huống trước/sau khi thêm acid.',
@@ -42,6 +43,20 @@ export const labStations = [
         '1–2 phút · Mở Sổ đo. So với mốc 7, rồi yêu cầu học sinh phân loại một mẫu giả định có pH 8.',
       ],
       check: 'Đạt khi học sinh dùng mốc 7 để phân biệt acid, trung tính và base, đồng thời giải thích vì sao mỗi mẫu cần một que mới. Màu và pH trên màn hình chỉ là dữ liệu giả lập.',
+    },
+  },
+  {
+    id: 'lever', title: 'Giữ đòn bẩy cân bằng', subject: 'Lý', grade: 8, lesson: 19,
+    slug: 'don-bay', minutes: '7–10 phút', inline: false,
+    skill: 'Đổi vị trí đặt lực, thử tải và so các lượt trong sổ đo.',
+    prompt: 'Giữ nguyên tải: đặt tay xa điểm tựa hơn có làm giảm lực cần để thanh cân bằng không?',
+    teaching: {
+      steps: [
+        '1–2 phút · Giữ tải 18 N cách O 20 cm. Dự đoán điều xảy ra khi đặt tay cách O 40 cm và thử lần lượt 6, 9, 12 N.',
+        '4–5 phút · Ghi các lượt; đổi vị trí tay sang 20 và 60 cm. Tìm lực làm hai moment cân bằng, giữ nguyên tải và cách bố trí.',
+        '2–3 phút · Mở Sổ đo, chỉ ra số đo chứng minh đặt tay xa O cần lực nhỏ hơn trong cách bố trí này.',
+      ],
+      check: 'Đạt khi học sinh giải thích bằng tích lực × cánh tay đòn, không chỉ dựa vào cảm giác. Mô phỏng coi thanh nhẹ và không đo ma sát của dụng cụ thật.',
     },
   },
 ] as const satisfies readonly Lab[];
