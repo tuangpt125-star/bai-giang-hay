@@ -25,3 +25,10 @@
 Bài đọc là học liệu tự biên soạn, dùng ví dụ và bài tập riêng. Hình, nguyên văn, câu hỏi gốc và yêu cầu thực hành xem trực tiếp trong SGK/SGV. Phân biệt hoạt động mô phỏng với hoạt động phòng thí nghiệm; không chấm năng lực thao tác từ bài mô phỏng. Slide và phiếu PDF chỉ bổ trợ, không thay bản đọc đầy đủ.
 
 **Chuẩn cho bài tiếp theo:** đọc đủ trang và đối chiếu SGV; liệt kê yêu cầu cần đạt, hoạt động và dạng bài; viết bản đọc giải thích không bỏ mạch; giải và kiểm tra số liệu, đơn vị, công thức; thử mục lục và lời giải trên máy tính và điện thoại trước khi đưa lên web.
+
+
+## Đề ôn và đánh giá
+
+- Chương I (cuối Bài 7): 6 câu chọn đáp án và 3 câu tự luận, luyện số liệu mol, thể tích khí, độ tan, nồng độ, phương trình, bảo toàn khối lượng và hiệu suất. Câu 1–2 dùng kiểm tra lại chuẩn bị thực hành và phân biệt biến đổi; câu 5–6 kiểm tra đối chứng và vai trò xúc tác.
+- Chương II (cuối Bài 12): 6 câu chọn đáp án và 3 câu tự luận, phân loại acid–base–oxide–muối, đọc pH, giải thích hai giai đoạn ở nước vôi, kết nối phân bón với môi trường.
+- Mỗi đề khoảng 35 phút và có thang điểm 10; 3 điểm cho phần chọn đáp án, 7 điểm cho phần tự luận. Đề trên web đóng phần đáp án mặc định. Đánh giá thao tác thật trong phòng thí nghiệm riêng, không thay bằng điểm đọc mô phỏng.
