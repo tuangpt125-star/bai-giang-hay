@@ -418,7 +418,7 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
     navigatePresentation(event.key === 'ArrowLeft' ? -1 : 1);
   });
 
-  find('print').addEventListener('click', () => {
+  window.addEventListener('beforeprint', () => {
     if (saveTimer !== undefined) flushSave();
     printArea.dataset.mode = mode;
     const contents: HTMLElement[] = [];
@@ -441,8 +441,8 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
       contents.push(section);
     });
     printArea.replaceChildren(...contents);
-    requestAnimationFrame(() => window.print());
   });
+  find('print').addEventListener('click', () => window.print());
 
   window.addEventListener('pagehide', () => {
     if (saveTimer !== undefined) flushSave();

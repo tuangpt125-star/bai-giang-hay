@@ -134,3 +134,20 @@ test('mở mục lục trên màn hình nhỏ đưa bàn phím vào các liên k
   await expect(open).toHaveAttribute('aria-expanded', 'false');
   await expect(open).toBeFocused();
 });
+
+test('lệnh in của trình duyệt đưa nội dung bài soạn mới nhất vào PDF', async ({ page }, info) => {
+  test.skip(info.project.name !== 'projector-4x3', 'Bản in chỉ cần được kiểm tra một lần.');
+  await page.goto(`${prefix}soan-bai/`);
+  const cardBody = page.locator('[data-card-body]');
+  const printArea = page.locator('[data-print-area]');
+  await cardBody.fill('Giải thích bằng số liệu quan sát được.');
+  await page.pdf({ format: 'A4' });
+  await expect(printArea.locator('.print-card')).toHaveCount(4);
+  await expect(printArea.locator('.print-card').first()).toContainText('Giải thích bằng số liệu quan sát được.');
+  await expect(printArea).toBeHidden();
+
+  await cardBody.fill('Đối chiếu hai kết quả trước khi kết luận.');
+  await page.evaluate(() => { window.print = () => window.dispatchEvent(new Event('beforeprint')); });
+  await page.getByRole('button', { name: 'In hoặc lưu PDF', exact: true }).click();
+  await expect(printArea.locator('.print-card').first()).toContainText('Đối chiếu hai kết quả trước khi kết luận.');
+});
