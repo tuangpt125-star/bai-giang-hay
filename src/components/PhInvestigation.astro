@@ -1,4 +1,5 @@
 ---
+import LabCopyNotebook from './LabCopyNotebook.astro';
 import LabPresentation from './LabPresentation.astro';
 import { phSamples, phSwatches, phClasses } from '../science/ph-investigation';
 const backdrop = import.meta.env.BASE_URL + 'images/ban-thi-nghiem-nen.webp';
@@ -107,6 +108,7 @@ const backdrop = import.meta.env.BASE_URL + 'images/ban-thi-nghiem-nen.webp';
           <tbody data-ph-rows></tbody>
         </table>
         <p data-ph-summary role="status">Chưa có mẫu nào trong sổ đo.</p>
+        <LabCopyNotebook />
         <div class="ph-actions">
           <button class="ph-button" type="button" data-ph-export disabled>Tải CSV</button>
           <button class="ph-button" type="button" data-ph-clear disabled>Xóa sổ đo…</button>
@@ -232,6 +234,7 @@ const backdrop = import.meta.env.BASE_URL + 'images/ban-thi-nghiem-nen.webp';
         label.textContent = sample.label;
         row.append(label);
         const value = journal.get(sample.id);
+        row.toggleAttribute('data-lab-observed', value !== undefined);
         row.insertCell().textContent = value === undefined ? 'Chưa ghi' : String(value);
         row.insertCell().textContent = value === undefined ? '—' : phClass(value);
         return row;

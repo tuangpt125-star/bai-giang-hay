@@ -1,4 +1,5 @@
 ---
+import LabCopyNotebook from './LabCopyNotebook.astro';
 import LabPresentation from './LabPresentation.astro';
 import LeverBalanceLab from './LeverBalanceLab.astro';
 ---
@@ -18,6 +19,7 @@ import LeverBalanceLab from './LeverBalanceLab.astro';
         </table>
       </div>
       <p data-lever-count role="status">Chưa ghi lượt nào.</p>
+      <LabCopyNotebook />
       <button type="button" data-lever-export disabled>Tải CSV</button>
       <p>Sổ được lưu trong phiên tab này.</p>
     </section>
@@ -51,6 +53,7 @@ import LeverBalanceLab from './LeverBalanceLab.astro';
     function render() {
       body.replaceChildren(...rows.map((trial) => {
         const row = document.createElement('tr');
+        row.setAttribute('data-lab-observed', '');
         for (const item of cells(trial)) row.insertCell().textContent = item;
         return row;
       }));
