@@ -106,6 +106,20 @@ import LeverBalanceLab from './LeverBalanceLab.astro';
 <style>
   .lever-table { overflow-x: auto; }
   .lever-table table { width: 100%; }
+  .lever-table:focus-visible { outline: 3px solid #a76017; outline-offset: 2px; }
+  :global(.lab-projection) .lever-table {
+    max-height: min(48dvh, 28rem);
+    overflow: auto;
+    overscroll-behavior-y: contain;
+    isolation: isolate;
+  }
+  :global(.lab-projection) .lever-table thead th {
+    position: sticky; top: 0; z-index: 1;
+    background: var(--lesson-tint, #eee8f8);
+  }
+  @media (max-width: 550px) {
+    :global(.lab-projection) .lever-table { max-height: min(38dvh, 23rem); }
+  }
   [data-lab-notebook] button { min-height: 44px; }
   .lever-journal-actions { display: flex; flex-wrap: wrap; gap: .45rem; }
   .lever-confirm { margin-top: .55rem; padding: .55rem .7rem; background: #fff5dc; border: 1px solid #a88236; border-radius: .4rem; }
