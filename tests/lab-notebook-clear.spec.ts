@@ -128,3 +128,21 @@ test('Sổ Đòn bẩy 20 lượt vẫn thấy nút và giữ tiêu đề cột 
   await expect(save).toBeInViewport({ ratio: 1 });
   await expect(copy).toBeInViewport({ ratio: 1 });
 });
+
+test('Sổ Đòn bẩy ghi được mức đối chứng 0 N khi có tải', async ({ page }) => {
+  await page.goto(path);
+  const log = page.getByRole('button', { name: 'Ghi lượt đang thử' });
+  await expect(log).toBeDisabled();
+  await page.getByText('Đổi cách bố trí, tải và lực thử', { exact: true }).click();
+  const force = page.getByRole('spinbutton', { name: 'Lực tay muốn thử (N)', exact: true });
+  await force.fill('0');
+  await force.press('Enter');
+  await expect(log).toBeEnabled();
+  await log.click();
+  const recorded = page.locator('[data-lever-records] tr');
+  await expect(recorded.getByRole('cell')).toHaveText(['18', '20', '0', '40', 'Đầu treo tải hạ']);
+  await page.getByRole('button', { name: 'Nhả lực tay', exact: true }).click();
+  await expect(log).toBeDisabled();
+  await page.reload();
+  await expect(recorded.getByRole('cell').nth(2)).toHaveText('0');
+});
