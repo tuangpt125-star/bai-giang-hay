@@ -334,6 +334,50 @@ test('hai thẻ tự lưu cùng lúc chỉ lưu một phiên bản và báo xung
   await expect(tabs[1 - winner].locator('[data-card-body]')).toHaveValue(contents[1 - winner]);
 });
 
+test('tệp sao lưu khôi phục nội dung và ảnh vào đúng bản nháp', async ({ page }) => {
+  await startDeferredPicture(page, `${prefix}soan-bai/?bai=8-5`);
+  const body = page.locator('[data-card-body]');
+  const image = page.locator('[data-preview] [data-output-image]');
+  const backupPanel = page.getByText('Sao lưu bản nháp', { exact: true });
+  const input = page.getByLabel('Mở tệp bản nháp (JSON)', { exact: true });
+  const status = page.locator('[data-backup-status]');
+  await page.evaluate(() => window.dispatchEvent(new Event('test-release-image')));
+  await expect(image).toBeVisible();
+  await body.fill('Bản nháp cần sao lưu để chỉnh sửa tiếp.');
+  await backupPanel.click();
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Tải bản nháp (JSON)', exact: true }).click(),
+  ]);
+  expect(download.suggestedFilename()).toBe('bai-giang-hay-8-5-slide.json');
+  const exported = { name: download.suggestedFilename(), mimeType: 'application/json', buffer: readFileSync(await download.path()) };
+  expect(JSON.parse(exported.buffer.toString()).draft.cards[0].image).toMatch(/^data:image\//);
+
+  await body.fill('Nội dung đã thay đổi sau khi tải tệp.');
+  await page.getByRole('button', { name: 'Gỡ ảnh', exact: true }).click();
+  await Promise.all([
+    page.waitForEvent('dialog').then((dialog) => dialog.dismiss()),
+    input.setInputFiles(exported),
+  ]);
+  await expect(body).toHaveValue('Nội dung đã thay đổi sau khi tải tệp.');
+  await expect(image).toBeHidden();
+  page.once('dialog', (dialog) => dialog.accept());
+  await input.setInputFiles(exported);
+  await expect(status).toContainText('Đã mở bản nháp từ tệp');
+  await expect(body).toHaveValue('Bản nháp cần sao lưu để chỉnh sửa tiếp.');
+  await expect(image).toBeVisible();
+  await expect(page.locator('[data-save-status]')).toHaveText('Đã lưu trên trình duyệt này.');
+  await page.reload();
+  await expect(body).toHaveValue('Bản nháp cần sao lưu để chỉnh sửa tiếp.');
+
+  await page.getByRole('radio', { name: 'Giáo án giáo viên' }).check();
+  const teacherDraft = await body.inputValue();
+  await backupPanel.click();
+  await input.setInputFiles(exported);
+  await expect(status).toContainText('Hãy chọn đúng bài, chế độ soạn');
+  await expect(body).toHaveValue(teacherDraft);
+});
+
 test('tải lại ngay sau khi gõ vẫn giữ bản nháp', async ({ page }) => {
   const start = new Date('2026-01-01T00:00:00Z');
   await page.clock.install({ time: start });

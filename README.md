@@ -49,6 +49,8 @@ Bài 1–12 Hóa 8 có bản đọc chi tiết tự biên soạn, gồm toàn b�
 
 Chọn Bài 5 hoặc 6 Hóa 8 rồi bấm **Dùng bài mẫu**. Mỗi bài có mẫu slide và giáo án. Bản mẫu chỉnh sửa được lưu riêng theo từng bài và chế độ trên trình duyệt đang dùng. **Về bản đang soạn** mở lại bản nháp cũ mà không ghi đè.
 
+Mục **Sao lưu bản nháp** cho phép tải tệp JSON có nội dung chỉnh sửa được. Khi mở lại tệp, chọn cùng bài, chế độ và bản cá nhân hoặc bản mẫu.
+
 ## Tạo lại slide và phiếu bài tập Hóa 8
 
 Các tệp PDF tĩnh được lưu trong `public/tai-lieu/`; không cần Python để build hoặc chạy website. Nội dung Bài 5 nằm trong trình tạo PDF, còn nội dung Bài 6 nằm trong `scripts/hoa8_bai6_material.py`. Sau khi chỉnh nội dung, chạy:

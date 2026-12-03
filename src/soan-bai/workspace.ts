@@ -3,6 +3,8 @@ import { getSample, hasSample, type PlannerMode as Mode } from './samples';
 type Edition = 'personal' | 'sample';
 type Card = { title: string; body: string; notes: string; minutes: number; image: string; caption: string };
 type Draft = { title: string; name: string; date: string; materials: string; cards: Card[] };
+const backupFormat = 'bai-giang-hay:soan-bai';
+type DraftBackup = { format: typeof backupFormat; version: 1; lesson: string; mode: Mode; edition: Edition; draft: Draft };
 
 const maxSlides = 12;
 const teacherStages = ['Khởi động', 'Hình thành kiến thức', 'Luyện tập', 'Vận dụng'];
@@ -17,6 +19,14 @@ function validDraft(value: unknown): value is Draft {
     && Array.isArray(draft.cards) && draft.cards.length >= 1 && draft.cards.length <= maxSlides
     && draft.cards.every((card) => card && [card.title, card.body, card.notes, card.image, card.caption].every((field) => typeof field === 'string')
       && Number.isFinite(card.minutes) && (!card.image || /^data:image\/(?:webp|png);base64,/.test(card.image)));
+}
+
+function validBackup(value: unknown): value is DraftBackup {
+  if (!value || typeof value !== 'object') return false;
+  const backup = value as Partial<DraftBackup>;
+  return backup.format === backupFormat && backup.version === 1 && typeof backup.lesson === 'string'
+    && (backup.mode === 'student' || backup.mode === 'teacher')
+    && (backup.edition === 'personal' || backup.edition === 'sample') && validDraft(backup.draft);
 }
 
 function imageFromFile(file: File): Promise<string> {
@@ -60,6 +70,8 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
   const imageInput = find<HTMLInputElement>('image-input');
   const fileStatus = find('file-status');
   const saveStatus = find('save-status');
+  const backupInput = find<HTMLInputElement>('open-draft');
+  const backupStatus = find('backup-status');
   const template = find<HTMLTemplateElement>('card-template');
   const presentation = find<HTMLDialogElement>('presentation');
   const presentationSlide = find('presentation-slide');
@@ -93,7 +105,8 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
   let liveSlide = 0;
   let saveTimer: ReturnType<typeof setTimeout> | undefined;
   let storageKey = '';
-  const saveFailed = 'Trình duyệt không lưu được bản nháp. Các chỉnh sửa chỉ còn trong thẻ này. Hãy lưu PDF trước khi đóng trang.';
+  let backupTask = 0;
+  const saveFailed = 'Trình duyệt không lưu được bản nháp. Hãy tải tệp trong mục Sao lưu bản nháp trước khi đóng thẻ.';
 
   function value(name: keyof DOMStringMap) {
     return lesson.selectedOptions[0].dataset[name] ?? '';
@@ -144,7 +157,7 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
       const current = localStorage.getItem(key);
       const next = JSON.stringify(entry);
       if (current !== (savedVersions.get(entry) ?? null) && current !== next) {
-        keepUnsaved(key, entry, 'Bản nháp đã thay đổi ở thẻ khác. Chỉnh sửa ở đây chỉ còn trong thẻ này. Hãy lưu PDF trước khi đóng trang.');
+        keepUnsaved(key, entry, 'Bản nháp đã thay đổi ở thẻ khác. Hãy tải tệp trong mục Sao lưu bản nháp trước khi đóng thẻ.');
         return;
       }
       if (current !== next) localStorage.setItem(key, next);
@@ -262,7 +275,17 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
     renderPreview();
   }
 
+  function showDraft() {
+    fields.name.value = draft.name;
+    fields.date.value = draft.date;
+    fields.documentTitle.value = draft.title;
+    fields.materials.value = draft.materials;
+    showCard();
+  }
+
   function loadDraft() {
+    backupTask++;
+    backupStatus.textContent = '';
     active = 0;
     const supportsSample = hasSample(lesson.value);
     if (!supportsSample) edition = 'personal';
@@ -295,11 +318,6 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
     find('sample-status').textContent = isSample
       ? 'Đang chỉnh bản mẫu riêng. Bản đang soạn không bị thay đổi.'
       : 'Mở bản mẫu để chỉnh sửa riêng. Nếu đã sửa bản mẫu, bạn sẽ mở lại phần đã sửa.';
-    fields.name.value = draft.name;
-    fields.date.value = draft.date;
-    fields.documentTitle.value = draft.title;
-    fields.materials.value = draft.materials;
-
     const teacher = mode === 'teacher';
     find('editor-heading').textContent = teacher ? 'Thiết kế tiết dạy' : 'Soạn slide';
     find('name-label').textContent = teacher ? 'Giáo viên hoặc lớp' : 'Nhóm hoặc người trình bày';
@@ -320,8 +338,62 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
     if (isSample) current.searchParams.set('ban', 'mau');
     else current.searchParams.delete('ban');
     history.replaceState(null, '', current);
-    showCard();
+    showDraft();
   }
+
+  find('download-draft').addEventListener('click', () => {
+    const backup: DraftBackup = { format: backupFormat, version: 1, lesson: lesson.value, mode, edition, draft };
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    const format = mode === 'teacher' ? 'giao-an' : 'slide';
+    link.download = `bai-giang-hay-${lesson.value}-${format}${edition === 'sample' ? '-mau' : ''}.json`;
+    link.hidden = true;
+    planner.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  });
+
+  backupInput.addEventListener('change', async () => {
+    const file = backupInput.files?.[0];
+    if (!file) return;
+    backupInput.value = '';
+    const task = ++backupTask;
+    backupStatus.textContent = '';
+    if (file.size > 6_000_000) {
+      backupStatus.textContent = 'Tệp bản nháp phải có dung lượng tối đa 6 MB.';
+      return;
+    }
+    let data: unknown;
+    try {
+      data = JSON.parse(await file.text());
+    } catch {
+      if (task === backupTask) backupStatus.textContent = 'Không đọc được tệp bản nháp JSON.';
+      return;
+    }
+    if (task !== backupTask) return;
+    if (!validBackup(data)) {
+      backupStatus.textContent = 'Tệp này không phải bản sao Soạn bài được hỗ trợ.';
+      return;
+    }
+    if (data.lesson !== lesson.value || data.mode !== mode || data.edition !== edition) {
+      backupStatus.textContent = 'Hãy chọn đúng bài, chế độ soạn và bản mẫu hoặc bản cá nhân trước khi mở tệp.';
+      return;
+    }
+    if (!window.confirm('Mở tệp sẽ thay nội dung đang soạn bằng bản trong tệp. Tiếp tục?')) return;
+    const restored = data.draft;
+    draft.title = restored.title;
+    draft.name = restored.name;
+    draft.date = restored.date;
+    draft.materials = restored.materials;
+    draft.cards = restored.cards;
+    active = 0;
+    showDraft();
+    scheduleSave();
+    backupStatus.textContent = 'Đã mở bản nháp từ tệp. Bạn có thể chỉnh sửa tiếp.';
+  });
 
   function edit(field: HTMLInputElement | HTMLTextAreaElement, apply: (text: string) => void) {
     field.addEventListener('input', () => {

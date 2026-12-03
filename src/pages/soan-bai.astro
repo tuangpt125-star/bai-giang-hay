@@ -60,6 +60,14 @@ import '../soan-bai/workspace.css';
           <div><h2 id="editor-heading" data-editor-heading>Soạn slide</h2><p class="save-status" role="status" data-save-status></p></div>
           <button type="button" data-print>In hoặc lưu PDF</button>
         </header>
+        <details class="planner-help">
+          <summary>Sao lưu bản nháp</summary>
+          <div class="editor-field editor-card-actions">
+            <button type="button" data-download-draft>Tải bản nháp (JSON)</button>
+          </div>
+          <label class="editor-field">Mở tệp bản nháp (JSON)<input type="file" data-open-draft accept=".json,application/json" /></label>
+          <p class="save-status" data-backup-status role="status"></p>
+        </details>
         <div class="editor-metadata">
           <label><span data-name-label>Nhóm hoặc người trình bày</span><input data-name maxlength="100" /></label>
           <label><span data-date-label>Ngày trình bày</span><input type="date" data-date /></label>
