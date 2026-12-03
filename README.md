@@ -34,7 +34,7 @@ Bản xem riêng tư chứa các bài đọc HTML cùng hình và bảng trong b
 
 ## Bài đọc theo sách giáo khoa
 
-Bài 5–6 Hóa 8 có bản đọc chi tiết tự biên soạn, gồm toàn bộ mạch kiến thức cốt lõi, ví dụ từng bước, luyện tập có lời giải và gợi ý dạy. Các mục đối chiếu từng trang nằm trong [bảng rà soát nội dung](docs/coverage-hoa-8.md). Không dùng slide hay phiếu rút gọn để thay bản bài dạy hoặc chép nguyên văn sách.
+Bài 5–12 Hóa 8 có bản đọc chi tiết tự biên soạn, gồm toàn bộ mạch kiến thức cốt lõi, ví dụ từng bước, luyện tập có lời giải và gợi ý dạy. Các mục đối chiếu từng trang nằm trong [bảng rà soát nội dung](docs/coverage-hoa-8.md). Không dùng slide hay phiếu rút gọn để thay bản bài dạy hoặc chép nguyên văn sách.
 
 ## Mở bài mẫu trong Soạn bài
 
