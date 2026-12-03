@@ -1,5 +1,6 @@
 ---
 import { labRoomUrl, labStations } from '../science/lab-room';
+import LabWritingLines from './LabWritingLines.astro';
 import { labWorksheets } from '../science/lab-worksheets';
 import { labAnswerKeys } from '../science/lab-answer-keys';
 
@@ -51,7 +52,7 @@ const title = isTeacher ? 'In bộ đáp án giáo viên' : 'In bộ phiếu h�
       {!isTeacher && <section>
         <h3>1. Dự đoán</h3>
         <p>{sheet.predict}</p>
-        <div class="write" aria-hidden="true"></div>
+        <LabWritingLines part="prediction" />
       </section>}
       <section>
         <h3>{isTeacher ? '1. Bảng kết quả mẫu' : '2. Thao tác và ghi số đo'}</h3>
@@ -76,7 +77,7 @@ const title = isTeacher ? 'In bộ đáp án giáo viên' : 'In bộ phiếu h�
           <h3>3. Kết luận bằng số liệu</h3>
           {sheet.conclusion.map((question) => <div class="packet-question">
             <p>{question}</p>
-            <div class="write" aria-hidden="true"></div><div class="write" aria-hidden="true"></div>
+            <LabWritingLines part="conclusion" />
           </div>)}
         </section>
         <p class="note">Số liệu trên trạm là giả lập. Phiếu này không thay hướng dẫn làm thí nghiệm thật.</p>
@@ -146,7 +147,6 @@ const title = isTeacher ? 'In bộ đáp án giáo viên' : 'In bộ phiếu h�
   table { border-collapse: collapse; table-layout: fixed; width: 100%; margin-block: .55rem; }
   th, td { border: 1px solid #607870; padding: .3rem .35rem; height: 1.35rem; text-align: left; overflow-wrap: anywhere; }
   thead { background: #eff6f2; }
-  .write { height: 1.25rem; border-bottom: 1px dotted #617971; }
   .packet-question { margin-top: .55rem; }
   .note { margin-top: .85rem; font-size: .89rem; }
   @media (max-width: 450px) { th, td { font-size: .87rem; padding-inline: .18rem; } }
