@@ -158,6 +158,36 @@ test('bảng số đo bỏ được một lượt ghi nhầm mà vẫn giữ cá
   await expect(add).toBeFocused();
 });
 
+test('cân bằng phương trình phân biệt hệ số thiếu, chưa cân bằng và chưa tối giản', async ({ page }) => {
+  await page.goto(`${prefix}ket-noi-tri-thuc/lop-8/khoa-hoc-tu-nhien/dinh-luat-bao-toan-khoi-luong-va-phuong-trinh-hoa-hoc/`);
+  const lab = page.locator('[data-science="8-5"]');
+  const status = lab.locator('[data-science-status]');
+  const run = lab.getByRole('button', { name: 'Thử', exact: true });
+  const record = lab.getByRole('button', { name: 'Ghi kết quả', exact: true });
+  await lab.getByLabel('Điều kiện hoặc mẫu').selectOption('custom');
+  const [hydrogen, oxygen, water] = await lab.getByRole('spinbutton').all();
+  await oxygen.fill('');
+  await run.click();
+  await expect(status).toHaveText('Nhập hệ số nguyên từ 1 đến 6 cho mỗi chất.');
+  await expect(oxygen).toBeFocused();
+  await expect(record).toBeDisabled();
+
+  await oxygen.fill('1');
+  await run.click();
+  await expect(status).toContainText('Hai vế chưa cân bằng');
+  await hydrogen.fill('4');
+  await oxygen.fill('2');
+  await water.fill('4');
+  await run.click();
+  await expect(status).toContainText('Chia cả ba hệ số cho 2 để được tỉ lệ tối giản.');
+  await hydrogen.fill('2');
+  await oxygen.fill('1');
+  await water.fill('2');
+  await run.click();
+  await expect(status).toContainText('Hai vế cân bằng với bộ hệ số tối giản.');
+  await expect(record).toBeEnabled();
+});
+
 test('mọi liên kết nội bộ trong bản dựng đến được trang, tệp hoặc mục trong trang', async ({ page }, info) => {
   test.skip(info.project.name !== 'projector-4x3', 'Kiểm tra HTML tĩnh chỉ cần chạy một lần.');
   const files = indexFiles(dist);

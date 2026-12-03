@@ -144,7 +144,11 @@ const exportable = /^8-(?:[1-9]|1[0-2])$/.test(keyId);
     function run() {
       const scenario = selected();
       if (!scenario) {
-        inputs.find(input => !input.validity.valid)?.reportValidity();
+        const invalid = inputs.find(input => !input.validity.valid);
+        if (invalid) {
+          status.textContent = `Nhập hệ số nguyên từ ${invalid.min} đến ${invalid.max} cho mỗi chất.`;
+          invalid.reportValidity();
+        }
         return;
       }
       prepare();
