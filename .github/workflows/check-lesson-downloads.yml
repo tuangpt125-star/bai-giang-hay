@@ -1,0 +1,24 @@
+name: Check lesson downloads
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check-downloads:
+    runs-on: ubuntu-latest
+    env:
+      ASTRO_BASE: /bai-giang-hay
+      ASTRO_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run check:downloads
