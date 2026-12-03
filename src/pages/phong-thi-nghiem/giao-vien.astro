@@ -11,6 +11,10 @@ import { labStations, labRoomUrl, stationUrl } from '../../science/lab-room';
       <p class="kicker">PHÒNG THÍ NGHIỆM ẢO · KHOA HỌC TỰ NHIÊN</p>
       <h1 id="teacher-room-title">Góc giáo viên</h1>
       <p>Chọn trạm để mở bàn chiếu, in phiếu học sinh hoặc lấy đáp án và thang chấm.</p>
+      <div class="packet-links" role="group" aria-label="In nhiều trạm cùng lúc">
+        <a href={labRoomUrl + 'bo-phieu/'}>In cả bộ phiếu học sinh</a>
+        <a href={labRoomUrl + 'bo-dap-an/'}>In cả bộ đáp án giáo viên</a>
+      </div>
     </header>
 
     <ol class="stations" aria-label="Các trạm có tài liệu dạy học">
@@ -43,6 +47,8 @@ import { labStations, labRoomUrl, stationUrl } from '../../science/lab-room';
   .back a { color: #12584e; text-underline-offset: .18em; }
   .intro { margin-block: 1.05rem 1.25rem; }
   .intro p { margin-block: .35rem; }
+  .packet-links { display: flex; flex-wrap: wrap; gap: .4rem .75rem; margin-block-start: .7rem; }
+  .packet-links a { display: inline-flex; align-items: center; min-height: 44px; padding: .35rem .65rem; border: 1px solid #98b8aa; border-radius: .35rem; background: #fff; color: #145849; font-weight: 700; text-underline-offset: .16em; }
   .kicker { color: #1c6556; font-size: .8rem; font-weight: 750; letter-spacing: .04em; }
   h1 { margin: .2rem 0 .5rem; font-size: clamp(2rem, 5.5vw, 3.45rem); line-height: 1.05; }
   .stations { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .8rem; list-style: none; padding: 0; margin: 0; }
