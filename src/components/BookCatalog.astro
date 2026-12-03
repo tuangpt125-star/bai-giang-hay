@@ -1,6 +1,7 @@
 ---
 import Shell from '../layouts/Shell.astro';
 import Icon from './Icon.astro';
+import { labRoomUrl } from '../science/lab-room';
 import { scienceLesson } from '../science';
 import { bookLessons, chapterLabel, subjects, type Subject, workspaceUrl, lessonId, lessonUrl, loadBookLessons, type Book } from '../book';
 
@@ -25,6 +26,7 @@ const hasAll = lessons.every(hasText);
       <div class="hero-actions">
         <a class="primary-button" href="#muc-luc">Xem mục lục</a>
         <a class="workspace-link" href={workspaceUrl + '?bai=' + book.grade + '-' + lessons[0].number}>Soạn bài</a>
+        <a class="workspace-link" href={labRoomUrl}>Phòng thí nghiệm ảo</a>
       </div>
     </div>
     <img class="hero-image" src={`${import.meta.env.BASE_URL}images/vat-li-${book.grade}.webp`} width="920" height="613" alt="" fetchpriority="high" />

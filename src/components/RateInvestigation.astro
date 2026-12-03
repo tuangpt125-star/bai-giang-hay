@@ -1,4 +1,5 @@
 ---
+import LabPresentation from './LabPresentation.astro';
 import RateBench from './RateBench.astro';
 import { rateFactors, rateTargetMl } from '../science/rate-investigation';
 ---
@@ -10,12 +11,9 @@ import { rateFactors, rateTargetMl } from '../science/rate-investigation';
   </header>
   <p class="rate-notice">Thực hành trên màn hình, không phải hướng dẫn tự pha hóa chất. Thời gian đã được tua nhanh; số đo là giả lập.</p>
   <noscript><p>Bật JavaScript để chạy mô phỏng. Em vẫn có thể đọc cách thiết kế đối chứng trong bài.</p></noscript>
-  <div class="rate-launch" data-rate-launch hidden>
-    <button type="button" class="rate-project-button" data-rate-project aria-haspopup="dialog">Chiếu lớp · Toàn màn hình</button>
-    <span>Mở bàn thí nghiệm và sổ đo ở cỡ lớn để chiếu lên bảng.</span>
-  </div>
-  <div data-rate-ui-home><div data-rate-ui hidden>
-    <div class="rate-layout" id="rate-project-workbench">
+  <LabPresentation labId="rate" title="Tốc độ phản ứng" instruction={`So thời gian để thu cùng ${rateTargetMl} mL khí`}>
+    <div data-rate-ui hidden>
+    <div class="rate-layout" id="rate-project-workbench" data-lab-workbench>
       <section class="rate-panel rate-form" aria-label="Chuẩn bị lượt thử">
         <label for="rate-factor">1. Chọn yếu tố muốn thay</label>
         <select id="rate-factor" data-rate-factor>
@@ -57,7 +55,7 @@ import { rateFactors, rateTargetMl } from '../science/rate-investigation';
         <div class="rate-actions"><button type="button" data-rate-reset disabled>Làm lại lượt này</button><a class="rate-back" href="#rate-samples">Về chọn mẫu</a></div>
       </section>
     </div>
-    <section class="rate-panel rate-notebook" id="rate-project-notebook" aria-labelledby="rate-evidence">
+    <section class="rate-panel rate-notebook" id="rate-project-notebook" data-lab-notebook aria-labelledby="rate-evidence">
       <h3 id="rate-evidence">4. So sánh và kết luận</h3>
       <table>
         <caption>Thời gian để thu {rateTargetMl} mL khí</caption>
@@ -76,31 +74,24 @@ import { rateFactors, rateTargetMl } from '../science/rate-investigation';
       </div>
       <p data-rate-explanation hidden></p>
       <button class="rate-export" type="button" data-rate-export disabled>Tải bảng kết quả (CSV)</button>
-      <p class="rate-notice">Có thể đổi yếu tố rồi quay lại. Kết quả giữ trong tab đang mở; tải bảng nếu muốn lưu.</p>
-    </section>
-  </div></div>
-  <dialog class="rate-projection" data-rate-projection aria-labelledby="rate-projection-title" data-view="bench">
-    <div class="rate-projection-shell" data-rate-projection-shell>
-    <header class="rate-projection-bar">
-      <div>
-        <p class="rate-projection-kicker">CHIẾU LỚP · KHTN 8</p>
-        <h2 id="rate-projection-title">Tốc độ phản ứng</h2>
+      <button class="rate-export" type="button" data-rate-clear disabled>Xóa sổ đo…</button>
+      <div class="rate-clear-confirm" data-rate-clear-box hidden>
+        <p>Xóa toàn bộ lượt đo tốc độ phản ứng trong tab này?</p>
+        <div class="rate-actions">
+          <button type="button" data-rate-clear-yes>Xóa số đo tốc độ</button>
+          <button type="button" data-rate-clear-no>Giữ lại</button>
+        </div>
       </div>
-      <nav aria-label="Nội dung trình chiếu">
-        <button type="button" data-rate-project-bench aria-pressed="true" aria-controls="rate-project-workbench">Bàn thí nghiệm</button>
-        <button type="button" data-rate-project-notebook aria-pressed="false" aria-controls="rate-project-notebook">Sổ đo</button>
-      </nav>
-      <button type="button" class="rate-projection-close" data-rate-project-close>Thoát chiếu <kbd>Esc</kbd></button>
-    </header>
-    <div class="rate-projection-body" data-rate-projection-body></div>
-    <footer class="rate-projection-footer">Dữ liệu giả lập · So thời gian để thu cùng {rateTargetMl} mL khí</footer>
+      <p class="rate-notice">Sổ lưu trong phiên tab này. Tải CSV nếu cần giữ sau khi đóng tab.</p>
+    </section>
     </div>
-  </dialog>
+  </LabPresentation>
 </section>
 
 <script>
   import { rateFactors, rateTargetMl, rateTrials, type RateFactorId, type RateTrial } from '../science/rate-investigation';
 
+  import { readLabSession, saveLabSession } from '../science/lab-session';
   import { downloadTrialCsv } from '../science/trial-notebook';
 
   type Prediction = RateTrial | 'same' | '';
@@ -114,59 +105,8 @@ import { rateFactors, rateTargetMl } from '../science/rate-investigation';
   };
   for (const root of document.querySelectorAll<HTMLElement>('[data-rate-lab]')) {
     const el = <T extends Element = HTMLElement>(key: string) => root.querySelector<T>('[data-rate-' + key + ']')!;
-    const projection = el<HTMLDialogElement>('projection');
-    const projectionShell = el('projection-shell');
-    const launch = el<HTMLButtonElement>('project');
-    const closeProjection = el<HTMLButtonElement>('project-close');
-    const projectBench = el<HTMLButtonElement>('project-bench');
-    const projectNotebook = el<HTMLButtonElement>('project-notebook');
+    const projection = root.querySelector<HTMLDialogElement>('[data-lab-projection]')!;
     const ui = el('ui');
-    let inFullscreen = false;
-    let leavingProjection = false;
-
-    function showProjectionView(view: 'bench' | 'notebook') {
-      projection.dataset.view = view;
-      projectBench.setAttribute('aria-pressed', String(view === 'bench'));
-      projectNotebook.setAttribute('aria-pressed', String(view === 'notebook'));
-      projectionShell.scrollTop = 0;
-    }
-
-    async function leaveProjection() {
-      if (!projection.open || leavingProjection) return;
-      leavingProjection = true;
-      if (document.fullscreenElement === projectionShell) await document.exitFullscreen().catch(() => {});
-      inFullscreen = false;
-      projection.close();
-      el('ui-home').append(ui);
-      leavingProjection = false;
-      requestAnimationFrame(() => {
-        if (!projection.open) launch.focus({ preventScroll: true });
-      });
-    }
-
-    launch.addEventListener('click', () => {
-      if (projection.open) return;
-      el('projection-body').append(ui);
-      showProjectionView('bench');
-      projection.showModal();
-      projectBench.focus({ preventScroll: true });
-      // A full-viewport dialog remains usable when the browser blocks native fullscreen.
-      if (!document.fullscreenElement && document.fullscreenEnabled && projectionShell.requestFullscreen) {
-        void projectionShell.requestFullscreen().catch(() => {});
-      }
-    });
-    closeProjection.addEventListener('click', leaveProjection);
-    projectBench.addEventListener('click', () => showProjectionView('bench'));
-    projectNotebook.addEventListener('click', () => showProjectionView('notebook'));
-    projection.addEventListener('cancel', (event) => {
-      event.preventDefault();
-      leaveProjection();
-    });
-    document.addEventListener('fullscreenchange', () => {
-      if (document.fullscreenElement === projectionShell) inFullscreen = true;
-      else if (inFullscreen) leaveProjection();
-    });
-
     const selector = el<HTMLSelectElement>('factor');
     const prediction = el<HTMLSelectElement>('prediction');
     const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-rate-sample]')];
@@ -180,6 +120,21 @@ import { rateFactors, rateTargetMl } from '../science/rate-investigation';
     const notes = new Map<RateFactorId, Partial<Record<RateTrial, number>>>();
     const predictions = new Map<RateFactorId, Prediction>();
     const conclusions = new Map<RateFactorId, string>();
+    const persisted = readLabSession('rate');
+    for (const id of Object.keys(rateFactors) as RateFactorId[]) {
+      const entry = persisted[id];
+      if (!entry || typeof entry !== 'object') continue;
+      const stored = entry as Record<string, unknown>;
+      const result: Partial<Record<RateTrial, number>> = {};
+      for (const key of rateTrials) if (stored[key] === rateFactors[id].trials[key].seconds) result[key] = stored[key];
+      if (Object.keys(result).length) notes.set(id, result);
+      if (stored.prediction === 'A' || stored.prediction === 'B' || stored.prediction === 'same') predictions.set(id, stored.prediction);
+      if (stored.conclusion === 'A' || stored.conclusion === 'B' || stored.conclusion === 'total') conclusions.set(id, stored.conclusion);
+    }
+    function persist() {
+      saveLabSession('rate', Object.fromEntries((Object.keys(rateFactors) as RateFactorId[]).map((id) =>
+        [id, { ...notes.get(id), prediction: predictions.get(id), conclusion: conclusions.get(id) }])));
+    }
     type Phase = 'empty' | 'selected' | 'sealed' | 'connected' | 'running' | 'read' | 'logged';
     let factor: RateFactorId = 'concentration';
     let trial: RateTrial | undefined;
@@ -240,6 +195,7 @@ import { rateFactors, rateTargetMl } from '../science/rate-investigation';
       });
       el('rows').replaceChildren(...rows);
       el<HTMLButtonElement>('export').disabled = notes.size === 0;
+      el<HTMLButtonElement>('clear').disabled = notes.size === 0;
       const explain = el('explanation');
       const quiz = el('quiz');
       const answer = conclusions.get(factor);
@@ -302,6 +258,7 @@ import { rateFactors, rateTargetMl } from '../science/rate-investigation';
     selector.addEventListener('change', selectFactor);
     prediction.addEventListener('change', () => {
       predictions.set(factor, prediction.value as Prediction);
+      persist();
       renderNotebook();
     });
     for (const button of buttons) button.addEventListener('click', () => {
@@ -316,6 +273,7 @@ import { rateFactors, rateTargetMl } from '../science/rate-investigation';
     reset.addEventListener('click', prepare);
     for (const option of choices) option.addEventListener('click', () => {
       conclusions.set(factor, option.dataset.rateAnswer ?? '');
+      persist();
       renderNotebook();
     });
 
@@ -381,10 +339,31 @@ import { rateFactors, rateTargetMl } from '../science/rate-investigation';
       const results = notes.get(factor) ?? {};
       results[pending.trial] = seconds;
       notes.set(factor, results);
+      persist();
       status.textContent = 'Đã ghi số đo mẫu ' + pending.trial + ' vào sổ. Chọn mẫu còn lại để so sánh.';
       pending = undefined;
       setPhase('logged');
       renderNotebook();
+    });
+
+    const clearBox = el('clear-box');
+    const clearButton = el<HTMLButtonElement>('clear');
+    clearButton.addEventListener('click', () => {
+      clearBox.hidden = false;
+      el<HTMLButtonElement>('clear-no').focus();
+    });
+    el('clear-no').addEventListener('click', () => { clearBox.hidden = true; clearButton.focus(); });
+    el('clear-yes').addEventListener('click', () => {
+      notes.clear();
+      predictions.clear();
+      conclusions.clear();
+      persist();
+      clearBox.hidden = true;
+      selectFactor();
+      const message = el('comparison');
+      message.textContent = 'Đã xóa sổ đo. Hãy ghi kết quả mới để so sánh.';
+      message.setAttribute('tabindex', '-1');
+      message.focus();
     });
 
     el('export').addEventListener('click', () => {
@@ -403,7 +382,6 @@ import { rateFactors, rateTargetMl } from '../science/rate-investigation';
     });
     selectFactor();
     ui.hidden = false;
-    el('launch').hidden = typeof projection.showModal !== 'function';
   }
 </script>
 
@@ -442,6 +420,7 @@ import { rateFactors, rateTargetMl } from '../science/rate-investigation';
   .rate-notebook { margin-top: .7rem; }
   .rate-notebook td, .rate-notebook th { text-align: left; overflow-wrap: anywhere; }
   [data-rate-comparison] { font-weight: 700; }
+  .rate-clear-confirm { margin-top: .5rem; border: 1px solid #a6874f; background: #fff6df; padding: .5rem; border-radius: .3rem; }
   .rate-back { display: none; align-self: center; font-size: .9rem; }
   @media (max-width: 980px) {
     .rate-layout { grid-template-columns: minmax(0, 1fr); }
@@ -452,62 +431,33 @@ import { rateFactors, rateTargetMl } from '../science/rate-investigation';
     .rate-panel { padding: .6rem; }
   }
 
-  .rate-launch:not([hidden]) { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem .8rem; margin-block: .65rem 1rem; color: #294942; font-size: .92rem; }
-  .rate-project-button { min-height: 44px; padding: .55rem .95rem; border: 1px solid #0a4c43; border-radius: .5rem; background: #125e52; color: #fff; font: inherit; font-weight: 750; cursor: pointer; }
-  .rate-project-button:hover { background: #0b4c43; }
-  .rate-projection {
-    position: fixed; inset: 0; margin: 0; border: 0; padding: 0; box-sizing: border-box;
-    width: 100%; height: 100%; max-width: none; max-height: none; overflow: hidden;
-    background: #e9f0ee; color: #122c2a; font: 500 clamp(1rem, 1.35vw, 1.4rem)/1.35 system-ui, sans-serif;
-  }
-  .rate-projection-shell { width: 100%; height: 100%; overflow: auto; overscroll-behavior: contain; background: #e9f0ee; }
-  .rate-projection::backdrop { background: #102326; }
-  .rate-projection-bar {
-    position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between;
-    flex-wrap: wrap; gap: .4rem .9rem; padding: .65rem clamp(.7rem, 2vw, 1.8rem);
-    color: #fff; background: #142c2e; box-shadow: 0 2px 8px #142c2e26;
-  }
-  :global(.lesson-text) .rate-projection-bar h2 {
-    color: #fff; font: 750 clamp(1.2rem,2.2vw,2.25rem)/1.1 system-ui,sans-serif;
-    margin: .1rem 0 0; padding: 0; border: 0;
-  }
-  :global(.lesson-text) .rate-projection-kicker { margin: 0; color: #c3e5db; font-size: .72em; font-weight: 750; letter-spacing: .05em; }
-  .rate-projection-bar nav { display: flex; gap: .45rem; flex-wrap: wrap; }
-  .rate-projection-bar button { min-height: 44px; padding: .4rem .7rem; border: 1px solid #9ec2ba; border-radius: .4rem; background: #24494b; color: #fff; font: inherit; font-weight: 650; cursor: pointer; }
-  .rate-projection-bar button[aria-pressed=true] { color: #112c28; background: #d4f1e5; }
-  .rate-projection-bar button:focus-visible, .rate-project-button:focus-visible { outline: 3px solid #c87823; outline-offset: 3px; }
-  .rate-projection-bar kbd { padding-inline-start: .18em; font-size: .76em; }
-  .rate-projection-body, .rate-projection-footer { max-width: 115rem; margin: auto; padding: clamp(.45rem, 1.2vw, 1.15rem); }
-  .rate-projection-footer { padding-block: 0 .6rem; color: #36504b; font-size: .78em; }
-  .rate-projection .rate-layout { grid-template-columns: minmax(15rem, .29fr) minmax(0, 1fr); align-items: start; gap: clamp(.5rem, 1vw, 1.05rem); }
-  .rate-projection .rate-panel { padding: clamp(.55rem, 1vw, 1.1rem); border-color: #afc1bc; }
-  .rate-projection :is(.rate-choice, .rate-notice, .rate-kept, .rate-form label, .rate-form legend, .rate-read label, .rate-quiz-options button) { font-size: .92em; }
-  .rate-projection .rate-notice { line-height: 1.35; }
-  .rate-projection .rate-form :is(select, fieldset) { margin-block: .22rem .45rem; }
-  :global(.lesson-text) .rate-projection :is(.rate-kept, [data-rate-active], .rate-status) { margin-block: .25rem .4rem; }
-  .rate-projection .rate-observation :global(.bench) { margin: .35rem 0; }
-  .rate-projection .rate-observation :global(.lab-scene) { width: min(100%, 92dvh); margin: 0 auto; }
-  .rate-projection .rate-observation :global(.bench[data-phase=read] .lab-scene) { width: min(100%, 79dvh); }
-  .rate-projection .rate-observation :global(.hotspot) { font-size: clamp(.8rem, 1.65vw, 1.55rem); padding-inline: .6em; }
-  .rate-projection .rate-observation :global(.engrave) { font-size: 17px; }
-  .rate-projection .rate-observation :global(.screen) { font-size: 22px; }
-  .rate-projection .rate-observation :global(.bench figcaption),
-  .rate-projection .rate-observation :global(.bench-ref) { display: none; }
-  .rate-projection .rate-observation :global(.zoom svg) { max-width: 48rem; margin: .3rem auto 0; }
-  .rate-projection .rate-observation :global(.zoom summary) { font-size: .83em; }
-  .rate-projection .rate-read:not([hidden]) { grid-template-columns: repeat(2,minmax(0,1fr)) max-content; align-items: end; }
-  .rate-projection .rate-read .rate-actions { grid-column: auto; }
-  .rate-projection .rate-notebook { max-width: 80rem; margin: 0 auto; }
-  .rate-projection .rate-notebook table { font-size: 1.14em; }
-  .rate-projection[data-view=bench] .rate-notebook,
-  .rate-projection[data-view=notebook] .rate-layout { display: none; }
+  :global(.lab-projection) .rate-layout { grid-template-columns: minmax(15rem, .29fr) minmax(0, 1fr); align-items: start; gap: clamp(.5rem, 1vw, 1.05rem); }
+  :global(.lab-projection) .rate-panel { padding: clamp(.55rem, 1vw, 1.1rem); border-color: #afc1bc; }
+  :global(.lab-projection) :is(.rate-choice, .rate-notice, .rate-kept, .rate-form label, .rate-form legend, .rate-read label, .rate-quiz-options button) { font-size: .92em; }
+  :global(.lab-projection) .rate-notice { line-height: 1.35; }
+  :global(.lab-projection) .rate-form :is(select, fieldset) { margin-block: .22rem .45rem; }
+  :global(.lesson-text) :global(.lab-projection) :is(.rate-kept, [data-rate-active], .rate-status) { margin-block: .25rem .4rem; }
+  :global(.lab-projection) .rate-observation :global(.bench) { margin: .35rem 0; }
+  :global(.lab-projection) .rate-observation :global(.lab-scene) { width: min(100%, 92dvh); margin: 0 auto; }
+  :global(.lab-projection) .rate-observation :global(.bench[data-phase=read] .lab-scene) { width: min(100%, 79dvh); }
+  :global(.lab-projection) .rate-observation :global(.hotspot) { font-size: clamp(.8rem, 1.65vw, 1.55rem); padding-inline: .6em; }
+  :global(.lab-projection) .rate-observation :global(.engrave) { font-size: 17px; }
+  :global(.lab-projection) .rate-observation :global(.screen) { font-size: 22px; }
+  :global(.lab-projection) .rate-observation :global(.bench figcaption),
+  :global(.lab-projection) .rate-observation :global(.bench-ref) { display: none; }
+  :global(.lab-projection) .rate-observation :global(.zoom svg) { max-width: 48rem; margin: .3rem auto 0; }
+  :global(.lab-projection) .rate-observation :global(.zoom summary) { font-size: .83em; }
+  :global(.lab-projection) .rate-read:not([hidden]) { grid-template-columns: repeat(2,minmax(0,1fr)) max-content; align-items: end; }
+  :global(.lab-projection) .rate-read .rate-actions { grid-column: auto; }
+  :global(.lab-projection) .rate-notebook { max-width: 80rem; margin: 0 auto; }
+  :global(.lab-projection) .rate-notebook table { font-size: 1.14em; }
   @media (min-width: 700px) {
-    .rate-projection .rate-back { display: none; }
+    :global(.lab-projection) .rate-back { display: none; }
   }
   @media (max-width: 699px) {
-    .rate-projection .rate-layout { grid-template-columns: minmax(0, 1fr); }
-    .rate-projection .rate-read .rate-actions { grid-column: 1 / -1; }
-    .rate-projection .rate-read:not([hidden]) { grid-template-columns: repeat(2,minmax(0,1fr)); }
-    .rate-projection #rate-observe, .rate-projection #rate-samples { scroll-margin-top: 7rem; }
+    :global(.lab-projection) .rate-layout { grid-template-columns: minmax(0, 1fr); }
+    :global(.lab-projection) .rate-read .rate-actions { grid-column: 1 / -1; }
+    :global(.lab-projection) .rate-read:not([hidden]) { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    :global(.lab-projection) #rate-observe, :global(.lab-projection) #rate-samples { scroll-margin-top: 7rem; }
   }
 </style>

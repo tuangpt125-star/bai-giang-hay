@@ -1,0 +1,72 @@
+---
+import Shell from '../../layouts/Shell.astro';
+import { labStations, stationUrl } from '../../science/lab-room';
+---
+<Shell title="Phòng thí nghiệm ảo" currentArea="labs">
+  <div class="room">
+    <header class="room-hero">
+      <p class="label">KHOA HỌC TỰ NHIÊN · PHÒNG THỰC HÀNH</p>
+      <h1>Phòng thí nghiệm ảo</h1>
+      <p>Chọn trạm, tự thao tác trên bàn, đọc số đo và dùng kết quả để giải thích. Thầy cô có thể bật <strong>Chiếu lớp</strong> ở bất kỳ trạm nào để dạy khi không có sẵn dụng cụ.</p>
+      <a href="#cac-tram">Chọn trạm thực hành</a>
+    </header>
+    <h2 id="cac-tram">Các trạm đang mở <span>{labStations.length}</span></h2>
+    <div class="room-stations">
+      {labStations.map((station, i) => (
+        <article class="room-station">
+          <div class="room-visual" aria-hidden="true">
+            {station.id === 'rate' ? <svg viewBox="0 0 180 80" fill="none">
+              <path d="M54 20h17m-13 0v20L41 67q-3 5 4 5h36q7 0 4-5L67 40V20m0 0v-8h29v29h28" stroke="#bfede0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M47 61h32l4 7H43z" fill="#72bfae"/><circle cx="60" cy="56" r="2" fill="#e9ffff"/><circle cx="65" cy="52" r="1.5" fill="#e9ffff"/>
+              <rect x="122" y="34" width="38" height="14" rx="2" stroke="#bfede0" stroke-width="2"/><path d="M132 34v6m7-6v4m7-4v6m7-6v4m-16 9h31m0-5v10" stroke="#e8e9b9" stroke-width="2"/>
+            </svg> : <svg viewBox="0 0 180 80" fill="none">
+              <path d="M51 26h44m-39 0 4 43h27l4-43" stroke="#bfede0" stroke-width="3" stroke-linejoin="round"/>
+              <path d="M58 49q14 5 30 0l-2 18H61z" fill="#74bfb6"/><path d="M70 48l8-38" stroke="#f8e5ac" stroke-width="8" stroke-linecap="round"/>
+              <path d="M113 27h39v36h-39z" rx="3" stroke="#bfede0" stroke-width="2"/><path d="M118 35h7m6 0h7m6 0h3M118 44h7m6 0h7m6 0h3M118 53h7m6 0h7m6 0h3" stroke="#efca72" stroke-width="4"/>
+            </svg>}
+          </div>
+          <div class="room-card-copy">
+            <p class="label">TRẠM {String(i + 1).padStart(2,'0')} · HÓA {station.grade} · {station.minutes}</p>
+            <h3>{station.title}</h3>
+            <p>{station.skill}</p>
+            <small>{station.inline ? 'Đã có trong' : 'Gợi ý dùng với'} Bài {station.lesson} · Kết nối tri thức</small>
+            <a href={stationUrl(station)} aria-label={`Vào trạm: ${station.title}`}>Vào trạm <span aria-hidden="true">→</span></a>
+          </div>
+        </article>
+      ))}
+    </div>
+    <section class="room-guide" aria-labelledby="lab-teacher-guide">
+      <h2 id="lab-teacher-guide">Gợi ý tổ chức một lượt thực hành</h2>
+      <ol>
+        <li><strong>Trước khi chạy:</strong> Cho học sinh dự đoán và nêu điều cần quan sát.</li>
+        <li><strong>Trong khi chạy:</strong> Chiếu bàn thí nghiệm, mời học sinh chỉ vạch hoặc màu cần đọc. Không cho xem sổ đo trước.</li>
+        <li><strong>Sau khi đo:</strong> Mở sổ, yêu cầu học sinh giải thích bằng dữ liệu; tải CSV nếu cần lưu kết quả.</li>
+      </ol>
+      <p>Số đo và hiện tượng trong phòng này là giả lập. Có thể dùng để luyện quy trình quan sát khi thiếu dụng cụ, nhưng không đánh giá được kỹ năng thao tác với thiết bị thật.</p>
+    </section>
+  </div>
+</Shell>
+
+<style>
+  .room { max-width: 72rem; margin: 0 auto; }
+  .room-hero { color: #f5fffc; background: #153c3a; border: 1px solid #225853; border-radius: 1.1rem; padding: clamp(1.2rem,4vw,2.8rem); }
+  .room-hero h1 { font-size: clamp(2rem,4vw,3.4rem); margin: .2rem 0; line-height: 1.1; }
+  .room-hero p { max-width: 62ch; }
+  .label { margin: 0; color: #0b6154; font-size: .83rem; font-weight: 750; letter-spacing: .035em; }
+  .room-hero .label { color: #bdebe0; }
+  .room-hero a, .room-card-copy a { background: #095b4d; color: white; padding: .65rem .9rem; border-radius: .45rem; text-decoration: none; display: inline-block; font-weight: 700; }
+  .room-hero a { background: #c5eadd; color: #103830; }
+  #cac-tram { scroll-margin-top: 5rem; }
+  #cac-tram span { font-size: .75em; margin-left: .35rem; color: #3a5b55; }
+  .room-stations { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem; }
+  .room-station { overflow: hidden; border: 1px solid #d1e0dc; background: #fff; border-radius: .85rem; }
+  .room-visual { background: #213b40; display: grid; place-items: center; padding: .55rem; }
+  .room-visual svg { width: min(100%,15rem); height: auto; }
+  .room-card-copy { padding: 1rem; }
+  .room-card-copy h3 { margin: .3rem 0; }
+  .room-card-copy small { display: block; color: #425b57; margin-bottom: .75rem; }
+  .room-guide { background: #ecf5f1; border: 1px solid #cdded8; border-radius: .85rem; margin-top: 1rem; padding: .85rem 1rem; }
+  .room-guide h2 { margin: 0; }
+  .room-guide li { margin-block: .35rem; }
+  @media (max-width: 760px) { .room-stations { grid-template-columns: minmax(0,1fr); } }
+</style>

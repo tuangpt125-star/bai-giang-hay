@@ -1,0 +1,33 @@
+---
+import Shell from '../../layouts/Shell.astro';
+import LabStation from '../../components/LabStation.astro';
+import { labStations, labRoomUrl, stationLesson, type LabStation as Station } from '../../science/lab-room';
+
+export function getStaticPaths() {
+  return labStations.map((station) => ({ params: { station: station.slug }, props: { station } }));
+}
+const { station } = Astro.props as { station: Station };
+const related = stationLesson(station);
+---
+<Shell title={station.title} currentArea="labs" book={related.book}>
+  <article class="station-page" aria-labelledby="station-title">
+    <nav class="station-links" aria-label="Điều hướng trạm">
+      <a href={labRoomUrl}>← Phòng thí nghiệm ảo</a>
+      <a href={related.url}>{station.inline ? 'Về' : 'Đọc thêm'} Bài {station.lesson}: {related.lesson.title}</a>
+    </nav>
+    <header class="station-intro">
+      <p>HÓA {station.grade} · {station.minutes}</p>
+      <h1 id="station-title">{station.title}</h1>
+      <p><strong>Câu hỏi thực hành:</strong> {station.prompt}</p>
+    </header>
+    <div class="lesson-text station-lab"><LabStation station={station} /></div>
+  </article>
+</Shell>
+<style>
+  .station-page { max-width: 80rem; margin: auto; }
+  .station-links { display: flex; flex-wrap: wrap; gap: .45rem 1.3rem; }
+  .station-links a { color: #12584e; text-underline-offset: .2em; }
+  .station-intro { padding-top: .75rem; }
+  .station-intro h1 { font-size: clamp(1.9rem,4vw,3rem); line-height: 1.1; margin: .25rem 0; }
+  .station-lab { max-width: none; }
+</style>
