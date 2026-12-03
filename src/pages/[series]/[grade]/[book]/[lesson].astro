@@ -54,6 +54,10 @@ const circuitMeasurement = book.grade === 8 && (
   lesson.slug === 'thuc-hanh-do-cuong-do-dong-dien-va-hieu-dien-the'
 );
 const densityCover = book.grade === 8 && lesson.slug === 'khoi-luong-rieng';
+const showHoa8Bai5Downloads = book.seriesSlug === 'ket-noi-tri-thuc' &&
+  book.grade === 8 && book.slug === 'khoa-hoc-tu-nhien' &&
+  lesson.slug === 'dinh-luat-bao-toan-khoi-luong-va-phuong-trinh-hoa-hoc';
+const hoa8Bai5Downloads = `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}tai-lieu/hoa-8-bai-5/`;
 const pages = lesson.pages[0] === lesson.pages[1] ? lesson.pages[0] : lesson.pages.join('–');
 ---
 <Shell book={book} title={`Bài ${lesson.number}. ${lesson.title}`} currentChapter={lesson.chapter.id} currentLesson={`Bài ${lesson.number}`}>
@@ -68,6 +72,16 @@ const pages = lesson.pages[0] === lesson.pages[1] ? lesson.pages[0] : lesson.pag
           {hasReading && <a class="workspace-link" href="#thuc-hanh-truc-quan">Mở thí nghiệm</a>}
           <a class="workspace-link" href={lessonWorkspaceUrl(book, lesson)}>Soạn giáo án hoặc slide cho bài này</a>
         </div>
+        {showHoa8Bai5Downloads && (
+          <section class="lesson-downloads" aria-labelledby="lesson-downloads-title">
+            <h2 id="lesson-downloads-title">Tài liệu Bài 5</h2>
+            <div class="hero-actions">
+              <a class="workspace-link" href={`${hoa8Bai5Downloads}slide-bao-toan-khoi-luong.pdf`} download>Tải slide trình chiếu (PDF)</a>
+              <a class="workspace-link" href={`${hoa8Bai5Downloads}phieu-bai-tap-bai-5.pdf`} download>Tải phiếu bài tập (PDF)</a>
+            </div>
+            <p>Phiếu có đáp án ở trang 2. Chỉ in trang 1 để phát cho học sinh.</p>
+          </section>
+        )}
       </div>
       {densityCover && (
         <figure class="reading-visual">
@@ -143,3 +157,10 @@ const pages = lesson.pages[0] === lesson.pages[1] ? lesson.pages[0] : lesson.pag
   const toc = document.querySelector<HTMLDetailsElement>('[data-reading-toc]');
   if (toc && matchMedia('(max-width: 700px)').matches) toc.open = false;
 </script>
+
+<style>
+  .lesson-downloads { margin-top: 1.25rem; }
+  .lesson-downloads h2 { margin: 0 0 0.4rem; font-size: 1rem; }
+  .lesson-downloads .hero-actions { margin: 0; }
+  .lesson-downloads p { margin: 0.55rem 0 0; font-size: 0.875rem; }
+</style>
