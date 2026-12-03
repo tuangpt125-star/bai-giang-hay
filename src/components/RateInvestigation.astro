@@ -44,6 +44,7 @@ import { rateFactors, rateTargetMl } from '../science/rate-investigation';
       <section class="rate-panel rate-observation" aria-labelledby="rate-observe">
         <h3 id="rate-observe">Quan sát lượt thử</h3>
         <p data-rate-active>Chưa có mẫu trên bàn.</p>
+        <p class="rate-notice">Kéo dụng cụ vào đúng khớp. Hoặc bấm vào dụng cụ rồi bấm vị trí lắp.</p>
         <RateBench />
         <p class="rate-status" role="status" data-rate-status>Chọn mẫu A hoặc B để bắt đầu.</p>
         <p class="rate-notice" data-rate-setup hidden></p>
@@ -113,7 +114,15 @@ import { rateFactors, rateTargetMl } from '../science/rate-investigation';
     const choices = [...root.querySelectorAll<HTMLButtonElement>('[data-rate-answer]')];
     const stage = el('stage');
     const bubbles = [...root.querySelectorAll<SVGCircleElement>('[data-rate-bubbles] circle')];
-    const toolButtons = [...root.querySelectorAll<HTMLButtonElement>('[data-rate-tool]')];
+    type Part = 'seal' | 'tube';
+    type Point = { x: number; y: number };
+    const tool = (name: Part | 'dose' | 'zoom') => stage.querySelector<HTMLButtonElement>(`[data-rate-tool="${name}"]`)!;
+    const target = (part: Part) => stage.querySelector<HTMLButtonElement>(`[data-rate-target="${part}"]`)!;
+    const drawing = el<SVGSVGElement>('drawing');
+    const cap = el<SVGGElement>('cap-piece');
+    const zoom = el<HTMLDetailsElement>('zoom');
+    const landing = { seal: { x: 93, y: 151 }, tube: { x: 173, y: 155 } };
+    const resting = { seal: { x: 188, y: 248 }, tube: { x: 178, y: 210 } };
     const reset = el<HTMLButtonElement>('reset');
     const read = el<HTMLFormElement>('read');
     const status = el('status');
@@ -142,6 +151,60 @@ import { rateFactors, rateTargetMl } from '../science/rate-investigation';
     let frame = 0;
     let generation = 0;
     let pending: Run | undefined;
+    let held: Part | undefined;
+    let drag: { id: number; part: Part; origin: Point; moved: boolean } | undefined;
+    let suppressClick = false;
+
+    function scenePoint(event: PointerEvent): Point {
+      const rect = drawing.getBoundingClientRect();
+      return { x: (event.clientX - rect.left) * 460 / rect.width, y: (event.clientY - rect.top) * 300 / rect.height };
+    }
+    function atTarget(part: Part, point: Point) {
+      return Math.abs(point.x - landing[part].x) <= 23 && Math.abs(point.y - landing[part].y) <= 22;
+    }
+    function setCap(point: Point) {
+      cap.setAttribute('transform', `translate(${point.x - landing.seal.x} ${point.y - landing.seal.y})`);
+    }
+    function setHose(point: Point) {
+      const path = `M104 135v-13q0-14 17-14h9q16 0 16 17C146 ${point.y},${point.x - 24} ${point.y},${point.x} ${point.y}`;
+      el<SVGPathElement>('hose-outline').setAttribute('d', path);
+      el<SVGPathElement>('hose-glint').setAttribute('d', path);
+      el<SVGRectElement>('hose-tip').setAttribute('transform', `translate(${point.x} ${point.y})`);
+    }
+    function paintParts() {
+      setCap(stage.hasAttribute('data-sealed') ? landing.seal : resting.seal);
+      setHose(stage.hasAttribute('data-connected') ? landing.tube : resting.tube);
+    }
+    function updateGrab() {
+      for (const part of ['seal', 'tube'] as const) {
+        tool(part).setAttribute('aria-pressed', String(held === part));
+        target(part).hidden = held !== part;
+        target(part).removeAttribute('data-over');
+      }
+    }
+    function pick(part: Part) {
+      held = part;
+      updateGrab();
+      status.textContent = part === 'seal'
+        ? 'Đưa nút vào cổ bình đang viền xanh.'
+        : 'Đưa đầu dây vào đầu nối của ống tiêm.';
+    }
+    function finishJoin(part: Part, fromKeyboard = false) {
+      if (!trial || held !== part || phase !== (part === 'seal' ? 'selected' : 'sealed')) return;
+      setPhase(part === 'seal' ? 'sealed' : 'connected');
+      status.textContent = part === 'seal'
+        ? 'Nút đã kín. Cầm đầu ống dẫn và nối vào ống tiêm trên giá.'
+        : 'Đường dẫn đã kín. Bấm vào đầu pít-tông ở trên cổ bình để bắt đầu.';
+      if (fromKeyboard) tool(part === 'seal' ? 'tube' : 'dose').focus({ preventScroll: true });
+    }
+    function abandon(part: Part) {
+      held = undefined;
+      updateGrab();
+      paintParts();
+      status.textContent = part === 'seal'
+        ? 'Chưa khớp cổ bình. Nút vẫn nằm ở khay; em có thể thử lại.'
+        : 'Đầu ống chưa khớp đầu vào ống tiêm. Hãy thử nối lại.';
+    }
 
     function setPhase(value: Phase) {
       phase = value;
@@ -150,11 +213,20 @@ import { rateFactors, rateTargetMl } from '../science/rate-investigation';
       stage.toggleAttribute('data-connected', !['empty', 'selected', 'sealed'].includes(value));
       stage.toggleAttribute('data-dosed', ['running', 'read', 'logged'].includes(value));
       stage.toggleAttribute('data-running', value === 'running');
-      const next = { empty: '', selected: 'seal', sealed: 'tube', connected: 'dose', running: '', read: '', logged: '' }[value];
-      for (const button of toolButtons) {
-        button.toggleAttribute('data-next', button.dataset.rateTool === next);
-        button.disabled = ['running', 'read', 'logged'].includes(value);
+      if (drag) {
+        const source = tool(drag.part);
+        if (source.hasPointerCapture(drag.id)) source.releasePointerCapture(drag.id);
       }
+      drag = undefined;
+      held = undefined;
+      stage.removeAttribute('data-dragging');
+      tool('seal').hidden = value !== 'selected';
+      tool('tube').hidden = value !== 'sealed';
+      tool('dose').hidden = value !== 'connected';
+      tool('zoom').hidden = value !== 'read' && value !== 'logged';
+      if (value === 'empty' || value === 'selected') zoom.open = false;
+      updateGrab();
+      paintParts();
       prediction.disabled = ['running', 'read', 'logged'].includes(value) || notes.has(factor);
       reset.disabled = !trial;
       read.hidden = value !== 'read';
@@ -239,7 +311,7 @@ import { rateFactors, rateTargetMl } from '../science/rate-investigation';
       el('active').textContent = trial ? 'Mẫu ' + trial + ' · ' + rateFactors[factor].trials[trial].label : 'Chưa có mẫu trên bàn.';
       el('setup').hidden = !trial;
       el('setup').textContent = trial ? setups[factor][trial === 'A' ? 0 : 1] : '';
-      status.textContent = trial ? 'Bắt đầu bằng cách lắp nút kín vào cổ bình.' : 'Chọn mẫu A hoặc B để bắt đầu.';
+      status.textContent = trial ? 'Cầm nút ở khay rồi đặt vào cổ bình bên trái.' : 'Chọn mẫu A hoặc B để bắt đầu.';
     }
 
     function selectFactor() {
@@ -277,27 +349,57 @@ import { rateFactors, rateTargetMl } from '../science/rate-investigation';
       renderNotebook();
     });
 
-    for (const button of toolButtons) button.addEventListener('click', () => {
-      if (!trial) {
-        status.textContent = 'Chọn mẫu trước để biết trong bình và cổng nạp có gì.';
-        return;
-      }
-      const tool = button.dataset.rateTool;
-      if (tool === 'seal') {
-        if (phase === 'selected') {
-          setPhase('sealed');
-          status.textContent = 'Nút đã kín. Nối ống dẫn vào đầu ống tiêm thu khí.';
-        } else status.textContent = 'Nút bình đã được lắp.';
-      } else if (tool === 'tube') {
-        if (phase === 'sealed') {
-          setPhase('connected');
-          status.textContent = 'Đã nối kín đường dẫn khí. Ấn pít-tông ở cổng nạp để bắt đầu phản ứng và đồng hồ.';
-        } else status.textContent = phase === 'selected'
-          ? 'Chưa lắp nút kín. Khí sẽ thoát qua cổ bình, làm số đo thiếu.'
-          : 'Ống dẫn đã nối với ống tiêm thu khí.';
-      } else if (phase === 'connected') start(trial);
-      else status.textContent = 'Chưa kín đường dẫn khí. Lắp nút và nối ống trước khi cho hai chất tiếp xúc.';
+    for (const part of ['seal', 'tube'] as const) {
+      const source = tool(part);
+      source.addEventListener('pointerdown', (event) => {
+        if (event.button !== 0 || drag) return;
+        suppressClick = false;
+        drag = { id: event.pointerId, part, origin: scenePoint(event), moved: false };
+        source.setPointerCapture(event.pointerId);
+      });
+      source.addEventListener('pointermove', (event) => {
+        if (drag?.id !== event.pointerId) return;
+        const point = scenePoint(event);
+        if (!drag.moved && Math.hypot(point.x - drag.origin.x, point.y - drag.origin.y) < 5) return;
+        if (!drag.moved) {
+          pick(part);
+          drag.moved = true;
+          stage.setAttribute('data-dragging', '');
+        }
+        target(part).toggleAttribute('data-over', atTarget(part, point));
+        if (part === 'seal') setCap(point);
+        else setHose(point);
+      });
+      source.addEventListener('pointerup', (event) => {
+        if (drag?.id !== event.pointerId) return;
+        const moved = drag.moved;
+        drag = undefined;
+        stage.removeAttribute('data-dragging');
+        if (!moved) return;
+        suppressClick = true;
+        if (atTarget(part, scenePoint(event))) finishJoin(part);
+        else abandon(part);
+      });
+      source.addEventListener('pointercancel', () => {
+        if (drag?.part !== part) return;
+        const moved = drag.moved;
+        drag = undefined;
+        stage.removeAttribute('data-dragging');
+        if (moved) abandon(part);
+      });
+      source.addEventListener('click', (event) => {
+        if (suppressClick && event.detail) { suppressClick = false; return; }
+        pick(part);
+        if (!event.detail) target(part).focus({ preventScroll: true });
+      });
+      target(part).addEventListener('click', (event) => finishJoin(part, !event.detail));
+    }
+    tool('dose').addEventListener('click', () => { if (phase === 'connected' && trial) start(trial); });
+    tool('zoom').addEventListener('click', () => {
+      zoom.open = !zoom.open;
+      if (zoom.open) zoom.scrollIntoView({ block: 'nearest', behavior: 'instant' });
     });
+    zoom.addEventListener('toggle', () => tool('zoom').setAttribute('aria-expanded', String(zoom.open)));
 
     function start(key: RateTrial) {
       const sample: Run = { factor, trial: key, seconds: rateFactors[factor].trials[key].seconds };
@@ -329,7 +431,7 @@ import { rateFactors, rateTargetMl } from '../science/rate-investigation';
       const volume = el<HTMLInputElement>('ml').valueAsNumber;
       const seconds = el<HTMLInputElement>('seconds').valueAsNumber;
       if (volume !== rateTargetMl) {
-        status.textContent = 'Vạch chưa đúng. Đọc tại mép trái của đầu pít-tông, sát phần khí. Có thể mở hình phóng lớn.';
+        status.textContent = 'Vạch chưa đúng. Đọc tại mép trái của đầu pít-tông, sát phần khí. Bấm trực tiếp vào vạch trên ống để phóng lớn.';
         return;
       }
       if (seconds !== pending.seconds) {
@@ -440,8 +542,7 @@ import { rateFactors, rateTargetMl } from '../science/rate-investigation';
   :global(.lab-projection) .rate-observation :global(.bench) { margin: .35rem 0; }
   :global(.lab-projection) .rate-observation :global(.lab-scene) { width: min(100%, 92dvh); margin: 0 auto; }
   :global(.lab-projection) .rate-observation :global(.bench[data-phase=read] .lab-scene) { width: min(100%, 79dvh); }
-  :global(.lab-projection) .rate-observation :global(.hotspot) { font-size: clamp(.8rem, 1.65vw, 1.55rem); padding-inline: .6em; }
-  :global(.lab-projection) .rate-observation :global(.engrave) { font-size: 17px; }
+  :global(.lab-projection) .rate-observation :global(.engrave) { font-size: 10.5px; }
   :global(.lab-projection) .rate-observation :global(.screen) { font-size: 22px; }
   :global(.lab-projection) .rate-observation :global(.bench figcaption),
   :global(.lab-projection) .rate-observation :global(.bench-ref) { display: none; }
