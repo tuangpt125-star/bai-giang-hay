@@ -75,6 +75,28 @@ test('mục lục mở được PhET và liên kết thẻ mới nằm trên khu
   await expect(page.frameLocator('.phet-activity iframe').getByText('Mô phỏng mẫu trong kiểm thử')).toBeVisible();
 });
 
+test('bảng khối lượng riêng chỉ rõ mẫu chưa nhập và mẫu cần tính lại', async ({ page }) => {
+  await page.goto(`${prefix}ket-noi-tri-thuc/lop-8/khoa-hoc-tu-nhien/khoi-luong-rieng/`);
+  const form = page.getByRole('form', { name: 'Ghi kết quả cân mẫu cùng vật liệu' });
+  const [a, b, c] = await form.getByRole('textbox').all();
+  const feedback = form.getByRole('status');
+  const check = form.getByRole('button', { name: 'Kiểm tra bảng' });
+  await a.fill('7,8');
+  await b.fill('7,5');
+  await check.click();
+  await expect(feedback).toHaveText('Nhập tỉ số cho mẫu C. Tính lại khối lượng chia cho thể tích của mẫu B.');
+  await expect(a).toHaveAttribute('aria-invalid', 'false');
+  await expect(b).toHaveAttribute('aria-invalid', 'true');
+  await expect(c).toHaveAttribute('aria-invalid', 'true');
+  await expect(b).toBeFocused();
+
+  await b.fill('7.8');
+  await c.fill('7,8');
+  await check.click();
+  await expect(feedback).toContainText('Cả ba tỉ số đều đúng');
+  await expect(form.locator('[aria-invalid="true"]')).toHaveCount(0);
+});
+
 test('mọi liên kết nội bộ trong bản dựng đến được trang, tệp hoặc mục trong trang', async ({ page }, info) => {
   test.skip(info.project.name !== 'projector-4x3', 'Kiểm tra HTML tĩnh chỉ cần chạy một lần.');
   const files = indexFiles(dist);
