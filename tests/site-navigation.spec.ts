@@ -131,6 +131,33 @@ test('đồ thị xe giữ thời điểm khi đổi thẻ và ghi được cặ
   ]);
 });
 
+test('bảng số đo bỏ được một lượt ghi nhầm mà vẫn giữ các lượt trước', async ({ page }) => {
+  await page.goto(`${prefix}ket-noi-tri-thuc/lop-8/khoa-hoc-tu-nhien/ap-suat-tren-mot-be-mat/`);
+  const simulation = page.getByRole('region', { name: 'Mô phỏng áp suất' });
+  const recorder = simulation.locator('[data-measurement-record]');
+  const add = recorder.getByRole('button', { name: 'Ghi số đo hiện tại' });
+  const removeLast = recorder.getByRole('button', { name: 'Bỏ lượt cuối' });
+  const prediction = recorder.getByRole('textbox', { name: /Dự đoán của em/ });
+  const rows = recorder.locator('tbody tr');
+  await expect(removeLast).toBeDisabled();
+  await add.click();
+  await simulation.getByRole('button', { name: /Hai khối đặt nằm/ }).click();
+  await add.click();
+  await expect(rows).toHaveCount(2);
+  await prediction.fill('Dự đoán cho lượt sau');
+  await removeLast.press('Enter');
+  await expect(rows).toHaveCount(1);
+  await expect(rows.first()).toContainText('Áp lực 40 N · Diện tích 80 cm² · Áp suất 5 kPa');
+  await expect(prediction).toHaveValue('Dự đoán cho lượt sau');
+  await expect(recorder.getByRole('status')).toHaveText('Đã bỏ lượt cuối. Còn 1 lượt.');
+
+  await page.keyboard.press('Enter');
+  await expect(rows).toHaveCount(0);
+  await expect(recorder.locator('[data-record-table]')).toBeHidden();
+  await expect(removeLast).toBeDisabled();
+  await expect(add).toBeFocused();
+});
+
 test('mọi liên kết nội bộ trong bản dựng đến được trang, tệp hoặc mục trong trang', async ({ page }, info) => {
   test.skip(info.project.name !== 'projector-4x3', 'Kiểm tra HTML tĩnh chỉ cần chạy một lần.');
   const files = indexFiles(dist);
