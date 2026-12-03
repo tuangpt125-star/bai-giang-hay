@@ -100,3 +100,31 @@ for (const station of [
     await expect(page.locator('tr[data-lab-observed]')).toContainText(station.row);
   });
 }
+
+test('Sổ Đòn bẩy 20 lượt vẫn thấy nút và giữ tiêu đề cột khi cuộn trong Chiếu lớp', async ({ page }) => {
+  await page.addInitScript(() => {
+    Element.prototype.requestFullscreen = () => Promise.reject(new Error('Fullscreen unavailable in this test'));
+    const rows = Array.from({ length: 20 }, (_, i) => ({ load: 18, loadArm: 20, force: 6 + i, forceArm: 40 }));
+    sessionStorage.setItem('bai-giang-hay:lab:v1:lever', JSON.stringify({ rows }));
+  });
+  await page.goto(path);
+  await page.locator('[data-lab-project]').click();
+  await page.getByRole('button', { name: 'Sổ đo', exact: true }).click();
+  const region = page.getByRole('region', { name: 'Cuộn bảng kết quả' });
+  const save = page.getByRole('button', { name: 'Tải CSV', exact: true });
+  const copy = page.getByRole('button', { name: 'Sao chép số liệu', exact: true });
+  const rows = page.locator('[data-lever-records] tr');
+  const heading = region.getByRole('columnheader').first();
+  await expect(rows).toHaveCount(20);
+  expect(await region.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
+  await expect(save).toBeInViewport({ ratio: 1 });
+  await expect(copy).toBeInViewport({ ratio: 1 });
+
+  await region.focus();
+  await region.press('End');
+  await expect.poll(() => region.evaluate((el) => el.scrollTop)).toBeGreaterThan(50);
+  await expect(rows.last()).toBeInViewport();
+  await expect(heading).toBeInViewport({ ratio: .9 });
+  await expect(save).toBeInViewport({ ratio: 1 });
+  await expect(copy).toBeInViewport({ ratio: 1 });
+});
