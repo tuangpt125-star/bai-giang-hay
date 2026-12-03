@@ -22,7 +22,7 @@ export const labStations = [
   {
     id: 'ph', title: 'Thử pH bằng giấy chỉ thị', grade: 8, lesson: 9,
     slug: 'thu-ph', minutes: '5–8 phút', inline: false,
-    skill: 'Chọn mẫu, lấy giấy mới, so dải màu và phân loại mẫu theo pH.',
+    skill: 'Lấy que giấy, nhúng mẫu, nhấc lên khay so màu rồi phân loại theo pH.',
     prompt: 'Bằng cách nào em phân biệt được các mẫu có cùng màu trong suốt bằng giấy chỉ thị?',
   },
 ] as const satisfies readonly Lab[];
