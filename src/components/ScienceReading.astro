@@ -1,11 +1,13 @@
 ---
 import ScienceLab from './ScienceLab.astro';
-import RateInvestigation from './RateInvestigation.astro';
+import LabStation from './LabStation.astro';
+import { inlineStation, stationUrl } from '../science/lab-room';
 import type { ScienceLesson } from '../science/lesson';
 import type { Book } from '../book';
 
 interface Props { keyId: string; data: ScienceLesson; book: Book; supplementOnly?: boolean }
 const { keyId, data, book, supplementOnly = false } = Astro.props;
+const station = inlineStation(book, keyId);
 ---
 {!supplementOnly && (
   <>
@@ -19,7 +21,10 @@ const { keyId, data, book, supplementOnly = false } = Astro.props;
     ))}
   </>
 )}
-{keyId === '8-7' ? <RateInvestigation /> : <ScienceLab keyId={keyId} data={data} />}
+{station ? <>
+  <LabStation station={station} />
+  <p><a href={stationUrl(station)}>Mở trạm này trong Phòng thí nghiệm ảo</a></p>
+</> : <ScienceLab keyId={keyId} data={data} />}
 <h2 id="tu-kiem-tra">Tự kiểm tra</h2>
 <p>{data.question}</p>
 <details class="lesson-answer">

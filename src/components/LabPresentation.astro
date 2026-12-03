@@ -1,0 +1,118 @@
+---
+interface Props { labId: string; title: string; instruction: string }
+const { labId, title, instruction } = Astro.props;
+---
+<div data-lab-projection-root>
+  <div class="lab-launch" data-lab-launch hidden>
+    <button type="button" class="lab-project-button" data-lab-project aria-haspopup="dialog">Chiếu lớp · Toàn màn hình</button>
+    <span>Mở bàn thí nghiệm và sổ đo ở cỡ lớn để chiếu lên bảng.</span>
+  </div>
+  <div data-lab-ui-home><div data-lab-ui><slot /></div></div>
+  <dialog class="lab-projection" data-lab-projection aria-labelledby={labId + "-project-title"} data-view="bench">
+    <div class="lab-projection-shell" data-lab-projection-shell>
+    <header class="lab-projection-bar">
+      <div>
+        <p class="lab-projection-kicker">CHIẾU LỚP · PHÒNG THÍ NGHIỆM</p>
+        <h2 id={labId + "-project-title"}>{title}</h2>
+      </div>
+      <nav aria-label="Nội dung trình chiếu">
+        <button type="button" data-lab-project-bench aria-pressed="true" aria-controls={labId + "-project-workbench"}>Bàn thí nghiệm</button>
+        <button type="button" data-lab-project-notebook aria-pressed="false" aria-controls={labId + "-project-notebook"}>Sổ đo</button>
+      </nav>
+      <button type="button" class="lab-projection-close" data-lab-project-close>Thoát chiếu <kbd>Esc</kbd></button>
+    </header>
+    <div class="lab-projection-body" data-lab-projection-body></div>
+    <footer class="lab-projection-footer">Dữ liệu giả lập · {instruction}</footer>
+    </div>
+  </dialog>
+</div>
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-lab-projection-root]')) {
+    const el = <T extends Element = HTMLElement>(key: string) => root.querySelector<T>('[data-lab-' + key + ']')!;
+    const projection = el<HTMLDialogElement>('projection');
+    const projectionShell = el('projection-shell');
+    const launch = el<HTMLButtonElement>('project');
+    const closeProjection = el<HTMLButtonElement>('project-close');
+    const projectBench = el<HTMLButtonElement>('project-bench');
+    const projectNotebook = el<HTMLButtonElement>('project-notebook');
+    const ui = el('ui');
+    let inFullscreen = false;
+    let leavingProjection = false;
+
+    function showProjectionView(view: 'bench' | 'notebook') {
+      projection.dataset.view = view;
+      projectBench.setAttribute('aria-pressed', String(view === 'bench'));
+      projectNotebook.setAttribute('aria-pressed', String(view === 'notebook'));
+      projectionShell.scrollTop = 0;
+    }
+
+    async function leaveProjection() {
+      if (!projection.open || leavingProjection) return;
+      leavingProjection = true;
+      if (document.fullscreenElement === projectionShell) await document.exitFullscreen().catch(() => {});
+      inFullscreen = false;
+      projection.close();
+      el('ui-home').append(ui);
+      leavingProjection = false;
+      requestAnimationFrame(() => {
+        if (!projection.open) launch.focus({ preventScroll: true });
+      });
+    }
+
+    launch.addEventListener('click', () => {
+      if (projection.open) return;
+      el('projection-body').append(ui);
+      showProjectionView('bench');
+      projection.showModal();
+      projectBench.focus({ preventScroll: true });
+      // A full-viewport dialog remains usable when the browser blocks native fullscreen.
+      if (!document.fullscreenElement && document.fullscreenEnabled && projectionShell.requestFullscreen) {
+        void projectionShell.requestFullscreen().catch(() => {});
+      }
+    });
+    closeProjection.addEventListener('click', leaveProjection);
+    projectBench.addEventListener('click', () => showProjectionView('bench'));
+    projectNotebook.addEventListener('click', () => showProjectionView('notebook'));
+    projection.addEventListener('cancel', (event) => {
+      event.preventDefault();
+      leaveProjection();
+    });
+    document.addEventListener('fullscreenchange', () => {
+      if (document.fullscreenElement === projectionShell) inFullscreen = true;
+      else if (inFullscreen) leaveProjection();
+    });
+
+    el('launch').hidden = typeof projection.showModal !== 'function';
+  }
+</script>
+<style>
+  .lab-launch:not([hidden]) { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem .8rem; margin-block: .65rem 1rem; color: #294942; font-size: .92rem; }
+  .lab-project-button { min-height: 44px; padding: .55rem .95rem; border: 1px solid #0a4c43; border-radius: .5rem; background: #125e52; color: #fff; font: inherit; font-weight: 750; cursor: pointer; }
+  .lab-project-button:hover { background: #0b4c43; }
+  .lab-projection {
+    position: fixed; inset: 0; margin: 0; border: 0; padding: 0; box-sizing: border-box;
+    width: 100%; height: 100%; max-width: none; max-height: none; overflow: hidden;
+    background: #e9f0ee; color: #122c2a; font: 500 clamp(1rem, 1.35vw, 1.4rem)/1.35 system-ui, sans-serif;
+  }
+  .lab-projection-shell { width: 100%; height: 100%; overflow: auto; overscroll-behavior: contain; background: #e9f0ee; }
+  .lab-projection::backdrop { background: #102326; }
+  .lab-projection-bar {
+    position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: .4rem .9rem; padding: .65rem clamp(.7rem, 2vw, 1.8rem);
+    color: #fff; background: #142c2e; box-shadow: 0 2px 8px #142c2e26;
+  }
+  :global(.lesson-text) .lab-projection-bar h2 {
+    color: #fff; font: 750 clamp(1.2rem,2.2vw,2.25rem)/1.1 system-ui,sans-serif;
+    margin: .1rem 0 0; padding: 0; border: 0;
+  }
+  :global(.lesson-text) .lab-projection-kicker { margin: 0; color: #c3e5db; font-size: .72em; font-weight: 750; letter-spacing: .05em; }
+  .lab-projection-bar nav { display: flex; gap: .45rem; flex-wrap: wrap; }
+  .lab-projection-bar button { min-height: 44px; padding: .4rem .7rem; border: 1px solid #9ec2ba; border-radius: .4rem; background: #24494b; color: #fff; font: inherit; font-weight: 650; cursor: pointer; }
+  .lab-projection-bar button[aria-pressed=true] { color: #112c28; background: #d4f1e5; }
+  .lab-projection-bar button:focus-visible, .lab-project-button:focus-visible { outline: 3px solid #c87823; outline-offset: 3px; }
+  .lab-projection-bar kbd { padding-inline-start: .18em; font-size: .76em; }
+  .lab-projection-body, .lab-projection-footer { max-width: 115rem; margin: auto; padding: clamp(.45rem, 1.2vw, 1.15rem); }
+  .lab-projection-footer { padding-block: 0 .6rem; color: #36504b; font-size: .78em; }
+  .lab-projection[data-view=bench] :global([data-lab-notebook]),
+  .lab-projection[data-view=notebook] :global([data-lab-workbench]) { display: none; }
+</style>

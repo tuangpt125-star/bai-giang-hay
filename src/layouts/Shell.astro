@@ -1,6 +1,7 @@
 ---
 import Icon from '../components/Icon.astro';
 import { books, catalogUrl, defaultBook, homeUrl, subjects, type Book } from '../book';
+import { labRoomUrl } from '../science/lab-room';
 import { materialsUrl } from '../materials';
 import '../styles/site.css';
 
@@ -10,7 +11,7 @@ interface Props {
   currentChapter?: string;
   isHome?: boolean;
   currentLesson?: string;
-  currentArea?: "materials";
+  currentArea?: "materials" | "labs";
 }
 
 const { title, book = defaultBook, currentChapter, isHome, currentLesson, currentArea } = Astro.props;
@@ -46,6 +47,7 @@ const otherBooks = books.filter((option) => option.grade !== book.grade);
             </div>
           )}
           <a class="navigation-link" href={materialsUrl} aria-current={currentArea === "materials" ? "page" : undefined}><Icon name="book" size={18} /> Tài liệu dạy học</a>
+          <a class="navigation-link" href={labRoomUrl} aria-current={currentArea === "labs" ? "page" : undefined}><Icon name="grid" size={18} /> Phòng thí nghiệm ảo</a>
           <span class="navigation-label chapter-navigation">CHƯƠNG TRONG SÁCH</span>
           {chapters.map((chapter) => (
             <a class="navigation-link chapter-link" data-chapter={chapter.icon} href={`${catalogue}#${chapter.id}`} aria-current={currentChapter === chapter.id ? 'location' : undefined}>
@@ -64,6 +66,7 @@ const otherBooks = books.filter((option) => option.grade !== book.grade);
           <nav class="breadcrumbs" aria-label="Đường dẫn trang">
             <a href={catalogue}>Lớp {book.grade}</a><span aria-hidden="true">/</span>
             {current ? <a href={`${catalogue}#${current.subject}`}>{subjects[current.subject]}</a> : <strong>KHTN</strong>}
+            {currentArea === "labs" && <><span aria-hidden="true">/</span><a href={labRoomUrl}>Phòng thí nghiệm</a></>}
             {currentLesson && <><span aria-hidden="true">/</span><strong>{currentLesson}</strong></>}
           </nav>
           {otherBooks.length > 0 && (
