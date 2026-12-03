@@ -31,3 +31,14 @@ src/
 Bản xem riêng tư chứa các bài đọc HTML cùng hình và bảng trong bài. Repo GitHub công khai chứa giao diện, cấu hình, mục lục và các bài đọc tự biên soạn đã được bổ sung.
 
 [Nguồn mục lục lớp 7](https://sachdientu.nxbgd.vn/thu-vien-so/doc-sach/shs-khoa-hoc-tu-nhien.4492017677) · [Nguồn mục lục lớp 8](https://online.pubhtml5.com/ngvcn/wlly/#p=5)
+
+## Tạo lại hai PDF mẫu của Hóa 8 · Bài 5
+
+Hai tệp PDF tĩnh được lưu trong `public/tai-lieu/hoa-8-bai-5/`; không cần Python để build hoặc chạy website. Để cập nhật nội dung, sửa `scripts/generate-hoa-8-bai-5-pdfs.py` rồi chạy:
+
+```sh
+python -m pip install reportlab
+python scripts/generate-hoa-8-bai-5-pdfs.py
+```
+
+Cần font DejaVu Sans và DejaVu Sans Bold. Nếu font không nằm ở `/usr/share/fonts/truetype/dejavu`, đặt biến `DEJAVU_FONT_DIR` thành đường dẫn thư mục chứa hai tệp TTF.
