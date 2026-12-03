@@ -1,0 +1,104 @@
+<figure class="bench" aria-label="Bàn thí nghiệm mô phỏng" data-rate-stage data-factor="concentration" data-sample="">
+  <svg viewBox="0 0 500 274" aria-hidden="true" focusable="false" class="bench-svg">
+    <defs>
+      <linearGradient id="rate-wall" x2="0" y2="1">
+        <stop stop-color="#eef9ff"/><stop offset="1" stop-color="#d7f5ec"/>
+      </linearGradient>
+      <linearGradient id="rate-glass" x2="0" y2="1">
+        <stop stop-color="#ffffff" stop-opacity=".98"/><stop offset="1" stop-color="#e9fdff" stop-opacity=".68"/>
+      </linearGradient>
+      <clipPath id="rate-flask">
+        <path d="M101 86h62v12h-10v45l49 72c9 16-1 24-16 24H78c-15 0-25-8-16-24l49-72V98h-10z"/>
+      </clipPath>
+      <clipPath id="rate-cylinder"><path d="M318 197V55q0-11 11-11h48q11 0 11 11v142z"/></clipPath>
+    </defs>
+
+    <rect x="1" y="1" width="498" height="272" rx="22" fill="url(#rate-wall)"/>
+    <path d="M24 244h452" stroke="#abcacb" stroke-width="2"/>
+    <path d="M28 257h442" stroke="#c5e1e0" stroke-width="2" stroke-dasharray="7 10"/>
+    <ellipse cx="133" cy="245" rx="84" ry="9" fill="#a9cfce" opacity=".45"/>
+    <ellipse cx="361" cy="246" rx="95" ry="8" fill="#a9cfce" opacity=".4"/>
+
+    <path d="M147 86V54q0-16 16-16h64q16 0 16 16v142q0 19 19 19h81q12 0 12-13v-21"
+      fill="none" stroke="#49758b" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M147 86V54q0-16 16-16h64q16 0 16 16v142q0 19 19 19h81q12 0 12-13v-21"
+      fill="none" stroke="#e0f7fc" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <path d="M101 86h62v12h-10v45l49 72c9 16-1 24-16 24H78c-15 0-25-8-16-24l49-72V98h-10z"
+      fill="url(#rate-glass)" stroke="#366273" stroke-width="3"/>
+    <g clip-path="url(#rate-flask)">
+      <path class="bench-liquid" d="M58 188q29 8 67 1t85 0v55H58z"/>
+      <path d="M56 188q29 8 67 1t90 0" fill="none" stroke="#078888" stroke-opacity=".7" stroke-width="2"/>
+      <path d="M79 211l27-43" stroke="#fff" stroke-opacity=".7" stroke-width="5" stroke-linecap="round"/>
+      <g class="bench-bubble-set" data-rate-bubbles fill="none" stroke="#fff" stroke-width="2.5">
+        <circle cx="109" cy="208" r="4"/><circle cx="119" cy="215" r="3"/><circle cx="132" cy="208" r="4"/>
+        <circle cx="142" cy="214" r="3.4"/><circle cx="152" cy="205" r="3"/><circle cx="164" cy="214" r="4"/>
+      </g>
+      <path class="bench-solid bench-solid-large" d="M110 228l4-14 16-7 18 5 7 15z" fill="#d0b481" stroke="#866d4c" stroke-width="2"/>
+      <g class="bench-solid bench-solid-small" fill="#d0b481" stroke="#866d4c" stroke-width="1.5">
+        <path d="M100 227l5-9 8 1 5 8z"/><path d="M121 229l1-11 10-4 6 8-4 7z"/>
+        <path d="M143 226l4-8 10-1 5 9z"/>
+      </g>
+      <g class="bench-solid bench-catalyst" fill="#495872"><circle cx="120" cy="226" r="3"/><circle cx="128" cy="221" r="2.4"/><circle cx="139" cy="227" r="3.5"/><circle cx="146" cy="221" r="2.2"/></g>
+    </g>
+
+    <rect x="106" y="76" width="51" height="14" rx="4" fill="#4c777b" stroke="#386272" stroke-width="2"/>
+    <circle cx="132" cy="119" r="15" fill="#fff" stroke="#b7d6da" stroke-width="1.5"/>
+    <text x="132" y="125" text-anchor="middle" class="bench-sample" data-rate-stage-letter>—</text>
+
+    <g class="bench-thermometer">
+      <path d="M198 117a6 6 0 0 1 12 0v35a10 10 0 1 1-12 0z" fill="#fff" stroke="#577c86" stroke-width="2.5"/>
+      <path class="bench-cool" d="M204 150v-15" stroke="#309ab7" stroke-width="4" stroke-linecap="round"/>
+      <path class="bench-warm" d="M204 150v-29" stroke="#df654e" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="204" cy="159" r="4" fill="#80b6bf"/>
+    </g>
+
+    <path d="M277 174h172l-12 57q-2 10-14 10H301q-12 0-14-10z" fill="#e9fbfb" stroke="#4d8189" stroke-width="3"/>
+    <path d="M285 184h156l-10 44q-1 6-7 6H300q-5 0-7-6z" fill="#9ee0e9" opacity=".8"/>
+    <path d="M297 185q14 4 28 0t30 0t30 0t37 0" fill="none" stroke="#e7fbff" stroke-width="3"/>
+    <path d="M318 197V55q0-11 11-11h48q11 0 11 11v142" fill="#fff" fill-opacity=".84" stroke="#366273" stroke-width="3.5"/>
+    <g clip-path="url(#rate-cylinder)">
+      <rect x="321" y="46" width="64" height="154" fill="#91dce9"/>
+      <rect x="321" y="46" width="64" height="0" fill="#ffefb5" data-rate-gas/>
+      <line x1="321" x2="385" y1="46" y2="46" stroke="#208f9b" stroke-width="3" data-rate-meniscus/>
+      <path d="M328 54v133" stroke="#fff" stroke-opacity=".7" stroke-width="4"/>
+      <g fill="none" stroke="#fff" stroke-width="2" data-rate-collector-bubbles class="bench-bubble-set">
+        <circle cx="352" cy="185" r="3.5"/><circle cx="356" cy="183" r="3"/><circle cx="350" cy="180" r="2.5"/>
+      </g>
+    </g>
+    <path d="M377 46h12m-8 31h8m-12 31h12m-8 31h8m-12 31h12" fill="none" stroke="#2e596e" stroke-width="2.5" stroke-linecap="round"/>
+    <text class="bench-tick" x="399" y="52">0</text>
+    <text class="bench-tick" x="399" y="114">6</text>
+    <text class="bench-tick" x="399" y="177">12</text>
+    <text class="bench-unit" x="433" y="177">mL</text>
+    <path d="M326 171h62" stroke="#bf7829" stroke-width="1.7" stroke-dasharray="4 4" opacity=".65"/>
+  </svg>
+  <figcaption class="bench-caption">
+    <span><strong>Bình phản ứng</strong> · Quan sát bọt</span>
+    <span><strong>Ống thu khí</strong> · Mốc 12 mL</span>
+  </figcaption>
+  <p class="bench-drop" data-rate-drop-label>Thả thẻ mẫu vào bàn, hoặc bấm vào thẻ để đặt mẫu.</p>
+</figure>
+
+<style>
+  :global(.lesson-text) .bench { margin: .55rem 0 .75rem; padding: .45rem; border: 2px dashed #82b4bd; border-radius: .8rem; background: #f4fbfc; text-align: left; }
+  :global(.lesson-text) .bench[data-over] { border-color: #0a6e67; background: #e0f5eb; }
+  .bench-svg { display: block; width: 100%; height: auto; }
+  .bench-tick, .bench-unit, .bench-sample { font-family: system-ui, sans-serif; font-size: 17px; font-weight: 750; fill: #17475d; }
+  .bench-unit { font-size: 14px; }
+  .bench-sample { fill: #105d54; }
+  .bench-liquid { fill: #b5edf0; opacity: .6; }
+  .bench[data-sample=A] .bench-liquid { fill: #81d8e0; opacity: .91; }
+  .bench[data-sample=B] .bench-liquid { fill: #4bc9c4; opacity: .95; }
+  .bench[data-factor=concentration][data-sample=B] .bench-liquid { fill: #319aa8; }
+  .bench-solid, .bench-thermometer, .bench-warm, .bench-cool, .bench-bubble-set { visibility: hidden; }
+  .bench[data-factor=surface][data-sample=A] .bench-solid-large,
+  .bench[data-factor=surface][data-sample=B] .bench-solid-small,
+  .bench[data-factor=catalyst][data-sample=B] .bench-catalyst,
+  .bench[data-factor=temperature]:not([data-sample=""]) .bench-thermometer,
+  .bench[data-factor=temperature][data-sample=A] .bench-cool,
+  .bench[data-factor=temperature][data-sample=B] .bench-warm,
+  .bench[data-running] .bench-bubble-set { visibility: visible; }
+  :global(.lesson-text) .bench-caption { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .2rem .5rem; margin: .4rem .2rem 0; color: #1e5360; }
+  :global(.lesson-text) .bench-drop { margin: .38rem .2rem .1rem; color: #3b5964; font-size: .82rem; }
+</style>
