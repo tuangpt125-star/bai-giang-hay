@@ -28,4 +28,4 @@ Trạm pH dùng chung ảnh nền mặt bàn với trạm thu khí nhưng dùng 
 
 ## Bàn Vật lý: Đòn bẩy
 
-Bàn 03 nằm trong danh sách thực hành, không gán điểm bấm lên ảnh phòng Hóa. Chỉ ghi khi tải đang treo và đã chọn một mức lực tay. Bảng ghi lực, khoảng cách đến điểm tựa và xu hướng từ ngang theo chênh lệch hai moment. Sổ giữ 20 lượt gần nhất trong phiên tab và xuất CSV. Để so hiệu quả của vị trí đặt tay, giữ nguyên tải, vị trí treo tải và kiểu bố trí.
+Bàn 03 nằm trong danh sách thực hành, không gán điểm bấm lên ảnh phòng Hóa. Chỉ ghi khi tải đang treo và đã chọn một mức lực tay. Bảng ghi lực, khoảng cách đến điểm tựa và xu hướng từ ngang theo chênh lệch hai moment. Sổ giữ 20 lượt gần nhất trong phiên tab và xuất CSV. Trong chế độ chiếu, bảng dài cuộn riêng và giữ hàng tiêu đề; các nút sao chép, CSV và xóa nằm sau khung cuộn, không phải cuộn toàn màn chiếu xuống cuối 20 lượt. Để so hiệu quả của vị trí đặt tay, giữ nguyên tải, vị trí treo tải và kiểu bố trí.
