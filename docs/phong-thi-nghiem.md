@@ -15,3 +15,7 @@ Sổ là của phiên tab hiện tại, không phải hệ thống quản lý l�
 ## Ảnh lối vào và điểm bấm
 
 `public/images/phong-thi-nghiem-goc-cua.webp` là ảnh minh họa do công cụ tạo ảnh dựng, không phải ảnh của một trường cụ thể. Đề bài tạo ảnh: góc nhìn từ cửa phòng Hóa THCS Việt Nam, ánh sáng thật, lối đi giữa, bàn thu khí ở trái và bàn giấy chỉ thị ở phải, không người, không chữ. Hai vùng bấm khai báo trong `src/pages/phong-thi-nghiem/index.astro` dựa trên vị trí bàn trong ảnh. Nếu đổi ảnh hay thêm bàn, kiểm tra lại tọa độ trên điện thoại và máy tính; luôn giữ liên kết văn bản bên dưới.
+
+## Bàn thu khí và đối chiếu thiết kế
+
+Cách tương tác tham khảo [ChemCollective Virtual Lab](https://chemcollective.org/help/vlabWalkthrough): cầm dụng cụ, đưa vào chỗ cần dùng, nhận phản hồi khi khớp. Bố trí ống tiêm nằm ngang trên giá kẹp, đường dẫn tới bình và đồng hồ riêng đối chiếu [ảnh dụng cụ của RSC Education](https://edu.rsc.org/download?ac=515965#page=3). Đây là thiết kế độc lập, không dùng hình hay mã của hai nguồn. Nền WebP tạo riêng theo đề bài ảnh bàn Hóa THCS, góc nhìn ngang, mặt bàn trống phía trước, ánh sáng tự nhiên; bình và đường khí là lớp động. Không mô phỏng lực tay thật và không dùng làm hướng dẫn lắp ngoài đời.

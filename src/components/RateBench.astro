@@ -1,22 +1,30 @@
+---
+const backdrop = import.meta.env.BASE_URL + 'images/ban-thi-nghiem-nen.webp';
+---
 <figure class="bench" data-rate-stage data-factor="concentration" data-sample="" data-phase="empty">
   <div class="lab-scene">
-    <svg viewBox="0 0 460 300" aria-hidden="true" focusable="false" class="lab-svg">
+    <svg viewBox="0 0 460 300" aria-hidden="true" focusable="false" class="lab-svg" data-rate-drawing>
       <defs>
-        <linearGradient id="rb-wall" x2=".25" y2="1"><stop stop-color="#252f38"/><stop offset="1" stop-color="#141c24"/></linearGradient>
-        <linearGradient id="rb-table" x2="0" y2="1"><stop stop-color="#665950"/><stop offset="1" stop-color="#312a29"/></linearGradient>
         <linearGradient id="rb-glass"><stop stop-color="#a2c7dc" stop-opacity=".64"/><stop offset=".22" stop-color="#dbeefa" stop-opacity=".39"/><stop offset=".7" stop-color="#5f96b1" stop-opacity=".10"/><stop offset="1" stop-color="#c2e8fa" stop-opacity=".60"/></linearGradient>
         <linearGradient id="rb-water" x2=".15" y2="1"><stop stop-color="#bcdfde" stop-opacity=".45"/><stop offset="1" stop-color="#789b97" stop-opacity=".75"/></linearGradient>
         <linearGradient id="rb-metal" x2="0" y2="1"><stop stop-color="#b4c5d2"/><stop offset=".34" stop-color="#586879"/><stop offset=".72" stop-color="#cbd5db"/><stop offset="1" stop-color="#5a6574"/></linearGradient>
         <clipPath id="rb-flask"><path d="M74 151h38v8h-6v33l32 61q5 13-9 14H58q-15-1-9-14l31-61v-33h-6z"/></clipPath>
-        <pattern id="rb-grid" width="68" height="49" patternUnits="userSpaceOnUse"><path d="M68 0H0v49" stroke="#52626e" stroke-opacity=".34" fill="none"/></pattern>
+        <linearGradient id="rb-case" x2=".32" y2="1"><stop stop-color="#505755"/><stop offset=".42" stop-color="#303a36"/><stop offset="1" stop-color="#17201d"/></linearGradient>
+        <linearGradient id="rb-display" x2="0" y2="1"><stop stop-color="#bdc8a6"/><stop offset=".55" stop-color="#b0bb95"/><stop offset="1" stop-color="#9aa984"/></linearGradient>
+        <linearGradient id="rb-cylinder" x2="0" y2="1"><stop stop-color="#f4fdf2" stop-opacity=".96"/><stop offset=".18" stop-color="#e9f6ed" stop-opacity=".65"/><stop offset=".58" stop-color="#a1beb6" stop-opacity=".22"/><stop offset=".94" stop-color="#7b9f93" stop-opacity=".55"/><stop offset="1" stop-color="#53776d" stop-opacity=".85"/></linearGradient>
+        <filter id="rb-shadow" x="-30%" y="-100%" width="160%" height="300%"><feGaussianBlur stdDeviation="3.5"/></filter>
       </defs>
-      <rect width="460" height="300" fill="url(#rb-wall)"/><rect width="460" height="236" fill="url(#rb-grid)"/>
-      <path d="M0 232h460v68H0z" fill="url(#rb-table)"/><path d="M0 232h460" stroke="#857365" stroke-width="2"/>
-      <ellipse cx="96" cy="273" rx="68" ry="11" fill="#18171b" opacity=".7"/>
-      <ellipse cx="284" cy="266" rx="93" ry="11" fill="#18171b" opacity=".6"/>
-      <path d="M230 259h110l12 8H217z" fill="#242933" stroke="#8c8f96"/><rect x="270" y="83" width="7" height="179" rx="2" fill="url(#rb-metal)"/>
+      <rect width="460" height="300" fill="#d4d6c9"/>
+      <image href={backdrop} width="460" height="300" preserveAspectRatio="xMidYMid slice"/>
+      <ellipse cx="96" cy="270" rx="58" ry="6" fill="#312e25" opacity=".46" filter="url(#rb-shadow)"/>
+      <ellipse cx="284" cy="267" rx="71" ry="7" fill="#312e25" opacity=".44" filter="url(#rb-shadow)"/>
+      <ellipse cx="380" cy="266" rx="53" ry="6" fill="#312e25" opacity=".43" filter="url(#rb-shadow)"/>
+      <path d="M159 245h65l11 18h-89z" fill="#7e918b" fill-opacity=".72" stroke="#536961" stroke-width=".8"/>
+      <path d="M175 249l4-14h19l5 14z" fill="#687970" stroke="#4e5c54"/>
+      <text x="190" y="278" text-anchor="middle" class="tray-label">KHAY DỤNG CỤ</text>
+      <path d="M230 259h110l12 8H217z" fill="#28332f" stroke="#6c7d73"/><path d="M230 259h110l6 3H222z" fill="#66726c"/><rect x="270" y="83" width="7" height="179" rx="2" fill="url(#rb-metal)"/>
       <rect x="262" y="133" width="24" height="11" rx="3" fill="url(#rb-metal)" stroke="#a8bbc7"/>
-      <path d="M74 151h38v8h-6v33l32 61q5 13-9 14H58q-15-1-9-14l31-61v-33h-6z" fill="url(#rb-glass)" stroke="#abc6d5" stroke-width="2"/>
+      <path d="M74 151h38v8h-6v33l32 61q5 13-9 14H58q-15-1-9-14l31-61v-33h-6z" fill="url(#rb-glass)" stroke="#506f65" stroke-width="1.5"/>
       <g clip-path="url(#rb-flask)">
         <g class="liquid">
           <path d="M46 229q46 5 94 0v41H46z" fill="url(#rb-water)"/><path d="M46 229q46 5 94 0" fill="none" stroke="#c2e8e2" stroke-opacity=".83"/>
@@ -32,43 +40,57 @@
         <path d="M85 163v32l-29 58m51-51 24 49" stroke="#f5fdff" stroke-width="2.8" stroke-opacity=".56" fill="none" stroke-linecap="round"/>
         <path d="M77 249h-15m19-9H67m17-9H72" stroke="#e6f8fe" stroke-opacity=".64"/>
       </g>
-      <g class="seal">
-        <path d="M76 140h34l-5 14H81z" fill="#38383c" stroke="#a4a0a0"/>
-        <path d="M102 143v-27q0-14 15-14h16q15 0 15 14v27q0 12 12 12h14" fill="none" stroke="#899d9e" stroke-width="8" stroke-linecap="round"/>
-        <path d="M102 143v-27q0-14 15-14h16q15 0 15 14v27q0 12 12 12h14" fill="none" stroke="#d7e1d7" stroke-width="3" stroke-linecap="round" opacity=".75"/>
-      </g>
+      <path d="M78 155h30m-49 105q32 5 66 0" fill="none" stroke="#f0faf4" stroke-opacity=".9"/>
+      <g data-rate-cap-piece transform="translate(95 97)">
+        <path d="M76 140h34l-5 14H81z" fill="#353e37" stroke="#172923" stroke-width="1.2"/>
+        <ellipse cx="93" cy="140" rx="17" ry="3.1" fill="#70786c" stroke="#343b32"/>
+        <path d="M101 141V133h7v7" fill="url(#rb-metal)" stroke="#536b62"/>
       <g class="doser">
-        <rect x="83" y="70" width="11" height="45" rx="2" fill="url(#rb-glass)" stroke="#d2dce0"/>
-        <path d="M87 114h4v29h-4z" fill="#acbec7" stroke="#d2dce0"/>
-        <path d="M80 70h17" stroke="#c2cbd3" stroke-width="3"/>
-        <path d="M89 49v24m-10-25h19" stroke="#c2cbd3" stroke-width="3" class="dose-rod"/>
+        <rect x="83" y="70" width="11" height="45" rx="2" fill="url(#rb-glass)" stroke="#4e6e64"/>
+        <path d="M87 114h4v29h-4z" fill="#acbec7" stroke="#4e6e64"/>
+        <path d="M80 70h17" stroke="#46695f" stroke-width="3"/>
+        <path d="M89 49v24m-10-25h19" stroke="#46695f" stroke-width="3" class="dose-rod"/>
         <rect x="85" y="77" width="7" height="29" fill="#c4e2de" opacity=".7" class="dose-fill"/>
+      </g>
+      </g>
+      <g class="hose">
+        <path data-rate-hose-outline fill="none" stroke="#676c3d" stroke-width="7.5" stroke-linecap="round"/>
+        <path data-rate-hose-glint fill="none" stroke="#dbe1ab" stroke-width="3.1" stroke-linecap="round"/>
+        <rect x="-6" y="-3.4" width="12" height="6.8" rx="2" fill="url(#rb-metal)" stroke="#415750" data-rate-hose-tip />
       </g>
       <g class="syringe">
         <path d="M171 151h15v8h-15z" fill="url(#rb-metal)" stroke="#c1d3dc"/>
-        <rect x="186" y="135" width="178" height="40" rx="4" fill="url(#rb-glass)" stroke="#bcd0d9" stroke-width="2"/>
+        <rect x="186" y="135" width="178" height="40" rx="4" fill="url(#rb-cylinder)" stroke="#405e54" stroke-width="1.2"/>
+        <path d="M190 137h171m-170 3h165" stroke="#f6fcf6" stroke-width="1.15" opacity=".76"/>
+        <path d="M191 151h168" stroke="#71918a" opacity=".52"/>
         <path d="M190 170h169" stroke="#d8f2fa" stroke-opacity=".65"/>
         <rect x="193" y="151" width="0" height="14" rx="2" fill="#b6d4d4" fill-opacity=".25" data-rate-gas/>
         <g data-rate-piston>
           <rect x="193" y="152" width="7" height="14" rx="2" fill="#343e46" stroke="#e2ebed"/>
           <path d="M200 159h48m0-9v18" stroke="#c6d5dd" stroke-width="4" stroke-linecap="round"/>
         </g>
-        <path d="M364 131v48" stroke="#cce2ed" stroke-width="3" stroke-linecap="round"/>
-        {Array.from({length: 17}, (_, i) => <g><path d={'M'+(193+10*i)+' 136v'+(i%4===0 ? 13 : 6)} stroke="#e3f2f7" stroke-width={i%4===0 ? 1.6 : 1}/>{i%4===0 && <text x={193+10*i} y="124" text-anchor="middle" class="engrave">{i}</text>}</g>)}
-        <text x="397" y="125" class="engrave">mL</text>
+        <path d="M364 131v48" stroke="#cedeD6" stroke-width="3" stroke-linecap="round"/>
+        {Array.from({length: 17}, (_, i) => <g><path d={'M'+(193+10*i)+' 149v'+(i%4===0 ? 7.5 : 4)} stroke="#183f36" stroke-width={i%4===0 ? 1.3 : .8}/>{i%4===0 && <text x={193+10*i} y="146" text-anchor="middle" class="engrave">{i}</text>}</g>)}
+        <text x="338" y="170" class="vessel-unit">mL</text>
       </g>
       <g class="timer">
-        <rect x="330" y="210" width="97" height="57" rx="9" fill="#242b34" stroke="#90999c" stroke-width="2"/>
-        <rect x="344" y="222" width="69" height="30" rx="3" fill="#b8c4ac" stroke="#596461"/>
-        <text x="379" y="243" text-anchor="middle" class="screen" data-rate-clock>00:00</text>
+        <path d="M347 213v-4h13v4m39 0v-4h13v4" fill="#57605a" stroke="#303b34" stroke-width="1.2"/>
+        <path d="M330 228q0-8 10-12h79q8 1 10 9l3 30q1 11-10 12h-80q-12 0-13-10z" fill="url(#rb-case)" stroke="#27312b"/>
+        <path d="M334 231q0-10 10-10h73q8 0 8 9" fill="none" stroke="#a1aba0" stroke-opacity=".7"/>
+        <rect x="341" y="225" width="77" height="29" rx="3" fill="url(#rb-display)" stroke="#181f18" stroke-width="1.4"/>
+        <text x="379" y="246" text-anchor="middle" class="screen" data-rate-clock>00:00</text>
+        <text x="379" y="262" text-anchor="middle" class="timer-label">MIN : SEC</text>
       </g>
     </svg>
-    <button class="hotspot seal-point" type="button" data-rate-tool="seal">Lắp nút</button>
-    <button class="hotspot tube-point" type="button" data-rate-tool="tube">Nối ống</button>
-    <button class="hotspot dose-point" type="button" data-rate-tool="dose">Ấn pít-tông</button>
+    <button class="bench-hit cap-hit" type="button" data-rate-tool="seal" aria-label="Cầm nút ở khay dụng cụ" aria-pressed="false" hidden></button>
+    <button class="bench-hit tube-hit" type="button" data-rate-tool="tube" aria-label="Cầm đầu ống dẫn" aria-pressed="false" hidden></button>
+    <button class="bench-hit dose-hit" type="button" data-rate-tool="dose" aria-label="Ấn pít-tông cổng nạp" hidden></button>
+    <button class="bench-hit bench-target neck-target" type="button" data-rate-target="seal" aria-label="Đặt nút vào cổ bình" hidden></button>
+    <button class="bench-hit bench-target inlet-target" type="button" data-rate-target="tube" aria-label="Nối vào đầu ống tiêm thu khí" hidden></button>
+    <button class="bench-hit scale-hit" type="button" data-rate-tool="zoom" aria-label="Phóng gần vạch trên ống tiêm" aria-expanded="false" aria-controls="rate-scale-detail" hidden></button>
   </div>
   <figcaption><span>Bình phản ứng có cổng nạp kín</span><span>Ống tiêm thu khí · Đồng hồ bấm giây</span></figcaption>
-  <details class="zoom"><summary>Đọc vạch ống tiêm ở chế độ phóng lớn</summary>
+  <details class="zoom" id="rate-scale-detail" data-rate-zoom><summary>Đọc vạch ống tiêm ở chế độ phóng lớn</summary>
     <svg viewBox="0 0 320 68" aria-hidden="true" focusable="false">
       <rect x="20" y="29" width="277" height="31" rx="5" fill="#e4ecef" stroke="#6b808b"/>
       {Array.from({length:17}, (_, i) => <g><path d={'M'+(30+16*i)+' 30v'+(i%4===0 ? 16 : 8)} stroke="#283c46" stroke-width={i%4===0 ? 2 : 1}/>{i%4===0 && <text x={30+16*i} y="22" text-anchor="middle">{i}</text>}</g>)}
@@ -84,12 +106,13 @@
   :global(.lesson-text) .bench { margin: .55rem 0; text-align: left; }
   .lab-scene { position: relative; overflow: hidden; border: 1px solid #637985; border-radius: .75rem; box-shadow: 0 .45rem 1rem #15242e28; }
   .lab-svg, .zoom svg { display: block; width: 100%; height: auto; }
-  .engrave { font: 600 15px system-ui, sans-serif; fill: #e4f2fa; }
+  .engrave { font: 750 9.5px system-ui, sans-serif; fill: #102f29; text-shadow:0 .3px #fff; }
+  .vessel-unit { font:750 8px system-ui,sans-serif; fill:#1b3831; }
+  .timer-label { font:650 5.2px system-ui,sans-serif; fill:#d7ddd5; letter-spacing:.65px; }
   .screen { font: 750 21px ui-monospace, monospace; fill: #182725; }
-  .seal,.doser,.syringe { transition: transform .24s, opacity .18s; }
-  .bench:not([data-sealed]) .seal { transform: translateY(-19px); opacity: .4; }
-  .bench:not([data-sealed]) .doser { transform: translateY(-20px); opacity:.45; }
-  .bench:not([data-connected]) .syringe { transform:translateX(10px); opacity:.65; }
+  .tray-label { font:750 7px system-ui,sans-serif; fill:#334942; letter-spacing:.28px; }
+  .hose { visibility:hidden; }
+  .bench[data-sealed] .hose { visibility:visible; }
   .bench[data-dosed] .dose-rod { transform: translateY(16px); }
   .bench[data-dosed] .dose-fill { visibility: hidden; }
   .solid,.liquid,.bubbles { visibility: hidden; }
@@ -101,18 +124,24 @@
   .bench[data-factor=catalyst][data-sample=B][data-dosed] .grains,
   .bench[data-running] .bubbles { visibility: visible; }
   .bench[data-factor=catalyst]:not([data-sample=""]) .liquid { visibility:visible; }
-  .hotspot { position:absolute; padding:.2rem .46rem; min-height: 44px; border:1px solid #9eafb7; border-radius:.37rem; background:#15242e; color:#fff; font:700 clamp(.74rem,2.4vw,.87rem) system-ui,sans-serif; cursor:pointer; box-shadow:0 2px 6px #0008; white-space:nowrap; }
-  .hotspot:focus-visible { outline:3px solid #f7c577; outline-offset:2px; }
-  .hotspot[data-next] { background:#fff3d8; color:#51320e; border-color:#f3bd6a; }
-  .hotspot:disabled { visibility:hidden; }
-  .seal-point { left:2%; top:40%; }
-  .tube-point { left:35%; top:56%; }
-  .dose-point { left:20%; top:4%; }
+  .bench-hit { position:absolute; z-index:1; min-width:38px; min-height:38px; padding:0; border:2px solid #a56f1e; border-radius:.5rem; background:#fff6c120; cursor:grab; transform:translate(-50%,-50%); touch-action:none; box-shadow:0 0 0 1px #fffb inset; }
+  .bench-hit[hidden] { display:none; }
+  .bench-hit:active { cursor:grabbing; }
+  .bench-hit:focus-visible { outline:3px solid #094875; outline-offset:3px; }
+  .bench[data-dragging] .bench-hit[data-rate-tool] { border-color:transparent; background:transparent; box-shadow:none; }
+  .cap-hit { left:41%; top:79%; width:9%; height:13%; }
+  .tube-hit { left:38.7%; top:70%; width:7.4%; height:11%; }
+  .dose-hit { left:19.35%; top:18.4%; width:8%; height:12%; cursor:pointer; }
+  .neck-target { left:20.2%; top:50.3%; width:10%; height:11%; }
+  .inlet-target { left:38.3%; top:51.65%; width:8%; height:10%; }
+  .bench-target { border-style:dashed; border-color:#176e55; background:#94ebd14d; cursor:pointer; }
+  .bench-target[data-over] { border-style:solid; background:#8fedbb88; }
+  .scale-hit { left:60%; top:47%; width:40%; height:21%; cursor:zoom-in; border-color:#276b58; background:#d7f3e922; }
   :global(.lesson-text) .bench figcaption { display:flex; justify-content:space-between; flex-wrap:wrap; gap:.25rem 1rem; margin-top:.45rem; color:#40545c; font-size:.85rem; }
   :global(.lesson-text) .bench-ref { margin: .4rem 0; font-size: .81rem; }
   .zoom { margin-top:.45rem; background:#f0f5f5; border-radius:.4rem; padding:.5rem; }
   .zoom summary { cursor:pointer; font-weight:650; }
   .zoom svg text { fill:#243f48; font:600 12px system-ui,sans-serif; }
   .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
-  @media(prefers-reduced-motion:reduce) { .seal,.syringe,.doser { transition:none; } .bubbles { visibility:hidden!important; } }
+  @media(prefers-reduced-motion:reduce) { .bubbles { visibility:hidden!important; } }
 </style>
