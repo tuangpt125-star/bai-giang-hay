@@ -1,0 +1,71 @@
+---
+import Shell from '../../layouts/Shell.astro';
+import { labStations, labRoomUrl, stationUrl } from '../../science/lab-room';
+---
+<Shell title="Góc giáo viên · Phòng thí nghiệm ảo" currentArea="labs">
+  <article class="teacher-room" aria-labelledby="teacher-room-title">
+    <nav class="back" aria-label="Điều hướng phòng">
+      <a href={labRoomUrl}>← Phòng thí nghiệm ảo</a>
+    </nav>
+    <header class="intro">
+      <p class="kicker">PHÒNG THÍ NGHIỆM ẢO · KHOA HỌC TỰ NHIÊN</p>
+      <h1 id="teacher-room-title">Góc giáo viên</h1>
+      <p>Chọn trạm để mở bàn chiếu, in phiếu học sinh hoặc lấy đáp án và thang chấm.</p>
+    </header>
+
+    <ol class="stations" aria-label="Các trạm có tài liệu dạy học">
+      {labStations.map((station) => (
+        <li class="station-resource">
+          <p class="station-meta">{station.subject} {station.grade} · Bài {station.lesson} · {station.minutes}</p>
+          <h2>{station.title}</h2>
+          <p class="station-question">{station.prompt}</p>
+          <div class="actions" aria-label={'Công cụ cho trạm ' + station.title} role="group">
+            <a class="open-bench" href={stationUrl(station) + '#ban-thi-nghiem'}>Mở bàn để chiếu</a>
+            <a href={stationUrl(station) + 'phieu/'}>In phiếu học sinh</a>
+            <a href={stationUrl(station) + 'dap-an/'}>In đáp án và thang chấm</a>
+          </div>
+        </li>
+      ))}
+    </ol>
+
+    <aside class="class-tip" aria-labelledby="class-tip-title">
+      <h2 id="class-tip-title">Dạy theo 3 bước</h2>
+      <ol>
+        <li><strong>Trước giờ:</strong> In phiếu học sinh. Giữ bản đáp án riêng để đối chiếu.</li>
+        <li><strong>Trên lớp:</strong> Mở bàn rồi bấm <strong>Chiếu lớp</strong>. Cho học sinh dự đoán trước khi thao tác.</li>
+        <li><strong>Cuối lượt:</strong> Mở <strong>Sổ đo</strong>. Mời học sinh dùng số đo để giải thích kết luận.</li>
+      </ol>
+    </aside>
+  </article>
+</Shell>
+<style>
+  .teacher-room { max-width: 76rem; margin-inline: auto; color: #13352d; }
+  .back a { color: #12584e; text-underline-offset: .18em; }
+  .intro { margin-block: 1.05rem 1.25rem; }
+  .intro p { margin-block: .35rem; }
+  .kicker { color: #1c6556; font-size: .8rem; font-weight: 750; letter-spacing: .04em; }
+  h1 { margin: .2rem 0 .5rem; font-size: clamp(2rem, 5.5vw, 3.45rem); line-height: 1.05; }
+  .stations { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .8rem; list-style: none; padding: 0; margin: 0; }
+  .station-resource {
+    min-width: 0; display: flex; flex-direction: column; padding: clamp(.9rem, 2vw, 1.3rem);
+    background: #fff; border: 1px solid #bbd1c7; border-top: 3px solid #2c7664; border-radius: .55rem;
+  }
+  .station-meta { font-size: .86rem; font-weight: 700; color: #295a4c; margin: 0; }
+  .station-resource h2 { font-size: clamp(1.23rem,2.4vw,1.7rem); line-height: 1.13; margin: .4rem 0 .55rem; }
+  .station-question { line-height: 1.42; margin: 0 0 .9rem; }
+  .actions { display: grid; gap: .4rem; margin-top: auto; }
+  .actions a {
+    min-height: 44px; display: flex; align-items: center; justify-content: center; text-align: center;
+    padding: .42rem .5rem; font-weight: 680; text-decoration: none; color: #124b3e; background: #f1f7f4;
+    border: 1px solid #b6d0c3; border-radius: .35rem; line-height: 1.2;
+  }
+  .actions a:hover { background: #e5f1eb; text-decoration: underline; }
+  .actions a.open-bench { background: #145849; color: #fff; border-color: #145849; }
+  .actions a.open-bench:hover { background: #104a3d; }
+  .teacher-room a:focus-visible { outline: 3px solid #a36113; outline-offset: 3px; }
+  .class-tip { margin: 1rem 0; padding: .9rem 1rem; border: 1px solid #bbd1c7; border-radius: .55rem; background: #eff7f2; }
+  .class-tip h2 { font-size: 1.12rem; margin: 0 0 .35rem; }
+  .class-tip ol { padding-inline-start: 1.25rem; margin: 0; }
+  .class-tip li + li { margin-top: .24rem; }
+  @media(max-width: 760px) { .stations { grid-template-columns: minmax(0,1fr); } }
+</style>

@@ -25,9 +25,9 @@ const related = stationLesson(station);
       <summary>Kịch bản chiếu lớp · {station.minutes}</summary>
       <ol>{station.teaching.steps.map((step) => <li>{step}</li>)}</ol>
       <p><strong>Câu chốt:</strong> {station.teaching.check}</p>
-      <p><a href={stationUrl(station) + 'dap-an/'}>Mở đáp án và thang chấm để in</a></p>
+      <p><a href={stationUrl(station) + 'dap-an/'}>Mở đáp án và thang chấm để in</a> · <a href={labRoomUrl + 'giao-vien/'}>Góc giáo viên</a></p>
     </details>
-    <div class="lesson-text station-lab"><LabStation station={station} /></div>
+    <div class="lesson-text station-lab" id="ban-thi-nghiem"><LabStation station={station} /></div>
   </article>
 </Shell>
 <style>
@@ -41,5 +41,5 @@ const related = stationLesson(station);
   .station-teaching summary { cursor: pointer; font-weight: 700; color: #11483e; }
   .station-teaching li + li { margin-top: .35rem; }
   .station-teaching p { margin-block-end: .25rem; }
-  .station-lab { max-width: none; }
+  .station-lab { max-width: none; scroll-margin-top: 5rem; }
 </style>

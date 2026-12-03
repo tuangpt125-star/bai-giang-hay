@@ -1,6 +1,6 @@
 ---
 import Shell from '../../layouts/Shell.astro';
-import { labStations, stationUrl } from '../../science/lab-room';
+import { labStations, labRoomUrl, stationUrl } from '../../science/lab-room';
 
 const roomImage = import.meta.env.BASE_URL + 'images/phong-thi-nghiem-goc-cua.webp';
 const benches = { rate: { number: '01', side: 'left', equipment: 'Bình phản ứng, ống thu khí và đồng hồ' },
@@ -13,6 +13,7 @@ const benches = { rate: { number: '01', side: 'left', equipment: 'Bình phản �
       <p class="label">KHOA HỌC TỰ NHIÊN · PHÒNG THỰC HÀNH</p>
       <h1>Phòng thí nghiệm ảo</h1>
       <p>Chọn bàn Hóa trong ảnh hoặc mở bàn Vật lý từ danh sách bên dưới.</p>
+      <a class="room-teacher-link" href={labRoomUrl + 'giao-vien/'}>Góc giáo viên: Mở bàn chiếu, phiếu và đáp án</a>
     </header>
 
     <figure class="room-figure" aria-labelledby="goc-phong-caption">
@@ -70,6 +71,7 @@ const benches = { rate: { number: '01', side: 'left', equipment: 'Bình phản �
   .room-intro { margin-bottom: clamp(.85rem,2vw,1.3rem); }
   .room-intro h1 { font-size: clamp(1.9rem,4.5vw,3.35rem); margin: .2rem 0 .35rem; line-height: 1.08; }
   .room-intro p { margin: 0; }
+  .room-teacher-link { display: inline-flex; align-items: center; min-height: 44px; margin-top: .15rem; color: #12584e; font-weight: 750; text-underline-offset: .18em; }
   .label { color: #0b6154; font-size: .81rem; font-weight: 750; letter-spacing: .045em; }
   .room-figure { position: relative; overflow: hidden; margin: 0; border: 1px solid #acbbb9; border-radius: .85rem; background: #343a36; color: #fff; }
   .room-scene { position: relative; }
