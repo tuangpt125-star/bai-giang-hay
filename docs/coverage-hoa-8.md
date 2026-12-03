@@ -1,9 +1,13 @@
 # Rà soát nội dung Hóa 8 · Kết nối tri thức
 
-**Nguồn:** [SGK KHTN 8, NXB Giáo dục Việt Nam](https://partner.olm.vn/thu-vien-so/doc-sach/shs-khoa-hoc-tu-nhien.4492018196), trang 24–55; [Sách giáo viên KHTN 8](https://sachdientu.nxbgd.vn/thu-vien-so/doc-sach/sgv-khoa-hoc-tu-nhien.4492016197), mục Bài 5–12.
+**Nguồn:** [SGK KHTN 8, NXB Giáo dục Việt Nam](https://partner.olm.vn/thu-vien-so/doc-sach/shs-khoa-hoc-tu-nhien.4492018196), trang 6–55; [Sách giáo viên KHTN 8](https://sachdientu.nxbgd.vn/thu-vien-so/doc-sach/sgv-khoa-hoc-tu-nhien.4492016197), mục Bài 1–12.
 
 | Bài / trang in | Mạch cần có | Vị trí trong bài đọc |
 | --- | --- | --- |
+| Bài 1, 6–10 | Hoá chất và nhãn; bộ dụng cụ; pH, huyết áp kế, thiết bị điện; thực hành an toàn | I–III; hoạt động theo trạm; câu 1–5 |
+| Bài 2, 11–15 | Biến đổi vật lí/hoá học; chất đầu/sản phẩm và mô hình hạt; dấu hiệu; toả nhiệt/thu nhiệt và ứng dụng | I–III; đối chứng iron–sulfur và thẻ quan sát; câu 1–5 |
+| Bài 3, 16–19 | Mol, số hạt và khối lượng mol; đổi thể tích khí ở 25 °C, 1 bar; tỉ khối khí/khí và khí/không khí | I–III; bảng so sánh hai khí; câu 1–5 |
+| Bài 4, 20–23 | Dung dịch và bão hoà; độ tan; phần trăm và mol; pha theo nồng độ | I–IV; hai quy trình học tập; câu 1–5 |
 | Bài 5, 24–25 | Quan sát trước–sau, phát biểu và giải thích định luật ở cấp độ nguyên tử | I.1, số liệu luyện đọc, mô hình C và O |
 | Bài 5, 25 | Tính khối lượng chưa biết; giải thích hiện tượng trong hệ hở | I.2; câu 1, 4 và 5 |
 | Bài 5, 25–26 | Phương trình chữ, sơ đồ, quy trình cân bằng; hệ số/chỉ số và nhóm nguyên tử | II.1–2; câu 2 và 3 |
