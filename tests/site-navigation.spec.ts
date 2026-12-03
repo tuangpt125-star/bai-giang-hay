@@ -292,6 +292,60 @@ test('chuyển sang bài mẫu khi ảnh đang xử lí vẫn lưu đúng bản 
   await expect(image).toBeVisible();
 });
 
+test('bản soạn cũ ở thẻ khác không ghi đè bản mới vừa lưu', async ({ page, context }) => {
+  const url = `${prefix}soan-bai/?bai=8-5`;
+  const second = await context.newPage();
+  await Promise.all([page.goto(url), second.goto(url)]);
+  const initialNote = await page.locator('[data-card-notes]').inputValue();
+  const body = 'Nội dung đã lưu từ thẻ thứ nhất.';
+  const note = 'Chỉnh sửa còn mở trong thẻ thứ hai.';
+  await page.locator('[data-card-body]').fill(body);
+  await expect(page.locator('[data-save-status]')).toHaveText('Đã lưu trên trình duyệt này.');
+
+  await second.locator('[data-card-notes]').fill(note);
+  await expect(second.locator('[data-save-status]')).toContainText('Bản nháp đã thay đổi ở thẻ khác.');
+  await second.getByRole('button', { name: 'Dùng bài mẫu', exact: true }).click();
+  await second.getByRole('button', { name: 'Về bản đang soạn', exact: true }).click();
+  await expect(second.locator('[data-card-notes]')).toHaveValue(note);
+  await expect(second.locator('[data-save-status]')).toContainText('Bản nháp đã thay đổi ở thẻ khác.');
+  await page.reload();
+  await expect(page.locator('[data-card-body]')).toHaveValue(body);
+  await expect(page.locator('[data-card-notes]')).toHaveValue(initialNote);
+});
+
+test('hai thẻ tự lưu cùng lúc chỉ lưu một phiên bản và báo xung đột ở thẻ còn lại', async ({ page, context }) => {
+  const tabs = [page, await context.newPage()];
+  const start = new Date('2026-01-01T00:00:00Z');
+  const contents = ['Nội dung từ thẻ đầu tiên', 'Nội dung từ thẻ thứ hai'];
+  await Promise.all(tabs.map(async (tab, index) => {
+    await tab.clock.install({ time: start });
+    await tab.clock.pauseAt(new Date(start.getTime() + 60_000));
+    await tab.goto(`${prefix}soan-bai/?bai=8-5`);
+    await tab.locator('[data-card-body]').fill(contents[index]);
+  }));
+  await Promise.all(tabs.map((tab) => tab.clock.fastForward(260)));
+  const readStatuses = () => Promise.all(tabs.map((tab) => tab.locator('[data-save-status]').textContent()));
+  const saved = 'Đã lưu trên trình duyệt này.';
+  await expect.poll(async () => (await readStatuses()).filter((status) => status === saved)).toHaveLength(1);
+  await expect.poll(async () => (await readStatuses()).filter((status) => status?.includes('Bản nháp đã thay đổi ở thẻ khác.'))).toHaveLength(1);
+  const winner = (await readStatuses()).indexOf(saved);
+  const storedText = await page.evaluate(() => JSON.parse(localStorage.getItem('bai-giang-hay:soan-bai:v1:8-5:student')!).cards[0].body);
+  expect(storedText).toBe(contents[winner]);
+  await expect(tabs[1 - winner].locator('[data-card-body]')).toHaveValue(contents[1 - winner]);
+});
+
+test('tải lại ngay sau khi gõ vẫn giữ bản nháp', async ({ page }) => {
+  const start = new Date('2026-01-01T00:00:00Z');
+  await page.clock.install({ time: start });
+  await page.clock.pauseAt(new Date(start.getTime() + 60_000));
+  await page.goto(`${prefix}soan-bai/?bai=8-5`);
+  const body = page.locator('[data-card-body]');
+  await body.fill('Bản nháp được giữ khi tải lại ngay.');
+  await expect(page.locator('[data-save-status]')).toHaveText('Đang lưu…');
+  await page.reload();
+  await expect(body).toHaveValue('Bản nháp được giữ khi tải lại ngay.');
+});
+
 test('nút trình chiếu vẫn trong tầm nhìn khi cuộn slide dài', async ({ page }) => {
   await page.goto(`${prefix}soan-bai/`);
   await page.locator('[data-card-body]').fill('Một dòng dài trong slide\n'.repeat(27));
