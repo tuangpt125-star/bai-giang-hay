@@ -1,6 +1,7 @@
 ---
 import Icon from '../components/Icon.astro';
 import { books, catalogUrl, defaultBook, homeUrl, subjects, type Book } from '../book';
+import { materialsUrl } from '../materials';
 import '../styles/site.css';
 
 interface Props {
@@ -9,9 +10,10 @@ interface Props {
   currentChapter?: string;
   isHome?: boolean;
   currentLesson?: string;
+  currentArea?: "materials";
 }
 
-const { title, book = defaultBook, currentChapter, isHome, currentLesson } = Astro.props;
+const { title, book = defaultBook, currentChapter, isHome, currentLesson, currentArea } = Astro.props;
 const chapters = book.chapters;
 const current = chapters.find(({ id }) => id === currentChapter);
 const chapterTheme = current?.icon;
@@ -43,6 +45,7 @@ const otherBooks = books.filter((option) => option.grade !== book.grade);
               {books.map((option) => <a href={catalogUrl(option)} aria-current={option.grade === book.grade ? 'true' : undefined}>Lớp {option.grade}</a>)}
             </div>
           )}
+          <a class="navigation-link" href={materialsUrl} aria-current={currentArea === "materials" ? "page" : undefined}><Icon name="book" size={18} /> Tài liệu dạy học</a>
           <span class="navigation-label chapter-navigation">CHƯƠNG TRONG SÁCH</span>
           {chapters.map((chapter) => (
             <a class="navigation-link chapter-link" data-chapter={chapter.icon} href={`${catalogue}#${chapter.id}`} aria-current={currentChapter === chapter.id ? 'location' : undefined}>
