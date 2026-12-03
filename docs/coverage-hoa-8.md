@@ -36,3 +36,7 @@ Bài đọc là học liệu tự biên soạn, dùng ví dụ và bài tập ri
 Bài 6 có bộ 10 câu luyện tính từ cơ bản đến vận dụng. Bài 9 và Bài 11 có bảng tính tan rút từ các ví dụ tiêu biểu để học sinh luyện tra ngay trên web; tra bảng đầy đủ của SGK cho trường hợp khác.
 
 Đề in A4 và đáp án giáo viên được xuất thành hai tệp riêng cho mỗi chương. Sau khi sửa phần đề trong MDX, chạy trình tạo lại PDF để giữ bản in đồng nhất với bản web: `python scripts/generate-hoa-8-chapter-reviews.py`. Dùng môi trường ReportLab và DejaVu như hướng dẫn README.
+
+Các tình huống mô phỏng bổ sung bám theo mạch bài đọc: mẫu bão hoà có cặn, thay đúng một biến nồng độ, acid với kim loại, chỉ thị khi pH giảm, oxide và kết tủa, và bốn nhóm phản ứng của muối. Dữ liệu mô phỏng không phải kết quả thí nghiệm thật.
+
+**Tuyển tập luyện tập:** 60 câu từ 12 bài đọc, chia một tờ A4 cho từng bài. PDF đáp án riêng, có mục lục dấu trang theo bài trong cả hai tệp. Dùng cùng trình tạo PDF ở trên để cập nhật sau khi thay đổi câu hỏi hoặc lời giải trên web.

@@ -254,7 +254,7 @@ export function drawScience(pen: Pen, key: string, kind: DiagramKind, scenario: 
   else if (key === '8-31') elbow(pen,variant,progress);
   else if (key === '8-34') lungs(pen,variant,progress);
   else if (key === '7-4') periodTable(pen,variant,progress);
-  else if (key === '8-8') indicator(pen,variant,progress);
+  else if (key === '8-8' && variant < 3) indicator(pen,variant,progress);
   else if (kind === 'bars') bars(pen,scenario,progress);
   else if (kind === 'atom') atom(pen,scenario,progress);
   else if (kind === 'reaction') reaction(pen,scenario,progress);

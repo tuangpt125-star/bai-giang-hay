@@ -61,7 +61,8 @@ export const chemistry = {
   ], 'flow', 'Chọn tình huống và theo dõi thứ tự xử lí.',
   [['Đo thể tích nước','Chọn ống đong, đặt thẳng trên mặt phẳng và đọc ở ngang mắt.','Chọn ống đong|Đặt thẳng|Đọc ngang mắt'],
    ['Chai mất nhãn','Để nguyên chai và báo giáo viên. Chai mất nhãn chưa được dùng.','Dừng thao tác|Báo giáo viên'],
-   ['Làm đổ mẫu chưa rõ chất','Lùi khỏi chỗ đổ và báo giáo viên. Làm theo hướng dẫn của người phụ trách.','Tránh tiếp xúc|Báo giáo viên']],
+   ['Làm đổ mẫu chưa rõ chất','Lùi khỏi chỗ đổ và báo giáo viên. Làm theo hướng dẫn của người phụ trách.','Tránh tiếp xúc|Báo giáo viên'],
+   ['Đổi dây của mạch thực hành','Ngắt nguồn trước khi đổi dây. Kiểm tra chốt, cực và thang đo theo hướng dẫn rồi mới cấp điện lại.','Ngắt nguồn|Kiểm tra mạch|Chờ giáo viên']],
   'Cần đo thể tích, em chọn cốc hay ống đong có độ chia phù hợp?', 'Chọn ống đong. Vạch chia và vị trí đọc ngang mắt giúp đo thể tích.'),
 
   '8-2': lesson('Phân biệt biến đổi vật lí và hoá học, nhận ra phản ứng thu nhiệt hoặc toả nhiệt.', [
@@ -70,7 +71,8 @@ export const chemistry = {
   ], 'reaction', 'Quan sát hạt trước và sau, rồi xem dữ kiện về chất mới và nhiệt.',
   [['Nước đá tan','Chất vẫn là H₂O, chỉ trạng thái thay đổi.','H₂O rắn|H₂O lỏng'],
    ['Hydrogen phản ứng với oxygen','Nước là chất mới và phản ứng toả nhiệt.','2 H₂ + O₂|2 H₂O'],
-   ['Nhiệt phân đá vôi','Calcium carbonate nhận nhiệt, tạo calcium oxide và carbon dioxide.','CaCO₃|CaO + CO₂']],
+   ['Nhiệt phân đá vôi','Calcium carbonate nhận nhiệt, tạo calcium oxide và carbon dioxide.','CaCO₃|CaO + CO₂'],
+   ['Iron và sulfur sau phản ứng','Mô hình có chất mới là iron(II) sulfide. Khác với hỗn hợp ban đầu, nguyên tử đã liên kết theo cách khác.','Fe + S|FeS']],
   'Có bọt khi nước sôi. Chỉ dấu đó đủ để kết luận có phản ứng không?', 'Chưa đủ. Bọt có thể là hơi nước. Phải xét xem có chất mới được tạo thành hay không.'),
 
   '8-3': lesson('Dùng mol để đếm hạt, liên hệ n với khối lượng, thể tích khí và tỉ khối.', [
@@ -85,10 +87,11 @@ export const chemistry = {
   '8-4': lesson('Phân biệt chất tan, dung môi, độ tan, nồng độ phần trăm và nồng độ mol.', [
     ['Quan sát quá trình hoà tan', 'Dung dịch là hỗn hợp đồng nhất của chất tan và dung môi. Ở một nhiệt độ xác định, dung dịch bão hoà không thể hoà tan thêm chất đó. Độ tan cho biết số gam chất tan tối đa trong 100 g nước ở điều kiện đã nêu.'],
     ['Chọn đúng mẫu số', 'C% = m chất tan / m dung dịch × 100%. Nồng độ mol bằng số mol chất tan chia thể tích dung dịch tính bằng lít. Khi thêm nước, lượng chất tan giữ nguyên nếu không có thất thoát.'],
-  ], 'bars', 'Thay khối lượng nước hoặc muối, rồi tính nồng độ trước khi xem kết quả. Các cột tính bằng gam.',
+  ], 'bars', 'So các mẫu tan hết và mẫu có chất rắn còn dư. Dự đoán mẫu số trước khi tính; các cột đều tính bằng gam.',
   [['10 g muối và 90 g nước','100 g dung dịch chứa 10 g muối, nên C% = 10%.','Muối g|Nước g',[10,90]],
    ['Thêm 100 g nước','Khối lượng dung dịch tăng thành 200 g, muối vẫn 10 g. C% = 5%.','Muối g|Nước g',[10,190]],
-   ['20 g muối và 80 g nước','Dung dịch 100 g chứa 20 g muối, nên C% = 20%.','Muối g|Nước g',[20,80]]],
+   ['20 g muối và 80 g nước','Dung dịch 100 g chứa 20 g muối, nên C% = 20%.','Muối g|Nước g',[20,80]],
+   ['Mẫu X bão hoà và có phần rắn dư','18 g X đã tan trong 60 g nước, nên S = 30 g/100 g nước. 9 g X còn rắn không được tính vào 78 g dung dịch.','X đã tan g|Nước g|X rắn dư g',[18,60,9]]],
   'Có 0,25 mol chất tan trong 500 mL dung dịch. Nồng độ mol bằng bao nhiêu?', '500 mL = 0,5 L. Nồng độ là 0,25 : 0,5 = 0,5 mol/L.'),
 
   '8-5': lesson('Giải thích bảo toàn khối lượng và cân bằng phương trình bằng hệ số.', [
@@ -104,7 +107,7 @@ export const chemistry = {
     ['Tính theo số mol', 'Cân bằng phương trình trước, rồi đổi dữ kiện về mol. Hệ số cho tỉ lệ số mol của các chất. Tính số mol chất cần tìm, sau đó đổi sang gam hoặc lít ở điều kiện đã cho.'],
     ['Tính hiệu suất', 'Hiệu suất bằng lượng sản phẩm thực tế chia lượng sản phẩm theo lí thuyết rồi nhân 100%. Hai lượng phải cùng đại lượng và đơn vị. Khi đề bài có dư chất này, tính theo lượng chất phản ứng hết.'],
   ], 'bars', 'Xét phản ứng CaCO₃ → CaO + CO₂. So lượng CO₂ lí thuyết và số thu được.',
-  [['1 mol CaCO₃, hiệu suất 100%','Tỉ lệ 1 : 1 cho 1 mol CO₂, tương đương 44 g.','Lí thuyết g|Thu được g',[44,44]],
+  [['1 mol CaCO₃, hiệu suất 100%','Tỉ lệ 1 : 1 cho 1 mol CO₂, tương đương 44 g hoặc 24,79 L ở 25 °C, 1 bar.','Lí thuyết g|Thu được g',[44,44]],
    ['1 mol CaCO₃, hiệu suất 75%','Lượng CO₂ thu được là 44 × 0,75 = 33 g.','Lí thuyết g|Thu được g',[44,33]],
    ['0,5 mol CaCO₃, hiệu suất 100%','Lượng CO₂ lí thuyết là 0,5 mol, tương đương 22 g.','Lí thuyết g|Thu được g',[22,22]]],
   'Lí thuyết thu 20 g, thực tế thu 16 g. Hiệu suất là bao nhiêu?', '16 : 20 × 100% = 80%.'),
@@ -115,25 +118,30 @@ export const chemistry = {
   ], 'bars', 'So thời gian để thu cùng một lượng khí. Các số liệu tính bằng giây và dùng để minh hoạ.',
   [['Mẫu chuẩn và mẫu nghiền','Mẫu có bề mặt tiếp xúc lớn đạt cùng lượng khí nhanh hơn.','Nguyên miếng s|Nghiền nhỏ s',[60,24]],
    ['Giữ mẫu, tăng nhiệt độ','Trong ví dụ này, hỗn hợp ấm đạt cùng lượng khí sớm hơn.','Mát s|Ấm s',[60,33]],
-   ['Giữ mẫu, thêm xúc tác','Mẫu có xúc tác đạt mốc sớm hơn. Tổng sản phẩm cuối có thể bằng nhau.','Không xúc tác s|Có xúc tác s',[60,15]]],
+   ['Giữ mẫu, thêm xúc tác','Mẫu có xúc tác đạt mốc sớm hơn. Tổng sản phẩm cuối có thể bằng nhau.','Không xúc tác s|Có xúc tác s',[60,15]],
+   ['Chỉ đổi nồng độ acid','Khi giữ kim loại, nhiệt độ và các điều kiện khác như nhau, mẫu nồng độ acid lớn hơn đạt cùng mốc khí sớm hơn trong dữ liệu giả lập.','Thấp hơn s|Cao hơn s',[55,29]]],
   'Muốn khảo sát ảnh hưởng của diện tích tiếp xúc, có nên đồng thời tăng nhiệt độ không?', 'Không. Giữ nhiệt độ và các điều kiện khác để quy sự khác biệt cho diện tích tiếp xúc.'),
 
   '8-8': lesson('Nhận biết acid bằng chất chỉ thị và giải thích một số tính chất cơ bản.', [
     ['Acid và dấu hiệu nhận biết', 'Trong nước, acid tạo ion H⁺ theo cách viết giản lược của bài học. Dung dịch acid làm quỳ tím chuyển đỏ. Có thể gặp acetic acid trong giấm và citric acid trong quả chua. Trong phòng thí nghiệm chỉ dùng chất chỉ thị để kiểm tra.'],
     ['Tính chất và sử dụng', 'Một số acid phản ứng với một số kim loại tạo muối và hydrogen. Acid còn có thể phản ứng với base. Khả năng phản ứng phụ thuộc cặp chất và điều kiện nên cần quan sát đúng mẫu đã chọn.'],
-  ], 'flow', 'Dùng giấy quỳ ảo cho ba mẫu và so màu quan sát được.',
+  ], 'flow', 'Chọn bài thử quỳ hoặc so hiện tượng kim loại gặp HCl loãng trong mô hình.',
   [['Giấm loãng','Giấy quỳ tím chuyển đỏ.','Quỳ tím|Mẫu acid|Đỏ'],
    ['Nước tinh khiết','Giấy quỳ tím giữ màu trong mô hình.','Quỳ tím|Mẫu trung tính|Tím'],
-   ['Dung dịch base','Giấy quỳ tím chuyển xanh.','Quỳ tím|Mẫu base|Xanh']],
+   ['Dung dịch base','Giấy quỳ tím chuyển xanh.','Quỳ tím|Mẫu base|Xanh'],
+   ['Iron và HCl loãng','Mô hình có khí hydrogen: Fe + 2HCl → FeCl₂ + H₂. Không chỉ dựa vào bọt để nhận diện khí.','Fe + HCl|Bọt khí|H₂ + muối'],
+   ['Zinc và HCl loãng','Mô hình có khí hydrogen: Zn + 2HCl → ZnCl₂ + H₂.','Zn + HCl|Bọt khí|H₂ + muối'],
+   ['Copper và HCl loãng','Không quan sát khí H₂ trong điều kiện thông thường. Không phải mọi kim loại đều phản ứng giống nhau.','Cu + HCl|Không có H₂']],
   'Một dung dịch làm quỳ tím đỏ. Có thể kết luận đó chắc chắn là hydrochloric acid không?', 'Không. Có thể nhận biết tính acid, nhưng cần thêm dữ kiện để xác định acid cụ thể.'),
 
   '8-9': lesson('Nhận biết base, đọc thang pH và liên hệ phản ứng trung hoà.', [
     ['Base và kiềm', 'Các base được học thường gồm ion kim loại và nhóm hydroxide. Base tan trong nước gọi là kiềm. Dung dịch kiềm làm quỳ tím hoá xanh. Acid có thể phản ứng với base tạo muối và nước.'],
     ['Đọc thang pH', 'Ở mức học này, pH nhỏ hơn 7 biểu thị môi trường acid, pH bằng 7 là trung tính, pH lớn hơn 7 là base. Phải dùng thang màu phù hợp với giấy chỉ thị hoặc dụng cụ đo.'],
-  ], 'bars', 'Chọn một cặp dung dịch và đối chiếu pH trên cùng thang.',
+  ], 'bars', 'Đọc số pH dự kiến trong từng mô hình. Các giá trị là giả lập; mẫu thực tế có thể khác.',
   [['Giấm và nước','Giấm có tính acid, nước tinh khiết được mô hình hoá là trung tính.','Giấm pH|Nước pH',[3,7]],
    ['Nước và xà phòng','Mẫu xà phòng có pH trên 7. Giá trị cụ thể phụ thuộc mẫu.','Nước pH|Xà phòng pH',[7,10]],
-   ['Nước chanh và dung dịch kiềm','Mẫu pH 2 có tính acid, mẫu pH 11 có tính base.','Chanh pH|Kiềm pH',[2,11]]],
+   ['Nước chanh và dung dịch kiềm','Mẫu pH 2 có tính acid, mẫu pH 11 có tính base.','Chanh pH|Kiềm pH',[2,11]],
+   ['Mẫu kiềm trước và sau khi thêm acid','pH giảm. Mất màu phenolphthalein không chứng minh pH đúng bằng 7: mẫu sau có thể mang tính acid.','Trước pH|Sau pH',[11,6]]],
   'Thứ nào có tính base, mẫu pH 5 hay mẫu pH 9?', 'Mẫu pH 9 có tính base. Mẫu pH 5 nằm dưới 7 nên có tính acid.'),
 
   '8-10': lesson('Nhận ra oxide và phân biệt các nhóm qua phản ứng điển hình.', [
@@ -142,17 +150,23 @@ export const chemistry = {
   ], 'reaction', 'Chọn oxide và theo dõi một phản ứng minh hoạ bằng công thức.',
   [['CaO gặp nước','Mô hình cho sản phẩm calcium hydroxide.','CaO + H₂O|Ca(OH)₂'],
    ['CO₂ gặp nước','Một phần CO₂ hoà tan tạo carbonic acid trong nước.','CO₂ + H₂O|H₂CO₃'],
-   ['Al₂O₃ gặp acid','Với acid phù hợp, oxide lưỡng tính cho muối và nước.','Al₂O₃ + 6 HCl|2 AlCl₃ + 3 H₂O']],
+   ['Al₂O₃ gặp acid','Với acid phù hợp, oxide lưỡng tính cho muối và nước.','Al₂O₃ + 6 HCl|2 AlCl₃ + 3 H₂O'],
+   ['CuO gặp acid','CuO đen giảm dần; oxide base phản ứng với acid tạo muối copper(II) và nước.','CuO + 2 HCl|CuCl₂ + H₂O'],
+   ['CO₂ gặp nước vôi trong','Calcium carbonate không tan làm nước vôi trong vẩn đục.','CO₂ + Ca(OH)₂|CaCO₃↓ + H₂O'],
+   ['Tiếp tục cho CO₂ dư trong mô hình','Calcium hydrogencarbonate tan được tạo thành, giải thích vì sao độ đục có thể giảm.','CaCO₃ + CO₂ + H₂O|Ca(HCO₃)₂']],
   'Chất nào là oxide, SO₂ hay Na₂SO₄?', 'SO₂ là oxide vì có đúng hai nguyên tố là sulfur và oxygen.'),
 
   '8-11': lesson('Đọc thành phần, gọi tên muối và nhận biết dấu hiệu của phản ứng tạo muối.', [
     ['Đọc cấu tạo của muối', 'Muối thường gồm ion dương kim loại hoặc ammonium và ion âm gốc acid. Ví dụ Na₂SO₄ là sodium sulfate. Khi tra bảng tính tan, tìm giao điểm của dòng và cột ứng với hai ion.'],
     ['Từ bằng chứng đến sản phẩm', 'Khi trộn hai dung dịch, phản ứng trao đổi có thể tạo chất kết tủa, khí hoặc chất ít phân li như nước. Dựa vào thành phần và điều kiện để dự đoán. Nếu tất cả các ion vẫn hoà tan và không có yếu tố thúc đẩy thì không quan sát được phản ứng trao đổi.'],
   ], 'reaction', 'Chọn cặp dung dịch mô hình và theo dõi dấu hiệu tạo sản phẩm.',
-  [['Calcium chloride và sodium carbonate','Calcium carbonate ít tan xuất hiện như chất rắn.','CaCl₂ + Na₂CO₃|CaCO₃↓ + 2 NaCl'],
+  [['Calcium chloride và sodium carbonate','Calcium carbonate không tan theo bảng của bài, xuất hiện như kết tủa trắng.','CaCl₂ + Na₂CO₃|CaCO₃↓ + 2 NaCl'],
    ['Hydrochloric acid và sodium hydroxide','Mô hình tạo sodium chloride và nước.','HCl + NaOH|NaCl + H₂O'],
-   ['Sodium chloride và potassium nitrate','Các ion trong mô hình vẫn nằm trong dung dịch, không có kết tủa.','NaCl + KNO₃|Các ion vẫn phân tán']],
-  'Trong ví dụ đầu, sản phẩm nào tạo cặn trắng?', 'Calcium carbonate, CaCO₃, là muối ít tan tách ra khỏi dung dịch.'),
+   ['Sodium chloride và potassium nitrate','Các ion trong mô hình vẫn nằm trong dung dịch, không có kết tủa.','NaCl + KNO₃|Các ion vẫn phân tán'],
+   ['Iron và copper(II) sulfate','Copper màu đỏ nâu xuất hiện: đây là phản ứng thế của kim loại với dung dịch muối.','Fe + CuSO₄|FeSO₄ + Cu'],
+   ['Calcium carbonate và hydrochloric acid','Bọt khí CO₂ xuất hiện theo phương trình phản ứng.','CaCO₃ + 2 HCl|CaCl₂ + CO₂↑ + H₂O'],
+   ['Copper(II) sulfate và sodium hydroxide','Copper(II) hydroxide không tan tạo kết tủa xanh.','CuSO₄ + 2 NaOH|Cu(OH)₂↓ + Na₂SO₄']],
+  'Trong ví dụ đầu, sản phẩm nào tạo cặn trắng?', 'Calcium carbonate, CaCO₃, là muối không tan theo bảng của bài, tách ra dưới dạng kết tủa.'),
 
   '8-12': lesson('Đọc nhãn đạm, lân, kali và liên hệ sử dụng phân bón hợp lí với môi trường.', [
     ['Nhìn theo nhu cầu của cây', 'Phân đạm cung cấp nitrogen, phân lân cung cấp phosphorus và phân kali cung cấp potassium dưới những dạng phù hợp. Phân NPK cung cấp nhiều nhóm dinh dưỡng. Nhãn phổ biến ghi phần trăm N, P₂O₅ quy đổi và K₂O quy đổi.'],
