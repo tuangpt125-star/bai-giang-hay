@@ -93,6 +93,7 @@
   .app, .main { display: block; margin: 0; padding: 0; max-width: none; }
   .print-area { display: block; }
   .print-area h1 { font-size: 20pt; margin: 0 0 .4rem; }
+  .print-area > p, .print-card > p { white-space: pre-wrap; overflow-wrap: anywhere; }
   .print-card { margin: .6rem 0; break-inside: avoid; }
   .print-area[data-mode='student'] .print-card { break-after: page; margin: 0; }
   .print-area[data-mode='student'] .print-card:last-child { break-after: auto; }

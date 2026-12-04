@@ -712,4 +712,16 @@ test('lệnh in của trình duyệt đưa nội dung bài soạn mới nhất v
   await page.evaluate(() => { window.print = () => window.dispatchEvent(new Event('beforeprint')); });
   await page.getByRole('button', { name: 'In hoặc lưu PDF', exact: true }).click();
   await expect(printArea.locator('.print-card').first()).toContainText('Đối chiếu hai kết quả trước khi kết luận.');
+
+  await page.getByRole('radio', { name: 'Giáo án giáo viên' }).check();
+  await page.locator('[data-materials]').fill('Máy chiếu\nPhiếu học tập');
+  await page.locator('[data-card-notes]').fill('Đọc dự đoán\nSo sánh với quan sát');
+  await print.click();
+  await page.emulateMedia({ media: 'print' });
+  const materials = printArea.locator(':scope > p');
+  const notes = printArea.locator('.print-card').first().locator(':scope > p');
+  await expect(materials).toHaveCSS('white-space', 'pre-wrap');
+  await expect(notes).toHaveCSS('white-space', 'pre-wrap');
+  expect(await materials.textContent()).toContain('Máy chiếu\nPhiếu học tập');
+  expect(await notes.textContent()).toContain('Đọc dự đoán\nSo sánh với quan sát');
 });
