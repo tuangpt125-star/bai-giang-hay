@@ -191,6 +191,10 @@ test('cân bằng phương trình phân biệt hệ số thiếu, chưa cân b�
   await oxygen.fill('1');
   await run.click();
   await expect(status).toContainText('Hai vế chưa cân bằng');
+  const rows = lab.locator('[data-science-rows] tr');
+  await record.press('Enter');
+  await expect(rows).toHaveCount(1);
+  await expect(run).toBeFocused();
   await hydrogen.fill('4');
   await oxygen.fill('2');
   await water.fill('4');
@@ -202,6 +206,16 @@ test('cân bằng phương trình phân biệt hệ số thiếu, chưa cân b�
   await run.click();
   await expect(status).toContainText('Hai vế cân bằng với bộ hệ số tối giản.');
   await expect(record).toBeEnabled();
+  await record.press('Enter');
+  await expect(rows).toHaveCount(2);
+  const undo = lab.getByRole('button', { name: 'Bỏ lượt cuối', exact: true });
+  await undo.press('Enter');
+  await expect(rows).toHaveCount(1);
+  await expect(rows.first()).toContainText('Hai vế chưa cân bằng');
+  await undo.press('Enter');
+  await expect(rows).toHaveCount(0);
+  await expect(undo).toBeHidden();
+  await expect(run).toBeFocused();
 });
 
 test('mọi liên kết nội bộ trong bản dựng đến được trang, tệp hoặc mục trong trang', async ({ page }, info) => {
