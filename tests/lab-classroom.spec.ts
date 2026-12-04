@@ -115,6 +115,9 @@ test('Thu khí: bàn phím theo được lượt đo từ lúc chạy đến lú
   await seconds.press('Enter');
   await expect(status).toContainText('Đã ghi số đo mẫu B');
   await expect(status).toBeFocused();
+  await page.getByRole('button', { name: 'Làm lại lượt này', exact: true }).press('Enter');
+  await expect(page.locator('[data-rate-tool=seal]')).toBeFocused();
+  await expect(page.locator('[data-rate-read]')).toBeHidden();
 });
 
 test('pH: giữ mẫu và que đã nhúng khi mở câu hỏi', async ({ page }) => {

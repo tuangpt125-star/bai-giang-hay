@@ -347,7 +347,10 @@ import { rateFactors, rateTargetMl } from '../science/rate-investigation';
         root.querySelector('#rate-observe')?.scrollIntoView({ block: 'start', behavior: 'instant' });
       }
     });
-    reset.addEventListener('click', prepare);
+    reset.addEventListener('click', (event) => {
+      prepare();
+      if (event.detail === 0) tool('seal').focus();
+    });
     for (const option of choices) option.addEventListener('click', () => {
       conclusions.set(factor, option.dataset.rateAnswer ?? '');
       persist();
