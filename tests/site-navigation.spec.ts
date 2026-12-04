@@ -22,9 +22,13 @@ test('mục lục tìm đúng số bài và mở được Mở đầu sau khi l�
     await search.fill(query);
     await expect(results).toHaveText(['Bài 2']);
   }
+  await search.press('Enter');
+  await expect(page.locator('[data-lesson]:visible .lesson-row')).toBeFocused();
   await search.fill('bai 99');
   await expect(results).toHaveCount(0);
   await expect(page.getByText('Không tìm thấy bài phù hợp.')).toBeVisible();
+  await search.press('Enter');
+  await expect(search).toBeFocused();
   await search.fill('tac dung lam quay');
   await expect(results).toHaveText(['Bài 18']);
   const introduction = page.locator('#mo-dau');
