@@ -85,6 +85,7 @@ const otherBooks = books.filter((option) => option.grade !== book.grade);
     <script>
       const button = document.querySelector<HTMLButtonElement>('.mobile-menu');
       const sidebar = document.querySelector<HTMLElement>('#site-sidebar');
+      const isMenuOpen = () => button?.getAttribute('aria-expanded') === 'true';
 
       function setMenu(open: boolean) {
         button?.setAttribute('aria-expanded', String(open));
@@ -93,17 +94,25 @@ const otherBooks = books.filter((option) => option.grade !== book.grade);
       }
 
       button?.addEventListener('click', () => {
-        const open = button.getAttribute('aria-expanded') !== 'true';
+        const open = !isMenuOpen();
         setMenu(open);
         if (open) sidebar?.querySelector('a')?.focus();
       });
       sidebar?.addEventListener('click', (event) => {
         if (event.target instanceof Element && event.target.closest('a')) setMenu(false);
       });
+      function dismissOutsideMenu(event: Event) {
+        const target = event.target;
+        if (!isMenuOpen() || !(target instanceof Node) || sidebar?.contains(target) || button?.contains(target)) return;
+        setMenu(false);
+        if (event.type === 'click' && document.activeElement === document.body) button?.focus();
+      }
+      document.addEventListener('focusin', dismissOutsideMenu);
+      document.addEventListener('click', dismissOutsideMenu);
       document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape' && button?.getAttribute('aria-expanded') === 'true') {
+        if (event.key === 'Escape' && isMenuOpen()) {
           setMenu(false);
-          button.focus();
+          button?.focus();
         }
       });
     </script>

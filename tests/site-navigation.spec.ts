@@ -487,6 +487,18 @@ test('mở mục lục trên màn hình nhỏ đưa bàn phím vào các liên k
   await expect(sidebar).toBeHidden();
   await expect(open).toHaveAttribute('aria-expanded', 'false');
   await expect(open).toBeFocused();
+
+  const breadcrumbs = page.getByRole('navigation', { name: 'Đường dẫn trang' });
+  await open.press('Enter');
+  await sidebar.getByRole('link').last().press('Tab');
+  await page.keyboard.press('Tab');
+  await expect(breadcrumbs.getByRole('link', { name: 'Lớp 8' })).toBeFocused();
+  await expect(sidebar).toBeHidden();
+
+  await open.click();
+  await breadcrumbs.getByText('KHTN', { exact: true }).click();
+  await expect(sidebar).toBeHidden();
+  await expect(open).toBeFocused();
 });
 
 test('lệnh in của trình duyệt đưa nội dung bài soạn mới nhất vào PDF', async ({ page }, info) => {
