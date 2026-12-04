@@ -18,7 +18,7 @@ test('mục lục tìm đúng số bài và mở được Mở đầu sau khi l�
   await page.goto(prefix);
   const search = page.getByRole('searchbox', { name: 'Tìm bài học' });
   const results = page.locator('[data-lesson]:visible .lesson-number');
-  for (const query of ['Bài 2', '02', 'bai 2']) {
+  for (const query of ['Bài 2', '02', 'bai 2', 'Bài 2.', 'Bài 2:']) {
     await search.fill(query);
     await expect(results).toHaveText(['Bài 2']);
   }
