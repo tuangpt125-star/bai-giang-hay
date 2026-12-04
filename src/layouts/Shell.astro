@@ -1,6 +1,6 @@
 ---
 import Icon from '../components/Icon.astro';
-import { books, catalogUrl, defaultBook, homeUrl, subjects, type Book } from '../book';
+import { books, catalogUrl, defaultBook, homeUrl, subjects, workspaceUrl, type Book } from '../book';
 import { labRoomUrl } from '../science/lab-room';
 import { materialsUrl } from '../materials';
 import '../styles/site.css';
@@ -11,7 +11,7 @@ interface Props {
   currentChapter?: string;
   isHome?: boolean;
   currentLesson?: string;
-  currentArea?: "materials" | "labs";
+  currentArea?: "materials" | "labs" | "planner";
 }
 
 const { title, book = defaultBook, currentChapter, isHome, currentLesson, currentArea } = Astro.props;
@@ -48,6 +48,7 @@ const otherBooks = books.filter((option) => option.grade !== book.grade);
           )}
           <a class="navigation-link" href={materialsUrl} aria-current={currentArea === "materials" ? "page" : undefined}><Icon name="book" size={18} /> Tài liệu dạy học</a>
           <a class="navigation-link" href={labRoomUrl} aria-current={currentArea === "labs" ? "page" : undefined}><Icon name="grid" size={18} /> Phòng thí nghiệm ảo</a>
+          <a class="navigation-link" href={workspaceUrl} aria-current={currentArea === "planner" ? "page" : undefined}><Icon name="document" size={18} /> Soạn bài</a>
           <span class="navigation-label chapter-navigation">CHƯƠNG TRONG SÁCH</span>
           {chapters.map((chapter) => (
             <a class="navigation-link chapter-link" data-chapter={chapter.icon} href={`${catalogue}#${chapter.id}`} aria-current={currentChapter === chapter.id ? 'location' : undefined}>

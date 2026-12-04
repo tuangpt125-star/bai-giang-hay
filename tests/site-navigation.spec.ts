@@ -38,6 +38,18 @@ test('mục lục tìm đúng số bài và mở được Mở đầu sau khi l�
   await expect(introduction.getByRole('link').first()).toBeFocused();
 });
 
+test('mở Soạn bài từ điều hướng chính của phòng thí nghiệm', async ({ page }) => {
+  await page.goto(`${prefix}phong-thi-nghiem/`);
+  const menu = page.locator('.mobile-menu');
+  const navigation = page.getByRole('navigation', { name: 'Điều hướng chính' });
+  if (await menu.isVisible()) await menu.press('Enter');
+  await navigation.getByRole('link', { name: 'Soạn bài', exact: true }).press('Enter', { timeout: 5_000 });
+  await expect(page.getByRole('heading', { name: 'Soạn bài', exact: true })).toBeVisible();
+  await expect(page.getByRole('combobox', { name: 'Bài học' })).toBeVisible();
+  if (await menu.isVisible()) await menu.press('Enter');
+  await expect(navigation.getByRole('link', { name: 'Soạn bài', exact: true })).toHaveAttribute('aria-current', 'page');
+});
+
 test('liên kết trong bài đọc đưa tiêu điểm tới nội dung và đánh dấu mục đang chọn', async ({ page }) => {
   const lesson = `${prefix}ket-noi-tri-thuc/lop-8/khoa-hoc-tu-nhien/acid/`;
   await page.goto(lesson);
