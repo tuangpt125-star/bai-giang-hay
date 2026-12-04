@@ -425,6 +425,22 @@ test('ngày sai không làm mất nội dung mới hoặc bản nháp đã lưu'
   await expect(page.locator('[data-save-status]')).toContainText('Hãy nhập lại ngày');
 });
 
+test('thời lượng trong giáo án khớp với bản xem trước và bản đã lưu', async ({ page }) => {
+  await page.goto(`${prefix}soan-bai/?bai=8-5&che-do=giao-vien`);
+  const duration = page.getByRole('spinbutton', { name: 'Thời lượng (phút)' });
+  const stage = page.locator('[data-preview] [data-output-stage]');
+  for (const [input, saved] of [['15.6', '16'], ['300', '240'], ['-5', '0']]) {
+    await duration.fill(input);
+    await duration.press('Tab');
+    await expect(duration).toHaveValue(saved);
+    await expect(stage).toHaveText(`${saved} phút`);
+  }
+  await expect(page.locator('[data-save-status]')).toHaveText('Đã lưu trên trình duyệt này.');
+  await page.reload();
+  await expect(duration).toHaveValue('0');
+  await expect(stage).toHaveText('0 phút');
+});
+
 test('sắp xếp và xóa slide giữ tiêu điểm ở nút còn dùng được', async ({ page }) => {
   await page.goto(`${prefix}soan-bai/`);
   const slides = page.getByRole('navigation', { name: 'Chọn phần soạn' });

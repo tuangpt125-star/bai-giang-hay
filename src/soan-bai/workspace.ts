@@ -472,6 +472,7 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
   edit(fields.cardBody, (text) => { draft.cards[active].body = text; });
   edit(fields.cardNotes, (text) => { draft.cards[active].notes = text; });
   edit(fields.minutes, (text) => { draft.cards[active].minutes = Math.max(0, Math.min(240, Math.round(Number(text) || 0))); });
+  fields.minutes.addEventListener('change', () => { fields.minutes.value = String(draft.cards[active].minutes); });
   edit(fields.caption, (text) => { draft.cards[active].caption = text; });
 
   find('sample-toggle').addEventListener('click', () => {
