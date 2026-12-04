@@ -64,7 +64,7 @@ const densityCover = book.grade === 8 && lesson.slug === 'khoi-luong-rieng';
 const materials = findMaterials(book.seriesSlug, book.grade, book.slug, lesson.slug);
 const pages = lesson.pages[0] === lesson.pages[1] ? lesson.pages[0] : lesson.pages.join('–');
 ---
-<Shell book={book} title={`Bài ${lesson.number}. ${lesson.title}`} currentChapter={lesson.chapter.id} currentLesson={`Bài ${lesson.number}`}>
+<Shell book={book} title={`Bài ${lesson.number}. ${lesson.title}`} currentChapter={lesson.chapter.id} currentLessonNumber={lesson.number}>
   <div class="reading">
     <a class="back-link reading-back" href={`${catalogue}#${lesson.chapter.id}`}>‹ Mục lục · {chapterLabel(lesson.chapter)}</a>
     <header class:list={['reading-header', { 'has-cover': densityCover }]}>
