@@ -555,6 +555,23 @@ test('thời lượng trong giáo án khớp với bản xem trước và bản 
   await expect(stage).toHaveText('0 phút');
 });
 
+test('Soạn bài chuyển được giữa phần soạn và xem trước khi bố cục một cột', async ({ page }) => {
+  await page.goto(`${prefix}soan-bai/`);
+  const body = page.locator('[data-card-body]');
+  await body.fill('Nội dung đang chuẩn bị để xem trước.');
+  await page.getByRole('link', { name: 'Xem trước', exact: true }).press('Enter', { timeout: 5_000 });
+  const previewHeading = page.getByRole('heading', { name: 'Xem trước', exact: true });
+  await expect(previewHeading).toBeFocused();
+  await expect(previewHeading).toBeInViewport();
+  await expect(page.locator('[data-preview]')).toContainText('Nội dung đang chuẩn bị để xem trước.');
+
+  await page.getByRole('link', { name: 'Về phần soạn', exact: true }).press('Enter');
+  const editorHeading = page.getByRole('heading', { name: 'Soạn slide', exact: true });
+  await expect(editorHeading).toBeFocused();
+  await expect(editorHeading).toBeInViewport();
+  await expect(body).toHaveValue('Nội dung đang chuẩn bị để xem trước.');
+});
+
 test('sắp xếp và xóa slide giữ tiêu điểm ở nút còn dùng được', async ({ page }) => {
   await page.goto(`${prefix}soan-bai/`);
   const slides = page.getByRole('navigation', { name: 'Chọn phần soạn' });

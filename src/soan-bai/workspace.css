@@ -31,6 +31,7 @@
 .planner .planner-primary, .planner button[aria-pressed='true'] { border-color: #12665a; background: #12665a; color: white; }
 .editor-header, .preview-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: .4rem .6rem; margin-bottom: .65rem; }
 .editor-header h2, .preview-header h2 { margin: 0; font-size: 1.2rem; }
+.planner .planner-jump { display: none; font-size: .88rem; }
 .save-status, .planner-hint, .preview-header p { font-size: .85rem; }
 [data-date-status]:empty { margin: 0; }
 .planner-hint { white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -82,6 +83,7 @@
 @media (max-width: 1120px) {
   .planner-grid { grid-template-columns: 1fr; }
   .preview-panel { position: static; }
+  .planner .planner-jump { display: inline-flex; }
 }
 @media (max-width: 580px) {
   .planner-setup, .preview-card-content:has(figure:not([hidden])) { grid-template-columns: minmax(0, 1fr); }

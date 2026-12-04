@@ -57,8 +57,11 @@ import '../soan-bai/workspace.css';
     <div class="planner-grid" data-editor hidden>
       <section class="editor-panel" aria-labelledby="editor-heading">
         <header class="editor-header">
-          <div><h2 id="editor-heading" data-editor-heading>Soạn slide</h2><p class="save-status" role="status" data-save-status></p></div>
-          <button type="button" data-print>In hoặc lưu PDF</button>
+          <div><h2 id="editor-heading" data-editor-heading tabindex="-1">Soạn slide</h2><p class="save-status" role="status" data-save-status></p></div>
+          <div class="editor-card-actions">
+            <a class="workspace-link planner-jump" href="#preview-heading">Xem trước</a>
+            <button type="button" data-print>In hoặc lưu PDF</button>
+          </div>
         </header>
         <details class="planner-help">
           <summary>Sao lưu bản nháp</summary>
@@ -106,8 +109,11 @@ import '../soan-bai/workspace.css';
       </section>
       <section class="preview-panel" aria-labelledby="preview-heading">
         <header class="preview-header">
-          <div><h2 id="preview-heading">Xem trước</h2><p data-preview-count></p></div>
-          <button type="button" class="planner-primary" data-present>Trình chiếu</button>
+          <div><h2 id="preview-heading" tabindex="-1">Xem trước</h2><p data-preview-count></p></div>
+          <div class="editor-card-actions">
+            <a class="workspace-link planner-jump" href="#editor-heading">Về phần soạn</a>
+            <button type="button" class="planner-primary" data-present>Trình chiếu</button>
+          </div>
         </header>
         <div data-preview></div>
         <p class="planner-hint" data-preview-notes></p>
