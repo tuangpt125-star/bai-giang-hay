@@ -437,14 +437,17 @@ import { rateFactors, rateTargetMl } from '../science/rate-investigation';
     read.addEventListener('submit', (event) => {
       event.preventDefault();
       if (phase !== 'read' || !pending || pending.factor !== factor || pending.trial !== trial) return;
-      const volume = el<HTMLInputElement>('ml').valueAsNumber;
-      const seconds = el<HTMLInputElement>('seconds').valueAsNumber;
-      if (volume !== rateTargetMl) {
+      const volume = el<HTMLInputElement>('ml');
+      const time = el<HTMLInputElement>('seconds');
+      if (volume.valueAsNumber !== rateTargetMl) {
         status.textContent = 'Vạch chưa đúng. Đọc tại mép trái của đầu pít-tông, sát phần khí. Bấm trực tiếp vào vạch trên ống để phóng lớn.';
+        volume.focus();
         return;
       }
+      const seconds = time.valueAsNumber;
       if (seconds !== pending.seconds) {
         status.textContent = 'Thời gian chưa đúng. Đồng hồ hiện phút:giây. Nhân số phút với 60 rồi cộng số giây.';
+        time.focus();
         return;
       }
       const results = notes.get(factor) ?? {};

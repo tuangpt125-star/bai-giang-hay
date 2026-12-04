@@ -100,8 +100,17 @@ test('Thu khí: bàn phím theo được lượt đo từ lúc chạy đến lú
   await expect(zoom).toBeFocused({ timeout: 8_000 });
   await page.keyboard.press('Enter');
   await expect(zoom).toHaveAttribute('aria-expanded', 'true');
-  await page.locator('[data-rate-ml]').fill('12');
+  const volume = page.locator('[data-rate-ml]');
   const seconds = page.locator('[data-rate-seconds]');
+  await volume.fill('11');
+  await seconds.fill('28');
+  await seconds.press('Enter');
+  await expect(status).toContainText('Vạch chưa đúng');
+  await expect(volume).toBeFocused();
+  await volume.fill('12');
+  await volume.press('Enter');
+  await expect(status).toContainText('Thời gian chưa đúng');
+  await expect(seconds).toBeFocused();
   await seconds.fill('29');
   await seconds.press('Enter');
   await expect(status).toContainText('Đã ghi số đo mẫu B');
