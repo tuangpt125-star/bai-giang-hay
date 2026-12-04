@@ -29,7 +29,16 @@ test('mục lục tìm đúng số bài và mở được Mở đầu sau khi l�
   await expect(results).toHaveText(['Bài 18']);
   const introduction = page.locator('#mo-dau');
   await expect(introduction).toBeHidden();
-  await page.locator('.chapter-card[href="#mo-dau"]').press('Enter');
+  const chapterLink = page.locator('.chapter-card[href="#mo-dau"]');
+  const [chapterTab] = await Promise.all([
+    page.context().waitForEvent('page'),
+    chapterLink.click({ modifiers: ['Control'] }),
+  ]);
+  await expect(chapterTab).toHaveURL(/#mo-dau$/);
+  await chapterTab.close();
+  await expect(search).toHaveValue('tac dung lam quay');
+  await expect(results).toHaveText(['Bài 18']);
+  await chapterLink.press('Enter');
   await expect(search).toHaveValue('');
   await expect(introduction).toBeVisible();
   await expect(page).toHaveURL(/#mo-dau$/);

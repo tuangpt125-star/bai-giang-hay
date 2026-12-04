@@ -139,8 +139,9 @@ const hasAll = lessons.every(hasText);
     const chapterHashes = new Set(groups.map(({ id }) => '#' + id));
     document.querySelectorAll<HTMLAnchorElement>('a[href*="#"]').forEach((link) => {
       if (!chapterHashes.has(link.hash)) return;
-      link.addEventListener('click', () => {
-        if (!search.value) return;
+      link.addEventListener('click', (event) => {
+        if (!search.value || event.defaultPrevented) return;
+        if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         search.value = '';
         search.dispatchEvent(new Event('input'));
       });
