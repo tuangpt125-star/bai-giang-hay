@@ -79,7 +79,7 @@ const hasAll = lessons.every(hasText);
 
     <div class="groups">
       {chapters.map((chapter) => (
-        <section class="lesson-group" data-chapter={chapter.icon} id={chapter.id} aria-labelledby={`${chapter.id}-heading`}>
+        <section class="lesson-group" data-chapter={chapter.icon} id={chapter.id} aria-labelledby={`${chapter.id}-heading`} tabindex="-1">
           <h3 id={`${chapter.id}-heading`}><span>{chapterLabel(chapter)} · {subjects[chapter.subject]}</span>{chapter.title}</h3>
           <ul>
             {chapter.lessons.map((lesson) => (

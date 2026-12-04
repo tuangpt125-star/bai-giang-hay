@@ -29,10 +29,13 @@ test('mục lục tìm đúng số bài và mở được Mở đầu sau khi l�
   await expect(results).toHaveText(['Bài 18']);
   const introduction = page.locator('#mo-dau');
   await expect(introduction).toBeHidden();
-  await page.locator('.chapter-card[href="#mo-dau"]').click();
+  await page.locator('.chapter-card[href="#mo-dau"]').press('Enter');
   await expect(search).toHaveValue('');
   await expect(introduction).toBeVisible();
   await expect(page).toHaveURL(/#mo-dau$/);
+  await expect(introduction).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(introduction.getByRole('link').first()).toBeFocused();
 });
 
 test('liên kết trong bài đọc đưa tiêu điểm tới nội dung và đánh dấu mục đang chọn', async ({ page }) => {
