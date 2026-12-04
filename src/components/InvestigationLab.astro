@@ -70,7 +70,11 @@ const audible = ['sound', 'pitch', 'echo'].includes(definition.model);
         <tbody data-investigation-rows></tbody>
       </table>
     </div>
+    <div class="investigation-actions">
+      <button type="button" data-investigation-undo>Bỏ lượt cuối</button>
+    </div>
   </details>
+  <p class="sr-only" role="status" data-investigation-notebook-status></p>
   <p class="investigation-question"><strong>Rút ra nhận xét.</strong> {definition.question}</p>
 </section>
 
@@ -100,6 +104,7 @@ const audible = ['sound', 'pitch', 'echo'].includes(definition.model);
     const notebook = find<HTMLDetailsElement>('[data-investigation-notebook]');
     const rows = find<HTMLTableSectionElement>('[data-investigation-rows]');
     const count = find('[data-investigation-count]');
+    const notebookStatus = find('[data-investigation-notebook-status]');
     const inputs = lab.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[data-investigation-input]');
     const movingWeight = lab.querySelector<HTMLButtonElement>('[data-investigation-weight]');
     const movingMeter = lab.querySelector<HTMLButtonElement>('[data-investigation-meter]');
@@ -275,11 +280,12 @@ const audible = ['sound', 'pitch', 'echo'].includes(definition.model);
       prediction.value = '';
       prepare();
     });
-    function revealNotebook() {
-      if (rows.rows.length === 0) return;
-      count.textContent = `(${rows.rows.length} lượt)`;
-      notebook.hidden = false;
-      notebook.open = true;
+    function updateNotebook() {
+      const total = rows.rows.length;
+      count.textContent = `(${total} lượt)`;
+      notebook.hidden = total === 0;
+      notebook.open = total > 0;
+      return total;
     }
     record.addEventListener('click', () => {
       if (!latest) return;
@@ -287,11 +293,22 @@ const audible = ['sound', 'pitch', 'echo'].includes(definition.model);
       const observation = latest.measures.map(([term, value]) => term + ' ' + value).join(' · ') + '. ' + latest.note;
       appendTrialRow(rows, trialPrediction ? setup + ' · Dự đoán: ' + trialPrediction : setup, observation);
       saveTrialRows(notebookKey, rows);
-      revealNotebook();
+      notebookStatus.textContent = `Đã ghi lượt ${updateNotebook()}.`;
+      const hadFocus = document.activeElement === record;
       record.disabled = true;
+      if (hadFocus) starting.focus();
+    });
+    find('[data-investigation-undo]').addEventListener('click', () => {
+      const last = rows.lastElementChild;
+      if (!last) return;
+      last.remove();
+      saveTrialRows(notebookKey, rows);
+      const total = updateNotebook();
+      notebookStatus.textContent = total ? `Đã bỏ lượt cuối. Còn ${total} lượt.` : 'Đã bỏ lượt cuối. Bảng đang trống.';
+      if (total === 0) starting.focus();
     });
     restoreTrialRows(notebookKey, rows);
-    revealNotebook();
+    updateNotebook();
     if (!pen) find('.investigation-board').hidden = true;
     keepLabControlVisible(consolePanel, stage);
     prepare();

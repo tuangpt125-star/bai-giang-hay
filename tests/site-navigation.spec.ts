@@ -195,8 +195,9 @@ test('bảng thực hành Vật lí giữ từng lượt đo sau khi tải lại
   const record = lab.getByRole('button', { name: 'Ghi kết quả' });
   await prediction.fill('Dự đoán xe thứ hai đến trước.');
   await run.click();
-  await record.click();
+  await record.press('Enter');
   await expect(rows.first()).toContainText('Dự đoán xe thứ hai đến trước.');
+  await expect(run).toBeFocused();
   const original = await rows.first().getByRole('cell').allTextContents();
   await page.reload();
   await expect(rows.first().getByRole('cell')).toHaveText(original);
@@ -205,6 +206,17 @@ test('bảng thực hành Vật lí giữ từng lượt đo sau khi tải lại
   await record.click();
   await expect(rows).toHaveCount(2);
   await expect(rows.first().getByRole('cell')).toHaveText(original);
+  const remove = lab.getByRole('button', { name: 'Bỏ lượt cuối' });
+  await remove.press('Enter');
+  await expect(rows).toHaveCount(1);
+  await page.reload();
+  await expect(rows).toHaveCount(1);
+  await expect(rows.first().getByRole('cell')).toHaveText(original);
+  await remove.press('Enter');
+  await expect(lab.locator('[data-investigation-notebook]')).toBeHidden();
+  await expect(run).toBeFocused();
+  await page.reload();
+  await expect(rows).toHaveCount(0);
 });
 
 test('cân bằng phương trình phân biệt hệ số thiếu, chưa cân bằng và chưa tối giản', async ({ page }) => {
