@@ -229,6 +229,35 @@ test('bảng thực hành Vật lí giữ từng lượt đo sau khi tải lại
   await expect(rows).toHaveCount(0);
 });
 
+test('bảng thực hành báo lỗi lưu và vẫn cho tải số đo trong trang', async ({ page }) => {
+  await page.addInitScript(() => {
+    const write = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key.startsWith('bai-giang-hay:lab:v1:lesson-investigation:')) {
+        throw new DOMException('Không đủ dung lượng', 'QuotaExceededError');
+      }
+      write.call(this, key, value);
+    };
+  });
+  await page.goto(`${prefix}ket-noi-tri-thuc/lop-7/khoa-hoc-tu-nhien/toc-do-chuyen-dong/`);
+  const lab = page.locator('[data-investigation="toc-do-chuyen-dong"]');
+  const rows = lab.locator('[data-investigation-rows] tr');
+  await lab.getByRole('button', { name: 'Cho xe chạy' }).click();
+  await lab.getByRole('button', { name: 'Ghi kết quả' }).click();
+  await expect(rows).toHaveCount(1);
+  const status = lab.locator('[data-investigation-notebook-status]');
+  await expect(status).toContainText('Trình duyệt chưa lưu được thay đổi của bảng');
+  await expect(status).not.toHaveClass(/\bsr-only\b/);
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    lab.getByRole('button', { name: 'Tải bảng kết quả (CSV)' }).click(),
+  ]);
+  const csv = readFileSync((await download.path())!, 'utf8');
+  expect(csv.trimEnd().split('\r\n')).toHaveLength(2);
+  await page.reload();
+  await expect(rows).toHaveCount(0);
+});
+
 test('cân bằng phương trình phân biệt hệ số thiếu, chưa cân bằng và chưa tối giản', async ({ page }) => {
   await page.goto(`${prefix}ket-noi-tri-thuc/lop-8/khoa-hoc-tu-nhien/dinh-luat-bao-toan-khoi-luong-va-phuong-trinh-hoa-hoc/`);
   const lab = page.locator('[data-science="8-5"]');

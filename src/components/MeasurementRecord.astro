@@ -27,7 +27,7 @@ const { notebook, fields } = Astro.props;
 </div>
 
 <script>
-  import { appendTrialRow, restoreTrialRows, saveTrialRows } from '../science/trial-notebook';
+  import { appendTrialRow, reportTrialSave, restoreTrialRows, saveTrialRows } from '../science/trial-notebook';
 
   for (const record of document.querySelectorAll<HTMLElement>('[data-measurement-record]')) {
     const section = record.closest('section')!;
@@ -57,18 +57,18 @@ const { notebook, fields } = Astro.props;
         return title + ' ' + (value?.trim() ?? '—');
       });
       appendTrialRow(body, prediction.value.trim() || '—', values.join(' · '));
-      saveTrialRows(notebookKey, body);
+      const saved = saveTrialRows(notebookKey, body);
       prediction.value = '';
-      status.textContent = `Đã ghi lượt ${updateCount()}.`;
+      reportTrialSave(status, `Đã ghi lượt ${updateCount()}.`, saved);
       table.open = true;
     });
     removeLast.addEventListener('click', () => {
       const row = body.lastElementChild;
       if (!row) return;
       row.remove();
-      saveTrialRows(notebookKey, body);
+      const saved = saveTrialRows(notebookKey, body);
       const count = updateCount();
-      status.textContent = count ? `Đã bỏ lượt cuối. Còn ${count} lượt.` : 'Đã bỏ lượt cuối. Bảng đang trống.';
+      reportTrialSave(status, count ? `Đã bỏ lượt cuối. Còn ${count} lượt.` : 'Đã bỏ lượt cuối. Bảng đang trống.', saved);
       if (count === 0) add.focus();
     });
     restoreTrialRows(notebookKey, body);

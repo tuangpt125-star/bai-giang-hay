@@ -22,7 +22,12 @@ export function restoreTrialRows(key: string, table: HTMLTableSectionElement) {
 
 export function saveTrialRows(key: string, table: HTMLTableSectionElement) {
   const rows = Array.from(table.rows, trialRowText);
-  saveLabSession(key, { rows });
+  return saveLabSession(key, { rows });
+}
+
+export function reportTrialSave(status: Element, message: string, saved: boolean) {
+  status.classList.toggle('sr-only', saved);
+  status.textContent = saved ? message : `${message} Trình duyệt chưa lưu được thay đổi của bảng.`;
 }
 
 export function downloadTrialTableCsv(filename: string, body: HTMLTableSectionElement) {
