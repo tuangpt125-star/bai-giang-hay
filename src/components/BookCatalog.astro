@@ -3,7 +3,7 @@ import Shell from '../layouts/Shell.astro';
 import Icon from './Icon.astro';
 import { labRoomUrl } from '../science/lab-room';
 import { scienceLesson } from '../science';
-import { bookLessons, chapterLabel, subjects, type Subject, workspaceUrl, lessonId, lessonUrl, loadBookLessons, type Book } from '../book';
+import { bookLessons, chapterLabel, subjects, type Subject, lessonId, lessonUrl, lessonWorkspaceUrl, loadBookLessons, type Book } from '../book';
 
 interface Props { book: Book }
 const { book } = Astro.props;
@@ -25,7 +25,7 @@ const hasAll = lessons.every(hasText);
       <p>{book.series}</p>
       <div class="hero-actions">
         <a class="primary-button" href="#muc-luc">Xem mục lục</a>
-        <a class="workspace-link" href={workspaceUrl + '?bai=' + book.grade + '-' + lessons[0].number}>Soạn bài</a>
+        <a class="workspace-link" href={lessonWorkspaceUrl(book, lessons[0])}>Soạn bài</a>
         <a class="workspace-link" href={labRoomUrl}>Phòng thí nghiệm ảo</a>
       </div>
     </div>

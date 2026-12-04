@@ -1,6 +1,6 @@
 ---
 import Icon from '../components/Icon.astro';
-import { books, catalogUrl, defaultBook, homeUrl, lessonWorkspaceUrl, subjects, workspaceUrl, type Book } from '../book';
+import { bookLessons, books, catalogUrl, defaultBook, homeUrl, lessonWorkspaceUrl, subjects, workspaceUrl, type Book } from '../book';
 import { labRoomUrl } from '../science/lab-room';
 import { materialsUrl } from '../materials';
 import '../styles/site.css';
@@ -19,7 +19,8 @@ const chapters = book.chapters;
 const current = chapters.find(({ id }) => id === currentChapter);
 const chapterTheme = current?.icon;
 const catalogue = catalogUrl(book);
-const plannerUrl = currentLessonNumber === undefined ? workspaceUrl : lessonWorkspaceUrl(book, { number: currentLessonNumber });
+const plannerLessonNumber = currentLessonNumber ?? (isHome ? bookLessons(book)[0]?.number : undefined);
+const plannerUrl = plannerLessonNumber === undefined ? workspaceUrl : lessonWorkspaceUrl(book, { number: plannerLessonNumber });
 const otherBooks = books.filter((option) => option.grade !== book.grade);
 ---
 <!doctype html>

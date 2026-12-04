@@ -72,6 +72,14 @@ test('điều hướng chính mở Soạn bài và chọn đúng bài đang đ�
   await expect(planner).toHaveAttribute('href', `${prefix}soan-bai/?bai=7-8`);
   await planner.press('Enter');
   await expect(page.getByRole('combobox', { name: 'Bài học' })).toHaveValue('7-8');
+
+  await page.goto(`${prefix}ket-noi-tri-thuc/lop-7/khoa-hoc-tu-nhien/`);
+  const catalogPlanner = page.getByRole('main').getByRole('link', { name: 'Soạn bài', exact: true });
+  await expect(catalogPlanner).toHaveAttribute('href', `${prefix}soan-bai/?bai=7-2`);
+  if (await menu.isVisible()) await menu.press('Enter');
+  await expect(planner).toHaveAttribute('href', `${prefix}soan-bai/?bai=7-2`);
+  await planner.press('Enter');
+  await expect(page.getByRole('combobox', { name: 'Bài học' })).toHaveValue('7-2');
 });
 
 test('liên kết trong bài đọc đưa tiêu điểm tới nội dung và đánh dấu mục đang chọn', async ({ page }) => {
