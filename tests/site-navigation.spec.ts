@@ -400,7 +400,8 @@ test('tệp sao lưu khôi phục nội dung và ảnh vào đúng bản nháp',
   expect(JSON.parse(exported.buffer.toString()).draft.cards[0].image).toMatch(/^data:image\//);
 
   await body.fill('Nội dung đã thay đổi sau khi tải tệp.');
-  await page.getByRole('button', { name: 'Gỡ ảnh', exact: true }).click();
+  await page.getByRole('button', { name: 'Gỡ ảnh', exact: true }).press('Enter');
+  await expect(page.getByLabel('Thêm ảnh minh họa')).toBeFocused();
   await Promise.all([
     page.waitForEvent('dialog').then((dialog) => dialog.dismiss()),
     input.setInputFiles(exported),

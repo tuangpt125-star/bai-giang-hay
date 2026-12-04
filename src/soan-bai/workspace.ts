@@ -581,12 +581,14 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
       if (draft === targetDraft) updateBackupAfterPictures();
     }
   });
-  find('remove-image').addEventListener('click', () => {
+  find('remove-image').addEventListener('click', (event) => {
+    const hadFocus = document.activeElement === event.currentTarget;
     const card = draft.cards[active];
     pendingPictures.delete(card);
     card.image = '';
     card.caption = '';
     showCard();
+    if (hadFocus) imageInput.focus();
     scheduleSave();
   });
 
