@@ -116,18 +116,19 @@ const hasAll = lessons.every(hasText);
     search.addEventListener('input', () => {
       const query = search.value.trim();
       const normalized = normalize(query);
-      const numberMatch = /^(?:bai\s+)?(\d+)[.:]?$/.exec(normalized);
-      const lessonNumber = numberMatch ? Number(numberMatch[1]) : undefined;
-      const terms = normalized.split(/\s+/);
+      const heading = /^bai\s+(\d+)(?:[.:\s]+(.*))?$/.exec(normalized);
+      const digits = heading?.[1] ?? /^(\d+)[.:]?$/.exec(normalized)?.[1];
+      const lessonNumber = digits === undefined ? undefined : Number(digits);
+      const filter = lessonNumber === undefined ? normalized : heading?.[2] ?? '';
+      const terms = filter.split(/\s+/);
       if (featured) featured.hidden = query.length > 0;
       let total = 0;
       for (const group of groups) {
         let visibleInGroup = 0;
         for (const row of group.querySelectorAll<HTMLElement>('[data-lesson]')) {
           const text = normalize(row.textContent ?? '').replace(/\s+/g, ' ');
-          row.hidden = lessonNumber === undefined
-            ? !terms.every((term) => text.includes(term))
-            : Number(row.dataset.lesson) !== lessonNumber;
+          const wrongNumber = lessonNumber !== undefined && Number(row.dataset.lesson) !== lessonNumber;
+          row.hidden = wrongNumber || !terms.every((term) => text.includes(term));
           if (!row.hidden) visibleInGroup++;
         }
         group.hidden = visibleInGroup === 0;

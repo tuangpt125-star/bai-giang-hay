@@ -22,8 +22,12 @@ test('mục lục tìm đúng số bài và mở được Mở đầu sau khi l�
     await search.fill(query);
     await expect(results).toHaveText(['Bài 2']);
   }
+  await search.fill('Bài 2. Phản ứng hoá học');
+  await expect(results).toHaveText(['Bài 2']);
   await search.press('Enter');
   await expect(page.locator('[data-lesson]:visible .lesson-row')).toBeFocused();
+  await search.fill('Bài 22. Phản ứng hoá học');
+  await expect(results).toHaveCount(0);
   await search.fill('bai 99');
   await expect(results).toHaveCount(0);
   await expect(page.getByText('Không tìm thấy bài phù hợp.')).toBeVisible();
