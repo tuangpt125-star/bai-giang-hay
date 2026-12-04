@@ -101,6 +101,26 @@ for (const station of [
   });
 }
 
+test('sao chép số liệu thất bại không lấy lại tiêu điểm đã rời nút', async ({ page }) => {
+  await page.addInitScript(() => {
+    sessionStorage.setItem('bai-giang-hay:lab:v1:ph', JSON.stringify({ lemon: 2 }));
+    Object.defineProperty(navigator, 'clipboard', { value: {
+      writeText: () => new Promise((_resolve, reject) => {
+        document.addEventListener('test-reject-clipboard', () => reject(new Error('Clipboard rejected')), { once: true });
+      }),
+    } });
+  });
+  await page.goto(path.replace('don-bay/', 'thu-ph/'));
+  const copy = page.getByRole('button', { name: 'Sao chép số liệu', exact: true });
+  const download = page.getByRole('button', { name: 'Tải CSV', exact: true });
+  await copy.press('Enter');
+  await page.keyboard.press('Tab');
+  await expect(download).toBeFocused();
+  await page.evaluate(() => document.dispatchEvent(new Event('test-reject-clipboard')));
+  await expect(page.locator('[data-lab-copy-text]')).toHaveValue('Mẫu\tpH gần đúng\tMôi trường\nNước chanh\t2\tAcid');
+  await expect(download).toBeFocused();
+});
+
 test('Sổ Đòn bẩy 20 lượt vẫn thấy nút và giữ tiêu đề cột khi cuộn trong Chiếu lớp', async ({ page }) => {
   await page.addInitScript(() => {
     Element.prototype.requestFullscreen = () => Promise.reject(new Error('Fullscreen unavailable in this test'));
