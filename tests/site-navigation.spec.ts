@@ -692,13 +692,20 @@ test('mở mục lục trên màn hình nhỏ đưa bàn phím vào các liên k
 
 test('lệnh in của trình duyệt đưa nội dung bài soạn mới nhất vào PDF', async ({ page }, info) => {
   test.skip(info.project.name !== 'projector-4x3', 'Bản in chỉ cần được kiểm tra một lần.');
-  await page.goto(`${prefix}soan-bai/`);
+  await startDeferredPicture(page, `${prefix}soan-bai/`);
   const cardBody = page.locator('[data-card-body]');
   const printArea = page.locator('[data-print-area]');
+  const print = page.locator('[data-print]');
+  await expect(print).toBeDisabled();
+  await expect(print).toHaveText('Chờ xử lí ảnh để in');
+  await page.evaluate(() => window.dispatchEvent(new Event('test-release-image')));
+  await expect(print).toBeEnabled();
+  await expect(print).toHaveText('In hoặc lưu PDF');
   await cardBody.fill('Giải thích bằng số liệu quan sát được.');
   await page.pdf({ format: 'A4' });
   await expect(printArea.locator('.print-card')).toHaveCount(4);
   await expect(printArea.locator('.print-card').first()).toContainText('Giải thích bằng số liệu quan sát được.');
+  await expect(printArea.locator('.print-card').first().locator('img')).toHaveAttribute('src', /^data:image\//);
   await expect(printArea).toBeHidden();
 
   await cardBody.fill('Đối chiếu hai kết quả trước khi kết luận.');

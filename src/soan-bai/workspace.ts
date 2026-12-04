@@ -89,6 +89,7 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
   const previous = find<HTMLButtonElement>('previous');
   const next = find<HTMLButtonElement>('next');
   const printArea = find('print-area');
+  const printButton = find<HTMLButtonElement>('print');
   const storagePrefix = 'bai-giang-hay:soan-bai:v1:';
   const dateFormat = new Intl.DateTimeFormat('vi-VN', { timeZone: 'UTC' });
 
@@ -278,8 +279,11 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
     return draft.cards.some((card) => pendingPictures.has(card));
   }
 
-  function updateBackupAfterPictures() {
-    if (!backupWaitingOnPictures || hasPendingPictures()) return;
+  function updatePictureActions() {
+    const pending = hasPendingPictures();
+    printButton.disabled = pending;
+    printButton.textContent = pending ? 'Chờ xử lí ảnh để in' : 'In hoặc lưu PDF';
+    if (!backupWaitingOnPictures || pending) return;
     backupWaitingOnPictures = false;
     backupStatus.textContent = 'Có thể tải bản nháp.';
   }
@@ -294,7 +298,7 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
     imageInput.value = '';
     fileStatus.textContent = pendingPictures.has(card) ? 'Đang xử lí ảnh…' : '';
     showPictureControls(card);
-    updateBackupAfterPictures();
+    updatePictureActions();
     addSlide.disabled = draft.cards.length >= maxSlides;
     removeSlide.disabled = draft.cards.length === 1;
     moveEarlier.disabled = active === 0;
@@ -548,13 +552,14 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
     imageInput.value = '';
     if (!['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(file.type) || file.size > 10_000_000) {
       fileStatus.textContent = 'Chọn ảnh JPG, PNG, WebP hoặc GIF dưới 10 MB.';
-      updateBackupAfterPictures();
+      updatePictureActions();
       return;
     }
     const task = Symbol();
     pendingPictures.set(card, task);
     draftsProcessingPictures.set(targetKey, targetDraft);
     fileStatus.textContent = 'Đang xử lí ảnh…';
+    updatePictureActions();
     try {
       const image = await imageFromFile(file);
       if (pendingPictures.get(card) !== task || !targetDraft.cards.includes(card)) return;
@@ -578,7 +583,7 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
       if (draftsProcessingPictures.get(targetKey) === targetDraft && !targetDraft.cards.some((entry) => pendingPictures.has(entry))) {
         draftsProcessingPictures.delete(targetKey);
       }
-      if (draft === targetDraft) updateBackupAfterPictures();
+      if (draft === targetDraft) updatePictureActions();
     }
   });
   find('remove-image').addEventListener('click', (event) => {
@@ -647,7 +652,7 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
     });
     printArea.replaceChildren(...contents);
   });
-  find('print').addEventListener('click', () => window.print());
+  printButton.addEventListener('click', () => window.print());
 
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden' && saveTimer !== undefined) flushSave();
