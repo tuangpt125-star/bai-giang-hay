@@ -127,6 +127,15 @@ test('Sổ Đòn bẩy 20 lượt vẫn thấy nút và giữ tiêu đề cột 
   await expect(heading).toBeInViewport({ ratio: .9 });
   await expect(save).toBeInViewport({ ratio: 1 });
   await expect(copy).toBeInViewport({ ratio: 1 });
+
+  await page.getByRole('button', { name: 'Cận cảnh', exact: true }).click();
+  await page.locator('[data-lever-level="9"]').click();
+  await page.locator('[data-lever-log]').click();
+  await expect(page.locator('[data-lever-log-message]')).toContainText('Lượt cũ nhất đã được thay');
+  await page.getByRole('button', { name: 'Sổ đo', exact: true }).click();
+  await expect(rows).toHaveCount(20);
+  await expect(rows.first().getByRole('cell').nth(2)).toHaveText('7');
+  await expect(rows.last().getByRole('cell').nth(2)).toHaveText('9');
 });
 
 test('Sổ Đòn bẩy ghi được mức đối chứng 0 N khi có tải', async ({ page }) => {

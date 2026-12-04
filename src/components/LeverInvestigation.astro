@@ -31,7 +31,7 @@ import LeverBalanceLab from './LeverBalanceLab.astro';
           <button type="button" data-lever-clear-yes>Xóa số đo Đòn bẩy</button>
         </div>
       </div>
-      <p>Sổ được lưu trong phiên tab này.</p>
+      <p>Sổ giữ các lượt gần nhất trong phiên tab này. Tải CSV để giữ số đo lâu hơn.</p>
     </section>
   </LabPresentation>
 </section>
@@ -91,11 +91,14 @@ import LeverBalanceLab from './LeverBalanceLab.astro';
     root.addEventListener('lever-trial-record', (event) => {
       const trial = (event as CustomEvent<unknown>).detail;
       if (!valid(trial)) return;
-      if (rows.length === maximum) rows.shift();
+      const replaced = rows.length === maximum;
+      if (replaced) rows.shift();
       rows.push(trial);
       saveLabSession('lever', { rows });
       render();
-      status.textContent = 'Đã ghi lượt: ' + cells(trial)[2] + ' N ở vị trí ' + cells(trial)[3] + ' cm (' + rows.length + ' lượt trong sổ).';
+      const [, , force, arm] = cells(trial);
+      status.textContent = `Đã ghi lượt: ${force} N ở vị trí ${arm} cm (${rows.length} lượt trong sổ).`
+        + (replaced ? ' Lượt cũ nhất đã được thay.' : '');
     });
     button.addEventListener('click', () => {
       if (rows.length) downloadTrialCsv('phong-thi-nghiem-don-bay.csv', [['Tải (N)', 'Tải cách O (cm)', 'Lực tay (N)', 'Tay cách O (cm)', 'Xu hướng từ ngang'], ...rows.map(cells)]);
