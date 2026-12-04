@@ -134,8 +134,10 @@ test('đồ thị xe giữ thời điểm khi đổi thẻ và ghi được cặ
   ]);
 });
 
-test('bảng số đo bỏ được một lượt ghi nhầm mà vẫn giữ các lượt trước', async ({ page }) => {
-  await page.goto(`${prefix}ket-noi-tri-thuc/lop-8/khoa-hoc-tu-nhien/ap-suat-tren-mot-be-mat/`);
+test('bảng số đo giữ các lượt còn lại khi tải lại trang', async ({ page }) => {
+  const lessons = `${prefix}ket-noi-tri-thuc/lop-8/khoa-hoc-tu-nhien/`;
+  const pressure = `${lessons}ap-suat-tren-mot-be-mat/`;
+  await page.goto(pressure);
   const simulation = page.getByRole('region', { name: 'Mô phỏng áp suất' });
   const recorder = simulation.locator('[data-measurement-record]');
   const add = recorder.getByRole('button', { name: 'Ghi số đo hiện tại' });
@@ -143,6 +145,7 @@ test('bảng số đo bỏ được một lượt ghi nhầm mà vẫn giữ cá
   const prediction = recorder.getByRole('textbox', { name: /Dự đoán của em/ });
   const rows = recorder.locator('tbody tr');
   await expect(removeLast).toBeDisabled();
+  await prediction.fill('Dự đoán cho lượt đầu');
   await add.click();
   await simulation.getByRole('button', { name: /Hai khối đặt nằm/ }).click();
   await add.click();
@@ -154,11 +157,21 @@ test('bảng số đo bỏ được một lượt ghi nhầm mà vẫn giữ cá
   await expect(prediction).toHaveValue('Dự đoán cho lượt sau');
   await expect(recorder.getByRole('status')).toHaveText('Đã bỏ lượt cuối. Còn 1 lượt.');
 
-  await page.keyboard.press('Enter');
+  await page.reload();
+  await expect(rows).toHaveCount(1);
+  await expect(rows.first()).toContainText('Dự đoán cho lượt đầu');
+  await expect(rows.first()).toContainText('Áp lực 40 N · Diện tích 80 cm² · Áp suất 5 kPa');
+  await page.goto(`${lessons}ap-suat-chat-long-ap-suat-khi-quyen/`);
+  await expect(page.locator('[data-record-notebook="liquid-pressure"]')).toBeVisible();
+  await expect(page.locator('[data-record-notebook="liquid-pressure"] tbody tr')).toHaveCount(0);
+  await page.goto(pressure);
+  await removeLast.press('Enter');
   await expect(rows).toHaveCount(0);
   await expect(recorder.locator('[data-record-table]')).toBeHidden();
   await expect(removeLast).toBeDisabled();
   await expect(add).toBeFocused();
+  await page.reload();
+  await expect(rows).toHaveCount(0);
 });
 
 test('cân bằng phương trình phân biệt hệ số thiếu, chưa cân bằng và chưa tối giản', async ({ page }) => {

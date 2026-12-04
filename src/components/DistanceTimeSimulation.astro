@@ -40,7 +40,7 @@ import MeasurementRecord from './MeasurementRecord.astro';
     <circle data-point cx="45" cy="180" r="4" />
   </svg>
 
-  <MeasurementRecord fields={[["Thời gian", "[data-time]"], ["Quãng đường", "[data-distance]"]]} />
+  <MeasurementRecord notebook="distance-time" fields={[["Thời gian", "[data-time]"], ["Quãng đường", "[data-distance]"]]} />
   <details>
     <summary>Kiểm tra dự đoán</summary>
     <p>Từ giây thứ 4 đến giây thứ 7, xe đứng yên ở mốc 8 m. Quãng đường giữ nguyên dù thời gian tăng, nên đoạn đồ thị nằm ngang. Từ giây thứ 7, xe chạy nhanh hơn lúc đầu nên đồ thị dốc hơn.</p>

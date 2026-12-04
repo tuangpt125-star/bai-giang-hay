@@ -2,10 +2,10 @@
 import '../styles/measurement-lab.css';
 import '../styles/investigation-lab.css';
 
-interface Props { fields: [label: string, selector: string][] }
-const { fields } = Astro.props;
+interface Props { notebook: string; fields: [label: string, selector: string][] }
+const { notebook, fields } = Astro.props;
 ---
-<div class="measurement-lab measurement-record" data-measurement-record={JSON.stringify(fields)} hidden>
+<div class="measurement-lab measurement-record" data-measurement-record={JSON.stringify(fields)} data-record-notebook={notebook} hidden>
   <label class="investigation-prediction">
     Dự đoán của em <span>(tùy chọn)</span>
     <input type="text" maxlength="160" data-record-prediction />
@@ -27,9 +27,12 @@ const { fields } = Astro.props;
 </div>
 
 <script>
+  import { readLabSession, saveLabSession } from '../science/lab-session';
+
   for (const record of document.querySelectorAll<HTMLElement>('[data-measurement-record]')) {
     const section = record.closest('section')!;
     const fields: [string, string][] = JSON.parse(record.dataset.measurementRecord!);
+    const notebookKey = `lesson-measurements:${location.pathname}:${record.dataset.recordNotebook}`;
     const table = record.querySelector<HTMLDetailsElement>('[data-record-table]')!;
     const body = table.querySelector<HTMLTableSectionElement>('tbody')!;
     const prediction = record.querySelector<HTMLInputElement>('[data-record-prediction]')!;
@@ -37,6 +40,17 @@ const { fields } = Astro.props;
     const removeLast = record.querySelector<HTMLButtonElement>('[data-record-remove-last]')!;
     const total = record.querySelector('[data-record-total]')!;
     const status = record.querySelector('[data-record-status]')!;
+
+    function appendRow(predictionText: string, measurements: string) {
+      const row = body.insertRow();
+      row.insertCell().textContent = predictionText;
+      row.insertCell().textContent = measurements;
+    }
+
+    function saveRows() {
+      const rows = Array.from(body.rows, (row) => Array.from(row.cells, (cell) => cell.textContent));
+      saveLabSession(notebookKey, { rows });
+    }
 
     function updateCount() {
       const count = body.rows.length;
@@ -53,9 +67,8 @@ const { fields } = Astro.props;
           : element instanceof HTMLOutputElement ? element.value : element?.textContent;
         return title + ' ' + (value?.trim() ?? '—');
       });
-      const row = body.insertRow();
-      row.insertCell().textContent = prediction.value.trim() || '—';
-      row.insertCell().textContent = values.join(' · ');
+      appendRow(prediction.value.trim() || '—', values.join(' · '));
+      saveRows();
       prediction.value = '';
       status.textContent = `Đã ghi lượt ${updateCount()}.`;
       table.open = true;
@@ -64,10 +77,20 @@ const { fields } = Astro.props;
       const row = body.lastElementChild;
       if (!row) return;
       row.remove();
+      saveRows();
       const count = updateCount();
       status.textContent = count ? `Đã bỏ lượt cuối. Còn ${count} lượt.` : 'Đã bỏ lượt cuối. Bảng đang trống.';
       if (count === 0) add.focus();
     });
+    const saved = readLabSession(notebookKey).rows;
+    if (Array.isArray(saved)) {
+      for (const row of saved) {
+        if (Array.isArray(row) && row.length === 2 && typeof row[0] === 'string' && typeof row[1] === 'string') {
+          appendRow(row[0], row[1]);
+        }
+      }
+    }
+    table.open = updateCount() > 0;
     record.hidden = false;
   }
 </script>
