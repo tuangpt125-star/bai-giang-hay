@@ -109,6 +109,7 @@ const backdrop = import.meta.env.BASE_URL + 'images/ban-thi-nghiem-nen.webp';
         </table>
         <p data-ph-summary role="status">Chưa có mẫu nào trong sổ đo.</p>
         <LabCopyNotebook />
+        <p class="sr-only" data-lab-save-status role="status"></p>
         <div class="ph-actions">
           <button class="ph-button" type="button" data-ph-export disabled>Tải CSV</button>
           <button class="ph-button" type="button" data-ph-clear aria-expanded="false" aria-controls="ph-clear-confirm" disabled>Xóa sổ đo…</button>
@@ -126,8 +127,8 @@ const backdrop = import.meta.env.BASE_URL + 'images/ban-thi-nghiem-nen.webp';
 
 <script>
   import { phSamples, phSwatches, phClasses, phClass, type PhSample } from '../science/ph-investigation';
-  import { readLabSession, saveLabSession } from '../science/lab-session';
-  import { downloadTrialCsv } from '../science/trial-notebook';
+  import { readLabSession } from '../science/lab-session';
+  import { downloadTrialCsv, saveLabNotebook } from '../science/trial-notebook';
   import { connectLabClear } from '../science/lab-clear-confirmation';
 
   for (const root of document.querySelectorAll<HTMLElement>('[data-ph-lab]')) {
@@ -145,6 +146,7 @@ const backdrop = import.meta.env.BASE_URL + 'images/ban-thi-nghiem-nen.webp';
     const drop = { cup: { x: 327, y: 155 }, card: { x: 210, y: 189 } };
     const form = get<HTMLFormElement>('read');
     const status = get('status');
+    const saveStatus = root.querySelector('[data-lab-save-status]')!;
     const journal = new Map<string, number>();
     const persisted = readLabSession('ph');
     for (const item of phSamples) if (persisted[item.id] === item.ph) journal.set(item.id, item.ph);
@@ -330,7 +332,7 @@ const backdrop = import.meta.env.BASE_URL + 'images/ban-thi-nghiem-nen.webp';
       }
       const guess = prediction.value;
       journal.set(chosen.id, value);
-      saveLabSession('ph', Object.fromEntries(journal));
+      saveLabNotebook('ph', Object.fromEntries(journal), saveStatus);
       const focusWasInForm = form.contains(document.activeElement);
       setPhase('logged', 'Đã ghi vào sổ đo. ' + (!guess ? 'Chọn mẫu khác để đối chiếu.' : guess === classification
         ? 'Kết quả khớp dự đoán.' : 'Kết quả khác dự đoán. Hãy dựa vào pH thay vì vẻ ngoài của mẫu.'));
@@ -343,7 +345,7 @@ const backdrop = import.meta.env.BASE_URL + 'images/ban-thi-nghiem-nen.webp';
       projection: root.querySelector<HTMLDialogElement>('[data-lab-projection]'),
       onErase() {
         journal.clear();
-        saveLabSession('ph', {});
+        saveLabNotebook('ph', {}, saveStatus);
         renderJournal();
         get('summary').setAttribute('tabindex','-1');
         get('summary').focus();

@@ -30,6 +30,12 @@ export function reportTrialSave(status: Element, message: string, saved: boolean
   status.textContent = saved ? message : `${message} Trình duyệt chưa lưu được thay đổi của bảng.`;
 }
 
+export function saveLabNotebook(id: string, value: Record<string, unknown>, status: Element) {
+  const saved = saveLabSession(id, value);
+  status.classList.toggle('sr-only', saved);
+  status.textContent = saved ? '' : 'Trình duyệt chưa lưu được thay đổi của sổ đo.';
+}
+
 export function downloadTrialTableCsv(filename: string, body: HTMLTableSectionElement) {
   const heading = body.closest('table')?.tHead?.rows[0];
   if (!heading || !body.rows.length) return;

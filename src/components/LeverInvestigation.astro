@@ -20,6 +20,7 @@ import LeverBalanceLab from './LeverBalanceLab.astro';
       </div>
       <p data-lever-count role="status" tabindex="-1">Chưa ghi lượt nào.</p>
       <LabCopyNotebook />
+      <p class="sr-only" data-lab-save-status role="status"></p>
       <div class="lever-journal-actions">
         <button type="button" data-lever-export disabled>Tải CSV</button>
         <button type="button" data-lever-clear aria-expanded="false" aria-controls="lever-clear-confirm" disabled>Xóa sổ đo…</button>
@@ -36,8 +37,8 @@ import LeverBalanceLab from './LeverBalanceLab.astro';
   </LabPresentation>
 </section>
 <script>
-  import { readLabSession, saveLabSession } from '../science/lab-session';
-  import { downloadTrialCsv } from '../science/trial-notebook';
+  import { readLabSession } from '../science/lab-session';
+  import { downloadTrialCsv, saveLabNotebook } from '../science/trial-notebook';
   import { connectLabClear } from '../science/lab-clear-confirmation';
   type Row = { load: number; loadArm: number; force: number; forceArm: number };
   function valid(r: unknown): r is Row {
@@ -61,6 +62,7 @@ import LeverBalanceLab from './LeverBalanceLab.astro';
     const total = root.querySelector<HTMLElement>('[data-lever-count]')!;
     const button = root.querySelector<HTMLButtonElement>('[data-lever-export]')!;
     const status = root.querySelector<HTMLElement>('[data-lever-log-message]')!;
+    const saveStatus = root.querySelector('[data-lab-save-status]')!;
     const clear = root.querySelector<HTMLButtonElement>('[data-lever-clear]')!;
     const confirmation = root.querySelector<HTMLElement>('[data-lever-clear-confirm]')!;
     const keep = root.querySelector<HTMLButtonElement>('[data-lever-clear-no]')!;
@@ -71,7 +73,7 @@ import LeverBalanceLab from './LeverBalanceLab.astro';
       projection: root.querySelector<HTMLDialogElement>('[data-lab-projection]'),
       onErase() {
         rows.length = 0;
-        saveLabSession('lever', { rows });
+        saveLabNotebook('lever', { rows }, saveStatus);
         render();
         status.textContent = 'Đã xóa sổ Đòn bẩy. Bàn thí nghiệm không thay đổi.';
         total.focus({ preventScroll: true });
@@ -94,7 +96,7 @@ import LeverBalanceLab from './LeverBalanceLab.astro';
       const replaced = rows.length === maximum;
       if (replaced) rows.shift();
       rows.push(trial);
-      saveLabSession('lever', { rows });
+      saveLabNotebook('lever', { rows }, saveStatus);
       render();
       const [, , force, arm] = cells(trial);
       status.textContent = `Đã ghi lượt: ${force} N ở vị trí ${arm} cm (${rows.length} lượt trong sổ).`

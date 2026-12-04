@@ -101,6 +101,38 @@ for (const station of [
   });
 }
 
+test('các trạm báo rõ khi không lưu được thay đổi của sổ đo', async ({ page }) => {
+  const stations = [
+    { slug: 'don-bay', key: 'lever', entry: { rows: [{ load: 18, loadArm: 20, force: 9, forceArm: 40 }] }, confirm: 'Xóa số đo Đòn bẩy' },
+    { slug: 'thu-ph', key: 'ph', entry: { lemon: 2 }, confirm: 'Xóa số đo pH' },
+    { slug: 'toc-do-phan-ung', key: 'rate', entry: { concentration: { B: 29 } }, confirm: 'Xóa số đo tốc độ' },
+  ];
+  await page.addInitScript((fixtures) => {
+    const prefix = 'bai-giang-hay:lab:v1:';
+    for (const { key, entry } of fixtures) {
+      sessionStorage.setItem(prefix + key, JSON.stringify(entry));
+    }
+    const write = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key.startsWith(prefix)) throw new DOMException('Không đủ dung lượng', 'QuotaExceededError');
+      write.call(this, key, value);
+    };
+  }, stations);
+  for (const station of stations) {
+    await page.goto(path.replace('don-bay/', station.slug + '/'));
+    const rows = page.locator('tr[data-lab-observed]');
+    await expect(rows).toHaveCount(1);
+    await page.getByRole('button', { name: 'Xóa sổ đo…', exact: true }).click();
+    await page.getByRole('button', { name: station.confirm, exact: true }).click();
+    await expect(rows).toHaveCount(0);
+    const status = page.locator('[data-lab-save-status]');
+    await expect(status).toHaveText('Trình duyệt chưa lưu được thay đổi của sổ đo.');
+    await expect(status).toBeVisible();
+    const stored = await page.evaluate((key) => sessionStorage.getItem('bai-giang-hay:lab:v1:' + key), station.key);
+    expect(JSON.parse(stored!)).toEqual(station.entry);
+  }
+});
+
 test('sao chép số liệu thất bại không lấy lại tiêu điểm đã rời nút', async ({ page }) => {
   await page.addInitScript(() => {
     sessionStorage.setItem('bai-giang-hay:lab:v1:ph', JSON.stringify({ lemon: 2 }));

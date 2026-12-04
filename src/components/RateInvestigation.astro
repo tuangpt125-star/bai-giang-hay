@@ -76,6 +76,7 @@ import { rateFactors, rateTargetMl } from '../science/rate-investigation';
       </div>
       <p data-rate-explanation hidden></p>
       <LabCopyNotebook />
+      <p class="sr-only" data-lab-save-status role="status"></p>
       <button class="rate-export" type="button" data-rate-export disabled>Tải bảng kết quả (CSV)</button>
       <button class="rate-export" type="button" data-rate-clear aria-expanded="false" aria-controls="rate-clear-confirm" disabled>Xóa sổ đo…</button>
       <div class="rate-clear-confirm" data-rate-clear-box id="rate-clear-confirm" role="group" aria-label="Xác nhận xóa sổ tốc độ" hidden>
@@ -94,8 +95,8 @@ import { rateFactors, rateTargetMl } from '../science/rate-investigation';
 <script>
   import { rateFactors, rateTargetMl, rateTrials, type RateFactorId, type RateTrial } from '../science/rate-investigation';
 
-  import { readLabSession, saveLabSession } from '../science/lab-session';
-  import { downloadTrialCsv } from '../science/trial-notebook';
+  import { readLabSession } from '../science/lab-session';
+  import { downloadTrialCsv, saveLabNotebook } from '../science/trial-notebook';
   import { connectLabClear } from '../science/lab-clear-confirmation';
 
   type Prediction = RateTrial | 'same' | '';
@@ -129,6 +130,7 @@ import { rateFactors, rateTargetMl } from '../science/rate-investigation';
     const reset = el<HTMLButtonElement>('reset');
     const read = el<HTMLFormElement>('read');
     const status = el('status');
+    const saveStatus = root.querySelector('[data-lab-save-status]')!;
     const notes = new Map<RateFactorId, Partial<Record<RateTrial, number>>>();
     const predictions = new Map<RateFactorId, Prediction>();
     const conclusions = new Map<RateFactorId, string>();
@@ -144,8 +146,9 @@ import { rateFactors, rateTargetMl } from '../science/rate-investigation';
       if (stored.conclusion === 'A' || stored.conclusion === 'B' || stored.conclusion === 'total') conclusions.set(id, stored.conclusion);
     }
     function persist() {
-      saveLabSession('rate', Object.fromEntries((Object.keys(rateFactors) as RateFactorId[]).map((id) =>
-        [id, { ...notes.get(id), prediction: predictions.get(id), conclusion: conclusions.get(id) }])));
+      const notebook = Object.fromEntries((Object.keys(rateFactors) as RateFactorId[]).map((id) =>
+        [id, { ...notes.get(id), prediction: predictions.get(id), conclusion: conclusions.get(id) }]));
+      saveLabNotebook('rate', notebook, saveStatus);
     }
     type Phase = 'empty' | 'selected' | 'sealed' | 'connected' | 'running' | 'read' | 'logged';
     let factor: RateFactorId = 'concentration';
