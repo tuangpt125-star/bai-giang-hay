@@ -425,6 +425,31 @@ test('ngày sai không làm mất nội dung mới hoặc bản nháp đã lưu'
   await expect(page.locator('[data-save-status]')).toContainText('Hãy nhập lại ngày');
 });
 
+test('sắp xếp và xóa slide giữ tiêu điểm ở nút còn dùng được', async ({ page }) => {
+  await page.goto(`${prefix}soan-bai/`);
+  const slides = page.getByRole('navigation', { name: 'Chọn phần soạn' });
+  const earlier = page.getByRole('button', { name: 'Đưa lên trước' });
+  const later = page.getByRole('button', { name: 'Đưa ra sau' });
+  const remove = page.getByRole('button', { name: 'Xóa slide' });
+  const add = page.getByRole('button', { name: 'Thêm slide' });
+  const title = page.locator('[data-card-title]');
+  await slides.getByRole('button', { name: 'Slide 2', exact: true }).press('Enter');
+  await title.fill('Slide cần đổi chỗ');
+  await earlier.press('Enter');
+  await expect(earlier).toBeDisabled();
+  await expect(later).toBeFocused();
+  await expect(slides.getByRole('button', { name: 'Slide 1', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(title).toHaveValue('Slide cần đổi chỗ');
+
+  page.on('dialog', (dialog) => dialog.accept());
+  for (let remaining = 3; remaining >= 1; remaining--) {
+    await remove.press('Enter');
+    await expect(slides.getByRole('button')).toHaveCount(remaining);
+  }
+  await expect(remove).toBeDisabled();
+  await expect(add).toBeFocused();
+});
+
 test('nút trình chiếu vẫn trong tầm nhìn khi cuộn slide dài', async ({ page }) => {
   await page.goto(`${prefix}soan-bai/`);
   await page.locator('[data-card-body]').fill('Một dòng dài trong slide\n'.repeat(27));

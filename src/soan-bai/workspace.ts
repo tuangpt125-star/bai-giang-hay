@@ -73,6 +73,10 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
   const modes = [...planner.querySelectorAll<HTMLInputElement>('input[name="mode"]')];
   const preview = find('preview');
   const nav = find('card-nav');
+  const addSlide = find<HTMLButtonElement>('add');
+  const removeSlide = find<HTMLButtonElement>('remove');
+  const moveEarlier = find<HTMLButtonElement>('move-earlier');
+  const moveLater = find<HTMLButtonElement>('move-later');
   const imageInput = find<HTMLInputElement>('image-input');
   const fileStatus = find('file-status');
   const saveStatus = find('save-status');
@@ -279,10 +283,10 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
     imageInput.value = '';
     fileStatus.textContent = pendingPictures.has(card) ? 'Đang xử lí ảnh…' : '';
     showPictureControls(card);
-    find<HTMLButtonElement>('add').disabled = draft.cards.length >= maxSlides;
-    find<HTMLButtonElement>('remove').disabled = draft.cards.length === 1;
-    find<HTMLButtonElement>('move-earlier').disabled = active === 0;
-    find<HTMLButtonElement>('move-later').disabled = active === draft.cards.length - 1;
+    addSlide.disabled = draft.cards.length >= maxSlides;
+    removeSlide.disabled = draft.cards.length === 1;
+    moveEarlier.disabled = active === 0;
+    moveLater.disabled = active === draft.cards.length - 1;
     renderNavigation();
     renderPreview();
   }
@@ -490,7 +494,7 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
     });
   }
 
-  find('add').addEventListener('click', () => {
+  addSlide.addEventListener('click', () => {
     if (draft.cards.length >= maxSlides) return;
     draft.cards.push({ title: '', body: '', notes: '', minutes: 0, image: '', caption: '' });
     active = draft.cards.length - 1;
@@ -498,11 +502,12 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
     fields.cardTitle.focus();
     scheduleSave();
   });
-  find('remove').addEventListener('click', () => {
+  removeSlide.addEventListener('click', () => {
     if (draft.cards.length < 2 || !window.confirm(`Xóa slide ${active + 1} khỏi bản nháp này?`)) return;
     draft.cards.splice(active, 1);
     active = Math.min(active, draft.cards.length - 1);
     showCard();
+    if (removeSlide.disabled) addSlide.focus();
     scheduleSave();
   });
   function moveCard(step: number) {
@@ -511,10 +516,12 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
     [draft.cards[active], draft.cards[destination]] = [draft.cards[destination], draft.cards[active]];
     active = destination;
     showCard();
+    if (step < 0 && moveEarlier.disabled) moveLater.focus();
+    if (step > 0 && moveLater.disabled) moveEarlier.focus();
     scheduleSave();
   }
-  find('move-earlier').addEventListener('click', () => moveCard(-1));
-  find('move-later').addEventListener('click', () => moveCard(1));
+  moveEarlier.addEventListener('click', () => moveCard(-1));
+  moveLater.addEventListener('click', () => moveCard(1));
   imageInput.addEventListener('change', async () => {
     const file = imageInput.files?.[0];
     if (!file) return;
