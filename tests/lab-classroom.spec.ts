@@ -151,9 +151,21 @@ test('pH: tiêu điểm theo que chỉ thị và giữ nguyên nếu đã chuy�
   await page.keyboard.press('Enter');
   const reading = page.locator('[data-ph-read] input[value="2"]');
   await expect(reading).toBeFocused();
+  const wrongReading = page.locator('[data-ph-read] input[value="4"]');
+  const group = page.locator('[data-ph-group]');
+  const submit = page.locator('[data-ph-read] button');
+  await wrongReading.check();
+  await group.selectOption('Base');
+  await submit.press('Enter');
+  await expect(status).toContainText('Màu chưa khớp');
+  await expect(wrongReading).toBeFocused();
+  await reading.focus();
   await page.keyboard.press('Space');
-  await page.locator('[data-ph-group]').selectOption('Acid');
-  await page.locator('[data-ph-read] button').press('Enter');
+  await submit.press('Enter');
+  await expect(status).toContainText('Đọc đúng vạch');
+  await expect(group).toBeFocused();
+  await group.selectOption('Acid');
+  await submit.press('Enter');
   await expect(status).toContainText('Đã ghi vào sổ đo');
   await expect(status).toBeFocused();
 

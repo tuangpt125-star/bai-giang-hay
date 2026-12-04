@@ -314,14 +314,18 @@ const backdrop = import.meta.env.BASE_URL + 'images/ban-thi-nghiem-nen.webp';
     form.addEventListener('submit', (event) => {
       event.preventDefault();
       if (!chosen || phase !== 'ready') return;
-      const value = Number(new FormData(form).get('ph-reading'));
+      const reading = form.querySelector<HTMLInputElement>('input[name="ph-reading"]:checked');
+      const value = Number(reading?.value);
       if (value !== chosen.ph) {
         status.textContent = 'Màu chưa khớp. So lại ô mẫu hoặc tên màu ở ngay trên bảng.';
+        reading?.focus();
         return;
       }
       const classification = phClass(value);
-      if (get<HTMLSelectElement>('group').value !== classification) {
+      const group = get<HTMLSelectElement>('group');
+      if (group.value !== classification) {
         status.textContent = 'Đọc đúng vạch. Hãy phân loại lại: dưới 7 là acid, bằng 7 là trung tính, trên 7 là base.';
+        group.focus();
         return;
       }
       const guess = prediction.value;
