@@ -649,6 +649,9 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
   });
   find('print').addEventListener('click', () => window.print());
 
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden' && saveTimer !== undefined) flushSave();
+  });
   window.addEventListener('pagehide', () => {
     if (saveTimer !== undefined) {
       clearTimeout(saveTimer);

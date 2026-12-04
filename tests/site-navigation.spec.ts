@@ -438,6 +438,24 @@ test('tải lại ngay sau khi gõ vẫn giữ bản nháp', async ({ page }) =>
   await expect(body).toHaveValue('Bản nháp được giữ khi tải lại ngay.');
 });
 
+test('bản nháp được lưu ngay khi thẻ chuyển sang nền', async ({ page }) => {
+  const start = new Date('2026-01-01T00:00:00Z');
+  await page.clock.install({ time: start });
+  await page.clock.pauseAt(new Date(start.getTime() + 60_000));
+  await page.goto(`${prefix}soan-bai/?bai=8-5`);
+  const text = 'Bản nháp cần được lưu khi rời thẻ.';
+  await page.locator('[data-card-body]').fill(text);
+  const status = page.locator('[data-save-status]');
+  await expect(status).toHaveText('Đang lưu…');
+  await page.evaluate(() => {
+    Object.defineProperty(document, 'visibilityState', { value: 'hidden' });
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await expect(status).toHaveText('Đã lưu trên trình duyệt này.');
+  const saved = await page.evaluate(() => localStorage.getItem('bai-giang-hay:soan-bai:v1:8-5:student'));
+  expect(JSON.parse(saved!).cards[0].body).toBe(text);
+});
+
 test('ngày sai không làm mất nội dung mới hoặc bản nháp đã lưu', async ({ page }) => {
   await page.goto(`${prefix}soan-bai/?bai=8-5`);
   const date = page.locator('[data-date]');
