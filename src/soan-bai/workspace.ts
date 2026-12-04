@@ -117,6 +117,7 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
   let saveTimer: ReturnType<typeof setTimeout> | undefined;
   let storageKey = '';
   let backupTask = 0;
+  let backupWaitingOnPictures = false;
   const saveFailed = 'Trình duyệt không lưu được bản nháp. Hãy tải tệp trong mục Sao lưu bản nháp trước khi đóng thẻ.';
 
   function value(name: keyof DOMStringMap) {
@@ -273,6 +274,16 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
     find('remove-image').hidden = !card.image;
   }
 
+  function hasPendingPictures() {
+    return draft.cards.some((card) => pendingPictures.has(card));
+  }
+
+  function updateBackupAfterPictures() {
+    if (!backupWaitingOnPictures || hasPendingPictures()) return;
+    backupWaitingOnPictures = false;
+    backupStatus.textContent = 'Có thể tải bản nháp.';
+  }
+
   function showCard() {
     const card = draft.cards[active];
     fields.cardTitle.value = card.title;
@@ -283,6 +294,7 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
     imageInput.value = '';
     fileStatus.textContent = pendingPictures.has(card) ? 'Đang xử lí ảnh…' : '';
     showPictureControls(card);
+    updateBackupAfterPictures();
     addSlide.disabled = draft.cards.length >= maxSlides;
     removeSlide.disabled = draft.cards.length === 1;
     moveEarlier.disabled = active === 0;
@@ -303,6 +315,7 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
 
   function loadDraft() {
     backupTask++;
+    backupWaitingOnPictures = false;
     backupStatus.textContent = '';
     active = 0;
     const supportsSample = hasSample(lesson.value);
@@ -370,7 +383,8 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
   }
 
   find('download-draft').addEventListener('click', () => {
-    if (draft.cards.some((card) => pendingPictures.has(card))) {
+    backupWaitingOnPictures = hasPendingPictures();
+    if (backupWaitingOnPictures) {
       backupStatus.textContent = 'Chờ xử lí ảnh xong, rồi bấm Tải bản nháp để tệp có đủ ảnh.';
       return;
     }
@@ -394,6 +408,7 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
     if (!file) return;
     backupInput.value = '';
     const task = ++backupTask;
+    backupWaitingOnPictures = false;
     backupStatus.textContent = '';
     if (file.size > 6_000_000) {
       backupStatus.textContent = 'Tệp bản nháp phải có dung lượng tối đa 6 MB.';
@@ -533,6 +548,7 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
     imageInput.value = '';
     if (!['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(file.type) || file.size > 10_000_000) {
       fileStatus.textContent = 'Chọn ảnh JPG, PNG, WebP hoặc GIF dưới 10 MB.';
+      updateBackupAfterPictures();
       return;
     }
     const task = Symbol();
@@ -562,6 +578,7 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
       if (draftsProcessingPictures.get(targetKey) === targetDraft && !targetDraft.cards.some((entry) => pendingPictures.has(entry))) {
         draftsProcessingPictures.delete(targetKey);
       }
+      if (draft === targetDraft) updateBackupAfterPictures();
     }
   });
   find('remove-image').addEventListener('click', () => {

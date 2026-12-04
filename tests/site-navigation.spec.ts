@@ -389,6 +389,7 @@ test('tệp sao lưu khôi phục nội dung và ảnh vào đúng bản nháp',
   await expect(status).toContainText('Chờ xử lí ảnh xong');
   await page.evaluate(() => window.dispatchEvent(new Event('test-release-image')));
   await expect(image).toBeVisible();
+  await expect(status).toHaveText('Có thể tải bản nháp.');
   await body.fill('Bản nháp cần sao lưu để chỉnh sửa tiếp.');
   const [download] = await Promise.all([
     page.waitForEvent('download'),
