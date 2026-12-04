@@ -342,15 +342,18 @@ test('tệp sao lưu khôi phục nội dung và ảnh vào đúng bản nháp',
   const body = page.locator('[data-card-body]');
   const image = page.locator('[data-preview] [data-output-image]');
   const backupPanel = page.getByText('Sao lưu bản nháp', { exact: true });
+  const downloadDraft = page.getByRole('button', { name: 'Tải bản nháp (JSON)', exact: true });
   const input = page.getByLabel('Mở tệp bản nháp (JSON)', { exact: true });
   const status = page.locator('[data-backup-status]');
+  await backupPanel.click();
+  await downloadDraft.click();
+  await expect(status).toContainText('Chờ xử lí ảnh xong');
   await page.evaluate(() => window.dispatchEvent(new Event('test-release-image')));
   await expect(image).toBeVisible();
   await body.fill('Bản nháp cần sao lưu để chỉnh sửa tiếp.');
-  await backupPanel.click();
   const [download] = await Promise.all([
     page.waitForEvent('download'),
-    page.getByRole('button', { name: 'Tải bản nháp (JSON)', exact: true }).click(),
+    downloadDraft.click(),
   ]);
   expect(download.suggestedFilename()).toBe('bai-giang-hay-8-5-slide.json');
   const exported = { name: download.suggestedFilename(), mimeType: 'application/json', buffer: readFileSync(await download.path()) };

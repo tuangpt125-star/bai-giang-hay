@@ -366,6 +366,11 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
   }
 
   find('download-draft').addEventListener('click', () => {
+    if (draft.cards.some((card) => pendingPictures.has(card))) {
+      backupStatus.textContent = 'Chờ xử lí ảnh xong, rồi bấm Tải bản nháp để tệp có đủ ảnh.';
+      return;
+    }
+    backupStatus.textContent = '';
     const backup: DraftBackup = { format: backupFormat, version: 1, lesson: lesson.value, mode, edition, draft };
     const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
