@@ -111,6 +111,7 @@ const otherBooks = books.filter((option) => option.grade !== book.grade);
       }
       document.addEventListener('focusin', dismissOutsideMenu);
       document.addEventListener('click', dismissOutsideMenu);
+      matchMedia('(max-width: 700px)').addEventListener('change', () => setMenu(false));
       document.addEventListener('keydown', (event) => {
         if (event.key === 'Escape' && isMenuOpen()) {
           setMenu(false);

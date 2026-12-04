@@ -682,6 +682,12 @@ test('mở mục lục trên màn hình nhỏ đưa bàn phím vào các liên k
   await breadcrumbs.getByText('KHTN', { exact: true }).click();
   await expect(sidebar).toBeHidden();
   await expect(open).toBeFocused();
+
+  await open.click();
+  await page.setViewportSize({ width: 1024, height: 740 });
+  await expect(page.locator('.mobile-menu')).toHaveAttribute('aria-expanded', 'false');
+  await page.setViewportSize({ width: 320, height: 740 });
+  await expect(sidebar).toBeHidden();
 });
 
 test('lệnh in của trình duyệt đưa nội dung bài soạn mới nhất vào PDF', async ({ page }, info) => {
