@@ -1,3 +1,26 @@
+import { readLabSession, saveLabSession } from './lab-session';
+
+export function appendTrialRow(table: HTMLTableSectionElement, setup: string, result: string) {
+  const row = table.insertRow();
+  row.insertCell().textContent = setup;
+  row.insertCell().textContent = result;
+}
+
+export function restoreTrialRows(key: string, table: HTMLTableSectionElement) {
+  const saved = readLabSession(key).rows;
+  if (!Array.isArray(saved)) return;
+  for (const row of saved) {
+    if (Array.isArray(row) && row.length === 2 && typeof row[0] === 'string' && typeof row[1] === 'string') {
+      appendTrialRow(table, row[0], row[1]);
+    }
+  }
+}
+
+export function saveTrialRows(key: string, table: HTMLTableSectionElement) {
+  const rows = Array.from(table.rows, (row) => Array.from(row.cells, (cell) => cell.textContent ?? ''));
+  saveLabSession(key, { rows });
+}
+
 function escapeCell(value: string) {
   // Preserve free text, but prevent spreadsheet apps from treating a prediction as a formula.
   const safe = /^[\s\uFEFF]*[=+@-]/u.test(value) ? "'" + value : value;

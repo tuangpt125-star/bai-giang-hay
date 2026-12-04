@@ -27,7 +27,7 @@ const { notebook, fields } = Astro.props;
 </div>
 
 <script>
-  import { readLabSession, saveLabSession } from '../science/lab-session';
+  import { appendTrialRow, restoreTrialRows, saveTrialRows } from '../science/trial-notebook';
 
   for (const record of document.querySelectorAll<HTMLElement>('[data-measurement-record]')) {
     const section = record.closest('section')!;
@@ -40,17 +40,6 @@ const { notebook, fields } = Astro.props;
     const removeLast = record.querySelector<HTMLButtonElement>('[data-record-remove-last]')!;
     const total = record.querySelector('[data-record-total]')!;
     const status = record.querySelector('[data-record-status]')!;
-
-    function appendRow(predictionText: string, measurements: string) {
-      const row = body.insertRow();
-      row.insertCell().textContent = predictionText;
-      row.insertCell().textContent = measurements;
-    }
-
-    function saveRows() {
-      const rows = Array.from(body.rows, (row) => Array.from(row.cells, (cell) => cell.textContent));
-      saveLabSession(notebookKey, { rows });
-    }
 
     function updateCount() {
       const count = body.rows.length;
@@ -67,8 +56,8 @@ const { notebook, fields } = Astro.props;
           : element instanceof HTMLOutputElement ? element.value : element?.textContent;
         return title + ' ' + (value?.trim() ?? '—');
       });
-      appendRow(prediction.value.trim() || '—', values.join(' · '));
-      saveRows();
+      appendTrialRow(body, prediction.value.trim() || '—', values.join(' · '));
+      saveTrialRows(notebookKey, body);
       prediction.value = '';
       status.textContent = `Đã ghi lượt ${updateCount()}.`;
       table.open = true;
@@ -77,19 +66,12 @@ const { notebook, fields } = Astro.props;
       const row = body.lastElementChild;
       if (!row) return;
       row.remove();
-      saveRows();
+      saveTrialRows(notebookKey, body);
       const count = updateCount();
       status.textContent = count ? `Đã bỏ lượt cuối. Còn ${count} lượt.` : 'Đã bỏ lượt cuối. Bảng đang trống.';
       if (count === 0) add.focus();
     });
-    const saved = readLabSession(notebookKey).rows;
-    if (Array.isArray(saved)) {
-      for (const row of saved) {
-        if (Array.isArray(row) && row.length === 2 && typeof row[0] === 'string' && typeof row[1] === 'string') {
-          appendRow(row[0], row[1]);
-        }
-      }
-    }
+    restoreTrialRows(notebookKey, body);
     table.open = updateCount() > 0;
     record.hidden = false;
   }

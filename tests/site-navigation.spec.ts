@@ -186,6 +186,27 @@ test('bảng số đo giữ các lượt còn lại khi tải lại trang', asyn
   await expect(rows).toHaveCount(0);
 });
 
+test('bảng thực hành Vật lí giữ từng lượt đo sau khi tải lại', async ({ page }) => {
+  await page.goto(`${prefix}ket-noi-tri-thuc/lop-7/khoa-hoc-tu-nhien/toc-do-chuyen-dong/`);
+  const lab = page.locator('[data-investigation="toc-do-chuyen-dong"]');
+  const rows = lab.locator('[data-investigation-rows] tr');
+  const prediction = lab.getByRole('textbox', { name: /Dự đoán của em/ });
+  const run = lab.getByRole('button', { name: 'Cho xe chạy' });
+  const record = lab.getByRole('button', { name: 'Ghi kết quả' });
+  await prediction.fill('Dự đoán xe thứ hai đến trước.');
+  await run.click();
+  await record.click();
+  await expect(rows.first()).toContainText('Dự đoán xe thứ hai đến trước.');
+  const original = await rows.first().getByRole('cell').allTextContents();
+  await page.reload();
+  await expect(rows.first().getByRole('cell')).toHaveText(original);
+  await expect(lab.locator('[data-investigation-count]')).toHaveText('(1 lượt)');
+  await run.click();
+  await record.click();
+  await expect(rows).toHaveCount(2);
+  await expect(rows.first().getByRole('cell')).toHaveText(original);
+});
+
 test('cân bằng phương trình phân biệt hệ số thiếu, chưa cân bằng và chưa tối giản', async ({ page }) => {
   await page.goto(`${prefix}ket-noi-tri-thuc/lop-8/khoa-hoc-tu-nhien/dinh-luat-bao-toan-khoi-luong-va-phuong-trinh-hoa-hoc/`);
   const lab = page.locator('[data-science="8-5"]');
