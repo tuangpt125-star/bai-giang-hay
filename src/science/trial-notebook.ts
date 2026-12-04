@@ -1,5 +1,9 @@
 import { readLabSession, saveLabSession } from './lab-session';
 
+function trialRowText(row: HTMLTableRowElement) {
+  return Array.from(row.cells, (cell) => cell.textContent ?? '');
+}
+
 export function appendTrialRow(table: HTMLTableSectionElement, setup: string, result: string) {
   const row = table.insertRow();
   row.insertCell().textContent = setup;
@@ -17,8 +21,14 @@ export function restoreTrialRows(key: string, table: HTMLTableSectionElement) {
 }
 
 export function saveTrialRows(key: string, table: HTMLTableSectionElement) {
-  const rows = Array.from(table.rows, (row) => Array.from(row.cells, (cell) => cell.textContent ?? ''));
+  const rows = Array.from(table.rows, trialRowText);
   saveLabSession(key, { rows });
+}
+
+export function downloadTrialTableCsv(filename: string, body: HTMLTableSectionElement) {
+  const heading = body.closest('table')?.tHead?.rows[0];
+  if (!heading || !body.rows.length) return;
+  downloadTrialCsv(filename, [trialRowText(heading), ...Array.from(body.rows, trialRowText)]);
 }
 
 function escapeCell(value: string) {

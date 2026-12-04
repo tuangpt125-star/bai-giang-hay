@@ -72,6 +72,7 @@ const audible = ['sound', 'pitch', 'echo'].includes(definition.model);
     </div>
     <div class="investigation-actions">
       <button type="button" data-investigation-undo>Bỏ lượt cuối</button>
+      <button type="button" data-investigation-export>Tải bảng kết quả (CSV)</button>
     </div>
   </details>
   <p class="sr-only" role="status" data-investigation-notebook-status></p>
@@ -84,7 +85,7 @@ const audible = ['sound', 'pitch', 'echo'].includes(definition.model);
   import { hookArms, observe, type Inputs, type Result } from '../physics/investigations/models';
   import { playSound } from '../physics/investigations/sound';
   import { dragHandle, keepLabControlVisible, positionHandle, revealLabResult } from '../physics/lab-diagram';
-  import { appendTrialRow, restoreTrialRows, saveTrialRows } from '../science/trial-notebook';
+  import { appendTrialRow, downloadTrialTableCsv, restoreTrialRows, saveTrialRows } from '../science/trial-notebook';
 
   for (const lab of document.querySelectorAll<HTMLElement>('[data-investigation]')) {
     const lesson = lab.dataset.investigation!;
@@ -307,6 +308,7 @@ const audible = ['sound', 'pitch', 'echo'].includes(definition.model);
       notebookStatus.textContent = total ? `Đã bỏ lượt cuối. Còn ${total} lượt.` : 'Đã bỏ lượt cuối. Bảng đang trống.';
       if (total === 0) starting.focus();
     });
+    find('[data-investigation-export]').addEventListener('click', () => downloadTrialTableCsv(`${lesson}-ket-qua.csv`, rows));
     restoreTrialRows(notebookKey, rows);
     updateNotebook();
     if (!pen) find('.investigation-board').hidden = true;

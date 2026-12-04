@@ -193,10 +193,10 @@ test('bảng thực hành Vật lí giữ từng lượt đo sau khi tải lại
   const prediction = lab.getByRole('textbox', { name: /Dự đoán của em/ });
   const run = lab.getByRole('button', { name: 'Cho xe chạy' });
   const record = lab.getByRole('button', { name: 'Ghi kết quả' });
-  await prediction.fill('Dự đoán xe thứ hai đến trước.');
+  await prediction.fill('Xe "B" đến trước, nhanh hơn.');
   await run.click();
   await record.press('Enter');
-  await expect(rows.first()).toContainText('Dự đoán xe thứ hai đến trước.');
+  await expect(rows.first()).toContainText('Xe "B" đến trước, nhanh hơn.');
   await expect(run).toBeFocused();
   const original = await rows.first().getByRole('cell').allTextContents();
   await page.reload();
@@ -212,6 +212,16 @@ test('bảng thực hành Vật lí giữ từng lượt đo sau khi tải lại
   await page.reload();
   await expect(rows).toHaveCount(1);
   await expect(rows.first().getByRole('cell')).toHaveText(original);
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    lab.getByRole('button', { name: 'Tải bảng kết quả (CSV)' }).click({ timeout: 5_000 }),
+  ]);
+  expect(download.suggestedFilename()).toBe('toc-do-chuyen-dong-ket-qua.csv');
+  const csv = readFileSync((await download.path())!, 'utf8');
+  const [header, row] = csv.trimEnd().split('\r\n');
+  expect(header).toBe('\uFEFF"Thiết lập","Quan sát và số đo"');
+  expect(row).toContain('Xe ""B"" đến trước, nhanh hơn.');
+  expect(csv.trimEnd().split('\r\n')).toHaveLength(2);
   await remove.press('Enter');
   await expect(lab.locator('[data-investigation-notebook]')).toBeHidden();
   await expect(run).toBeFocused();

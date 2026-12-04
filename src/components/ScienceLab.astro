@@ -65,7 +65,7 @@ const exportable = /^8-(?:[1-9]|1[0-2])$/.test(keyId);
 <script>
   import { keepLabControlVisible, revealLabResult } from '../physics/lab-diagram';
   import { checkWaterEquation } from '../science/chemistry-model';
-  import { appendTrialRow, downloadTrialCsv, restoreTrialRows, saveTrialRows } from '../science/trial-notebook';
+  import { appendTrialRow, downloadTrialTableCsv, restoreTrialRows, saveTrialRows } from '../science/trial-notebook';
   import { drawScience } from '../science/draw';
   import type { DiagramKind, Scenario } from '../science/lesson';
 
@@ -92,9 +92,7 @@ const exportable = /^8-(?:[1-9]|1[0-2])$/.test(keyId);
     const noteCount = find('[data-science-count]');
     const noteStatus = find('[data-science-notebook-status]');
     lab.querySelector('[data-science-export]')?.addEventListener('click', () => {
-      const data = Array.from(rows.rows, row => Array.from(row.cells, cell => cell.textContent ?? ''));
-      if (data.length) downloadTrialCsv('hoa-8-bai-' + keyId.split('-')[1] + '-ket-qua.csv',
-        [['Thiết lập và dự đoán', 'Quan sát'], ...data]);
+      downloadTrialTableCsv('hoa-8-bai-' + keyId.split('-')[1] + '-ket-qua.csv', rows);
     });
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
     let frame = 0;
