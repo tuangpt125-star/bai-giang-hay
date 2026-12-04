@@ -34,7 +34,7 @@ const backdrop = import.meta.env.BASE_URL + 'images/ban-thi-nghiem-nen.webp';
           <h3 id="ph-observe" data-lab-closeup-hide>2. Thử giấy và so màu</h3>
           <p data-ph-active>Chưa có mẫu trên bàn.</p>
           <p class="ph-hint ph-quick" data-lab-closeup-hide>Kéo giấy từ hộp vào cốc, nhấc lên và đặt cạnh bảng màu. Hoặc bấm vào giấy rồi bấm chỗ đặt.</p>
-          <p class="ph-state" role="status" data-ph-status>Chọn một mẫu để đưa cốc lên bàn.</p>
+          <p class="ph-state" role="status" tabindex="-1" data-ph-status>Chọn một mẫu để đưa cốc lên bàn.</p>
           <div class="ph-scene" data-ph-stage data-phase="empty">
             <svg viewBox="0 0 460 239" aria-hidden="true" focusable="false" data-ph-drawing>
               <defs>
@@ -109,6 +109,7 @@ const backdrop = import.meta.env.BASE_URL + 'images/ban-thi-nghiem-nen.webp';
         </table>
         <p data-ph-summary role="status">Chưa có mẫu nào trong sổ đo.</p>
         <LabCopyNotebook />
+        <p class="sr-only" data-lab-save-status role="status"></p>
         <div class="ph-actions">
           <button class="ph-button" type="button" data-ph-export disabled>Tải CSV</button>
           <button class="ph-button" type="button" data-ph-clear aria-expanded="false" aria-controls="ph-clear-confirm" disabled>Xóa sổ đo…</button>
@@ -126,8 +127,8 @@ const backdrop = import.meta.env.BASE_URL + 'images/ban-thi-nghiem-nen.webp';
 
 <script>
   import { phSamples, phSwatches, phClasses, phClass, type PhSample } from '../science/ph-investigation';
-  import { readLabSession, saveLabSession } from '../science/lab-session';
-  import { downloadTrialCsv } from '../science/trial-notebook';
+  import { readLabSession } from '../science/lab-session';
+  import { downloadTrialCsv, saveLabNotebook } from '../science/trial-notebook';
   import { connectLabClear } from '../science/lab-clear-confirmation';
 
   for (const root of document.querySelectorAll<HTMLElement>('[data-ph-lab]')) {
@@ -145,6 +146,7 @@ const backdrop = import.meta.env.BASE_URL + 'images/ban-thi-nghiem-nen.webp';
     const drop = { cup: { x: 327, y: 155 }, card: { x: 210, y: 189 } };
     const form = get<HTMLFormElement>('read');
     const status = get('status');
+    const saveStatus = root.querySelector('[data-lab-save-status]')!;
     const journal = new Map<string, number>();
     const persisted = readLabSession('ph');
     for (const item of phSamples) if (persisted[item.id] === item.ph) journal.set(item.id, item.ph);
@@ -219,11 +221,12 @@ const backdrop = import.meta.env.BASE_URL + 'images/ban-thi-nghiem-nen.webp';
       }
       const sample = chosen;
       setPhase('dipping', 'Đầu giấy đang tiếp xúc với mẫu.');
+      if (fromKeyboard) status.focus({ preventScroll: true });
       dipTimeout = window.setTimeout(() => {
         if (chosen !== sample || phase !== 'dipping') return;
         get('tip').setAttribute('fill', phSwatches.find(({ value }) => value === sample.ph)!.color);
         setPhase('wet', 'Đầu giấy đã đổi màu. Nhấc giấy khỏi cốc để đặt lên khay so màu.');
-        if (fromKeyboard) source('card').focus({ preventScroll: true });
+        if (document.activeElement === status) source('card').focus();
       }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 680);
     }
 
@@ -313,21 +316,27 @@ const backdrop = import.meta.env.BASE_URL + 'images/ban-thi-nghiem-nen.webp';
     form.addEventListener('submit', (event) => {
       event.preventDefault();
       if (!chosen || phase !== 'ready') return;
-      const value = Number(new FormData(form).get('ph-reading'));
+      const reading = form.querySelector<HTMLInputElement>('input[name="ph-reading"]:checked');
+      const value = Number(reading?.value);
       if (value !== chosen.ph) {
         status.textContent = 'Màu chưa khớp. So lại ô mẫu hoặc tên màu ở ngay trên bảng.';
+        reading?.focus();
         return;
       }
       const classification = phClass(value);
-      if (get<HTMLSelectElement>('group').value !== classification) {
+      const group = get<HTMLSelectElement>('group');
+      if (group.value !== classification) {
         status.textContent = 'Đọc đúng vạch. Hãy phân loại lại: dưới 7 là acid, bằng 7 là trung tính, trên 7 là base.';
+        group.focus();
         return;
       }
       const guess = prediction.value;
       journal.set(chosen.id, value);
-      saveLabSession('ph', Object.fromEntries(journal));
+      saveLabNotebook('ph', Object.fromEntries(journal), saveStatus);
+      const focusWasInForm = form.contains(document.activeElement);
       setPhase('logged', 'Đã ghi vào sổ đo. ' + (!guess ? 'Chọn mẫu khác để đối chiếu.' : guess === classification
         ? 'Kết quả khớp dự đoán.' : 'Kết quả khác dự đoán. Hãy dựa vào pH thay vì vẻ ngoài của mẫu.'));
+      if (focusWasInForm) status.focus();
       renderJournal();
     });
 
@@ -336,7 +345,7 @@ const backdrop = import.meta.env.BASE_URL + 'images/ban-thi-nghiem-nen.webp';
       projection: root.querySelector<HTMLDialogElement>('[data-lab-projection]'),
       onErase() {
         journal.clear();
-        saveLabSession('ph', {});
+        saveLabNotebook('ph', {}, saveStatus);
         renderJournal();
         get('summary').setAttribute('tabindex','-1');
         get('summary').focus();

@@ -70,7 +70,12 @@ const audible = ['sound', 'pitch', 'echo'].includes(definition.model);
         <tbody data-investigation-rows></tbody>
       </table>
     </div>
+    <div class="investigation-actions">
+      <button type="button" data-investigation-undo>Bỏ lượt cuối</button>
+      <button type="button" data-investigation-export>Tải bảng kết quả (CSV)</button>
+    </div>
   </details>
+  <p class="sr-only" role="status" data-investigation-notebook-status></p>
   <p class="investigation-question"><strong>Rút ra nhận xét.</strong> {definition.question}</p>
 </section>
 
@@ -80,9 +85,12 @@ const audible = ['sound', 'pitch', 'echo'].includes(definition.model);
   import { hookArms, observe, type Inputs, type Result } from '../physics/investigations/models';
   import { playSound } from '../physics/investigations/sound';
   import { dragHandle, keepLabControlVisible, positionHandle, revealLabResult } from '../physics/lab-diagram';
+  import { appendTrialRow, downloadTrialTableCsv, reportTrialSave, restoreTrialRows, saveTrialRows } from '../science/trial-notebook';
 
   for (const lab of document.querySelectorAll<HTMLElement>('[data-investigation]')) {
-    const definition = investigations[lab.dataset.investigation!];
+    const lesson = lab.dataset.investigation!;
+    const definition = investigations[lesson];
+    const notebookKey = `lesson-investigation:${location.pathname}:${lesson}`;
     const find = <T extends HTMLElement>(selector: string) => lab.querySelector<T>(selector)!;
     const ui = find<HTMLElement>('[data-investigation-ui]');
     const canvas = find<HTMLCanvasElement>('canvas');
@@ -96,6 +104,8 @@ const audible = ['sound', 'pitch', 'echo'].includes(definition.model);
     const prediction = find<HTMLInputElement>('[data-investigation-prediction]');
     const notebook = find<HTMLDetailsElement>('[data-investigation-notebook]');
     const rows = find<HTMLTableSectionElement>('[data-investigation-rows]');
+    const count = find('[data-investigation-count]');
+    const notebookStatus = find('[data-investigation-notebook-status]');
     const inputs = lab.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[data-investigation-input]');
     const movingWeight = lab.querySelector<HTMLButtonElement>('[data-investigation-weight]');
     const movingMeter = lab.querySelector<HTMLButtonElement>('[data-investigation-meter]');
@@ -271,17 +281,36 @@ const audible = ['sound', 'pitch', 'echo'].includes(definition.model);
       prediction.value = '';
       prepare();
     });
+    function updateNotebook() {
+      const total = rows.rows.length;
+      count.textContent = `(${total} lượt)`;
+      notebook.hidden = total === 0;
+      notebook.open = total > 0;
+      return total;
+    }
     record.addEventListener('click', () => {
       if (!latest) return;
-      const row = rows.insertRow();
       const setup = definition.controls.filter(control => !modelControl(control.key)?.hidden).map(control => control.label + ' ' + controlValue(control, values[control.key])).join(' · ');
-      row.insertCell().textContent = trialPrediction ? setup + ' · Dự đoán: ' + trialPrediction : setup;
-      row.insertCell().textContent = latest.measures.map(([term, value]) => term + ' ' + value).join(' · ') + '. ' + latest.note;
-      find('[data-investigation-count]').textContent = '(' + rows.rows.length + ' lượt)';
-      notebook.hidden = false;
-      notebook.open = true;
+      const observation = latest.measures.map(([term, value]) => term + ' ' + value).join(' · ') + '. ' + latest.note;
+      appendTrialRow(rows, trialPrediction ? setup + ' · Dự đoán: ' + trialPrediction : setup, observation);
+      const saved = saveTrialRows(notebookKey, rows);
+      reportTrialSave(notebookStatus, `Đã ghi lượt ${updateNotebook()}.`, saved);
+      const hadFocus = document.activeElement === record;
       record.disabled = true;
+      if (hadFocus) starting.focus();
     });
+    find('[data-investigation-undo]').addEventListener('click', () => {
+      const last = rows.lastElementChild;
+      if (!last) return;
+      last.remove();
+      const saved = saveTrialRows(notebookKey, rows);
+      const total = updateNotebook();
+      reportTrialSave(notebookStatus, total ? `Đã bỏ lượt cuối. Còn ${total} lượt.` : 'Đã bỏ lượt cuối. Bảng đang trống.', saved);
+      if (total === 0) starting.focus();
+    });
+    find('[data-investigation-export]').addEventListener('click', () => downloadTrialTableCsv(`${lesson}-ket-qua.csv`, rows));
+    restoreTrialRows(notebookKey, rows);
+    updateNotebook();
     if (!pen) find('.investigation-board').hidden = true;
     keepLabControlVisible(consolePanel, stage);
     prepare();

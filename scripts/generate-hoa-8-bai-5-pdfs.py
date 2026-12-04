@@ -117,9 +117,7 @@ for i, (label, heading, parts) in enumerate(slides, 1):
 c.save()
 
 w, h = A4
-c = Canvas(str(target / f"phieu-bai-tap-bai-{number}.pdf"), pagesize=A4, invariant=True)
-c.setTitle(f"Phiếu bài tập Hóa 8 · Bài {number}")
-def paper_heading(kicker, heading, sub):
+def paper_heading(c, kicker, heading, sub):
     para(c, kicker, 40, h-37, w-80, 11, teal, True)
     y = para(c, heading, 40, h-62, w-80, 23, ink, True)
     return para(c, sub, 40, y-8, w-80, 11, muted) - 25
@@ -131,21 +129,31 @@ def ruled(c, y, count):
         c.line(41, y, w-41, y)
     return y - 20
 
-y = paper_heading("PHIẾU HỌC TẬP  /  KHOA HỌC TỰ NHIÊN 8", title,
-                  "Họ và tên: ............................................  Lớp: .............  Thời gian: khoảng 12 phút")
-for label, body, count in questions:
-    y = para(c, label, 40, y, w-80, 12, ink, True)
-    y = para(c, body, 40, y-4, w-80, 11)
-    y = ruled(c, y, count)
-assert y > 40
-footer(c, w, "TRANG 1 / 2  ·  IN TRANG NÀY ĐỂ PHÁT CHO HỌC SINH")
-c.showPage()
-y = paper_heading(f"DÀNH CHO GIÁO VIÊN  /  BÀI {number}", "Đáp án và gợi ý chữa bài",
+def question_sheet(c, footer_text):
+    y = paper_heading(c, "PHIẾU HỌC TẬP  /  KHOA HỌC TỰ NHIÊN 8", title,
+                      "Họ và tên: ............................................  Lớp: .............  Thời gian: khoảng 12 phút")
+    for label, body, count in questions:
+        y = para(c, label, 40, y, w-80, 12, ink, True)
+        y = para(c, body, 40, y-4, w-80, 11)
+        y = ruled(c, y, count)
+    assert y > 40
+    footer(c, w, footer_text)
+    c.showPage()
+
+c = Canvas(str(target / f"phieu-bai-tap-bai-{number}.pdf"), pagesize=A4, invariant=True)
+c.setTitle(f"Phiếu bài tập Hóa 8 · Bài {number}")
+question_sheet(c, "TRANG 1 / 2  ·  IN TRANG NÀY ĐỂ PHÁT CHO HỌC SINH")
+y = paper_heading(c, f"DÀNH CHO GIÁO VIÊN  /  BÀI {number}", "Đáp án và gợi ý chữa bài",
                   "Mỗi câu 2 điểm. Chấp nhận cách giải thích tương đương, đúng khoa học.")
 for label, body in answers:
     y = para(c, label, 40, y, w-80, 12, ink, True)
     y = para(c, body, 40, y-5, w-80, 11) - 22
 footer(c, w, "TRANG 2 / 2  ·  ĐÁP ÁN, KHÔNG CẦN IN KÈM PHIẾU")
 c.showPage()
+c.save()
+
+c = Canvas(str(target / f"phieu-hoc-sinh-bai-{number}.pdf"), pagesize=A4, invariant=True)
+c.setTitle(f"Phiếu học sinh Hóa 8 · Bài {number}")
+question_sheet(c, f"PHIẾU HỌC SINH  /  KHOA HỌC TỰ NHIÊN 8  /  BÀI {number}")
 c.save()
 

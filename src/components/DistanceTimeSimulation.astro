@@ -1,3 +1,7 @@
+---
+import MeasurementRecord from './MeasurementRecord.astro';
+---
+
 <section class="motion" data-distance-time hidden aria-labelledby="motion-title">
   <h2 id="motion-title">Xe chạy và đồ thị quãng đường – thời gian</h2>
   <p>Xe chạy trong 4 giây, dừng 3 giây rồi chạy tiếp 3 giây. Em dự đoán đoạn đồ thị từ giây thứ 4 đến giây thứ 7 có dạng gì?</p>
@@ -36,6 +40,7 @@
     <circle data-point cx="45" cy="180" r="4" />
   </svg>
 
+  <MeasurementRecord notebook="distance-time" fields={[["Thời gian", "[data-time]"], ["Quãng đường", "[data-distance]"]]} />
   <details>
     <summary>Kiểm tra dự đoán</summary>
     <p>Từ giây thứ 4 đến giây thứ 7, xe đứng yên ở mốc 8 m. Quãng đường giữ nguyên dù thời gian tăng, nên đoạn đồ thị nằm ngang. Từ giây thứ 7, xe chạy nhanh hơn lúc đầu nên đồ thị dốc hơn.</p>
@@ -116,6 +121,9 @@
       time = slider.valueAsNumber;
       pause();
       draw();
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && frame !== undefined) pause();
     });
     draw();
     simulation.hidden = false;

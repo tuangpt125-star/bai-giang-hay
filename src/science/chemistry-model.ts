@@ -23,10 +23,15 @@ export function checkWaterEquation(hydrogen: number, oxygen: number, water: numb
   const left = hydrogen + ' H₂ + ' + oxygen + ' O₂';
   const right = water + ' H₂O';
   const balanced = 2 * hydrogen === 2 * water && 2 * oxygen === water;
+  let feedback = 'Hai vế chưa cân bằng. Hãy đổi hệ số.';
+  if (balanced) {
+    feedback = oxygen === 1
+      ? 'Hai vế cân bằng với bộ hệ số tối giản.'
+      : `Hai vế đã cân bằng. Chia cả ba hệ số cho ${oxygen} để được tỉ lệ tối giản.`;
+  }
   return {
     condition: left + ' → ' + right,
-    observation: `Vế trái có ${2 * hydrogen} H và ${2 * oxygen} O. Vế phải có ${2 * water} H và ${water} O. `
-      + (balanced ? 'Hai vế cân bằng.' : 'Hai vế chưa cân bằng. Hãy đổi hệ số.'),
+    observation: `Vế trái có ${2 * hydrogen} H và ${2 * oxygen} O. Vế phải có ${2 * water} H và ${water} O. ${feedback}`,
     labels: [left,right],
   };
 }

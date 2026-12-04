@@ -29,11 +29,11 @@
       text.value = '';
     }
 
-    function expose(tsv: string) {
+    function expose(tsv: string, shouldFocus: boolean) {
       fallback.hidden = false;
       text.value = tsv;
       status.textContent = 'Không tự chép được. Hãy chọn và sao chép nội dung trong ô bên dưới.';
-      if (text.getClientRects().length) {
+      if (shouldFocus && text.getClientRects().length) {
         text.scrollIntoView({ block: 'nearest' });
         text.focus({ preventScroll: true });
         text.select();
@@ -51,6 +51,7 @@
       const records = rows.map((row) => context ? [context, ...values(row)] : values(row));
       const tsv = [columns, ...records].map((row) => row.join('\t')).join('\n');
       const operation = ++generation;
+      const initialFocus = document.activeElement;
       fallback.hidden = true;
       text.value = '';
       status.textContent = '';
@@ -59,7 +60,7 @@
         if (operation !== generation) return;
         status.textContent = 'Đã sao chép ' + rows.length + ' dòng số liệu. Có thể dán vào bảng tính.';
       } catch {
-        if (operation === generation) expose(tsv);
+        if (operation === generation) expose(tsv, document.activeElement === initialFocus);
       }
     });
     new MutationObserver(refresh).observe(table, {

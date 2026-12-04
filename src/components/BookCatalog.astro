@@ -3,7 +3,7 @@ import Shell from '../layouts/Shell.astro';
 import Icon from './Icon.astro';
 import { labRoomUrl } from '../science/lab-room';
 import { scienceLesson } from '../science';
-import { bookLessons, chapterLabel, subjects, type Subject, workspaceUrl, lessonId, lessonUrl, loadBookLessons, type Book } from '../book';
+import { bookLessons, chapterLabel, subjects, type Subject, lessonId, lessonUrl, lessonWorkspaceUrl, loadBookLessons, type Book } from '../book';
 
 interface Props { book: Book }
 const { book } = Astro.props;
@@ -25,7 +25,7 @@ const hasAll = lessons.every(hasText);
       <p>{book.series}</p>
       <div class="hero-actions">
         <a class="primary-button" href="#muc-luc">Xem mục lục</a>
-        <a class="workspace-link" href={workspaceUrl + '?bai=' + book.grade + '-' + lessons[0].number}>Soạn bài</a>
+        <a class="workspace-link" href={lessonWorkspaceUrl(book, lessons[0])}>Soạn bài</a>
         <a class="workspace-link" href={labRoomUrl}>Phòng thí nghiệm ảo</a>
       </div>
     </div>
@@ -79,11 +79,11 @@ const hasAll = lessons.every(hasText);
 
     <div class="groups">
       {chapters.map((chapter) => (
-        <section class="lesson-group" data-chapter={chapter.icon} id={chapter.id} aria-labelledby={`${chapter.id}-heading`}>
+        <section class="lesson-group" data-chapter={chapter.icon} id={chapter.id} aria-labelledby={`${chapter.id}-heading`} tabindex="-1">
           <h3 id={`${chapter.id}-heading`}><span>{chapterLabel(chapter)} · {subjects[chapter.subject]}</span>{chapter.title}</h3>
           <ul>
             {chapter.lessons.map((lesson) => (
-              <li data-lesson>
+              <li data-lesson={lesson.number}>
                 <a class="lesson-row" href={lessonUrl(book, lesson)}>
                   <span class="lesson-number">Bài {lesson.number}</span>
                   <span class="lesson-name">{lesson.title}</span>
@@ -115,14 +115,20 @@ const hasAll = lessons.every(hasText);
     wrapper.hidden = false;
     search.addEventListener('input', () => {
       const query = search.value.trim();
-      const terms = normalize(query).split(/\s+/);
+      const normalized = normalize(query);
+      const heading = /^bai\s+(\d+)(?:[.:\s]+(.*))?$/.exec(normalized);
+      const digits = heading?.[1] ?? /^(\d+)[.:]?$/.exec(normalized)?.[1];
+      const lessonNumber = digits === undefined ? undefined : Number(digits);
+      const filter = lessonNumber === undefined ? normalized : heading?.[2] ?? '';
+      const terms = filter.split(/\s+/);
       if (featured) featured.hidden = query.length > 0;
       let total = 0;
       for (const group of groups) {
         let visibleInGroup = 0;
         for (const row of group.querySelectorAll<HTMLElement>('[data-lesson]')) {
           const text = normalize(row.textContent ?? '').replace(/\s+/g, ' ');
-          row.hidden = !terms.every((term) => text.includes(term));
+          const wrongNumber = lessonNumber !== undefined && Number(row.dataset.lesson) !== lessonNumber;
+          row.hidden = wrongNumber || !terms.every((term) => text.includes(term));
           if (!row.hidden) visibleInGroup++;
         }
         group.hidden = visibleInGroup === 0;
@@ -131,9 +137,19 @@ const hasAll = lessons.every(hasText);
       if (empty) empty.hidden = total > 0;
       if (status) status.textContent = query ? `${total} bài phù hợp.` : '';
     });
-    document.querySelectorAll<HTMLAnchorElement>('a[href*="#chuong-"]').forEach((link) => {
-      link.addEventListener('click', () => {
-        if (!search.value) return;
+    search.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter' || event.isComposing || !search.value.trim()) return;
+      const first = document.querySelector<HTMLAnchorElement>('.lesson-group:not([hidden]) [data-lesson]:not([hidden]) .lesson-row');
+      if (!first) return;
+      event.preventDefault();
+      first.focus();
+    });
+    const chapterHashes = new Set(groups.map(({ id }) => '#' + id));
+    document.querySelectorAll<HTMLAnchorElement>('a[href*="#"]').forEach((link) => {
+      if (!chapterHashes.has(link.hash)) return;
+      link.addEventListener('click', (event) => {
+        if (!search.value || event.defaultPrevented) return;
+        if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         search.value = '';
         search.dispatchEvent(new Event('input'));
       });

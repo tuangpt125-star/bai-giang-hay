@@ -43,7 +43,7 @@ const keyId = book.grade + '-' + lesson.number;
 const hasReading = Boolean(Content || science);
 const allHeadings: MarkdownHeading[] = reading?.headings ?? [];
 const detailed = Boolean(entry?.data.detailed && Content);
-const headings = science ? [
+const headings: Pick<MarkdownHeading, 'slug' | 'text'>[] = science ? [
   ...(detailed ? allHeadings.filter((heading) => heading.depth === 2) : [{ slug: 'kien-thuc', text: 'Kiến thức trong bài' }]),
   { slug: 'thuc-hanh-truc-quan', text: 'Thực hành trực quan' },
   { slug: 'tu-kiem-tra', text: 'Tự kiểm tra' },
@@ -56,11 +56,15 @@ const circuitMeasurement = book.grade === 8 && (
   lesson.slug === 'cuong-do-dong-dien-va-hieu-dien-the' ||
   lesson.slug === 'thuc-hanh-do-cuong-do-dong-dien-va-hieu-dien-the'
 );
+const buoyancyLesson = book.grade === 8 && lesson.slug === 'luc-day-archimedes';
+if (buoyancyLesson || circuitLesson || circuitMeasurement) {
+  headings.push({ slug: 'phet-title', text: 'Mô phỏng PhET' });
+}
 const densityCover = book.grade === 8 && lesson.slug === 'khoi-luong-rieng';
 const materials = findMaterials(book.seriesSlug, book.grade, book.slug, lesson.slug);
 const pages = lesson.pages[0] === lesson.pages[1] ? lesson.pages[0] : lesson.pages.join('–');
 ---
-<Shell book={book} title={`Bài ${lesson.number}. ${lesson.title}`} currentChapter={lesson.chapter.id} currentLesson={`Bài ${lesson.number}`}>
+<Shell book={book} title={`Bài ${lesson.number}. ${lesson.title}`} currentChapter={lesson.chapter.id} currentLessonNumber={lesson.number}>
   <div class="reading">
     <a class="back-link reading-back" href={`${catalogue}#${lesson.chapter.id}`}>‹ Mục lục · {chapterLabel(lesson.chapter)}</a>
     <header class:list={['reading-header', { 'has-cover': densityCover }]}>
@@ -77,7 +81,9 @@ const pages = lesson.pages[0] === lesson.pages[1] ? lesson.pages[0] : lesson.pag
           <section class="lesson-downloads" aria-labelledby="lesson-downloads-title">
             <h2 id="lesson-downloads-title">Tài liệu Bài {lesson.number}</h2>
             <MaterialDownloads materials={materials} lessonNumber={lesson.number} />
-            <p>{detailed && "Slide dùng để trình chiếu; phần bài đầy đủ ở bên dưới. "}Phiếu có đáp án ở trang 2. Chỉ in trang 1 để phát cho học sinh.</p>
+            <p>{detailed && 'Phần bài đọc đầy đủ nằm bên dưới. '}{materials.studentWorksheet
+              ? 'Dùng phiếu học sinh để in hoặc gửi cho lớp.'
+              : 'Phiếu có đáp án ở trang 2. Chỉ in trang 1 để phát cho học sinh.'}</p>
           </section>
         )}
       </div>
@@ -115,7 +121,7 @@ const pages = lesson.pages[0] === lesson.pages[1] ? lesson.pages[0] : lesson.pag
     {!hasReading && showSimulation && <><PressureSetups /><PressureSimulation /></>}
     {circuitLesson && <CircuitDiagram />}
     {book.grade === 7 && lesson.slug === 'do-thi-quang-duong-thoi-gian' && <DistanceTimeSimulation />}
-    {book.grade === 8 && lesson.slug === 'luc-day-archimedes' && (
+    {buoyancyLesson && (
       <PhetActivity
         title="Thí nghiệm ảo · Lực đẩy Archimedes"
         simulation="buoyancy-basics"
@@ -155,6 +161,23 @@ const pages = lesson.pages[0] === lesson.pages[1] ? lesson.pages[0] : lesson.pag
 <script>
   const toc = document.querySelector<HTMLDetailsElement>('[data-reading-toc]');
   if (toc && matchMedia('(max-width: 700px)').matches) toc.open = false;
+
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('.reading a[href^="#"]')) {
+    const target = document.getElementById(decodeURIComponent(link.hash.slice(1)));
+    if (target && !target.hasAttribute('tabindex')) target.tabIndex = -1;
+  }
+
+  if (toc) {
+    const sectionLinks = toc.querySelectorAll<HTMLAnchorElement>('a[href^="#"]');
+    function markCurrentSection() {
+      for (const link of sectionLinks) {
+        if (link.hash === location.hash) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      }
+    }
+    markCurrentSection();
+    window.addEventListener('hashchange', markCurrentSection);
+  }
 </script>
 
 <style>

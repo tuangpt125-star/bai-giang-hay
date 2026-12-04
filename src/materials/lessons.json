@@ -6,7 +6,8 @@
     "slug": "dinh-luat-bao-toan-khoi-luong-va-phuong-trinh-hoa-hoc",
     "summary": "Bảo toàn khối lượng, đếm nguyên tử và cân bằng phương trình.",
     "slides": "tai-lieu/hoa-8-bai-5/slide-bao-toan-khoi-luong.pdf",
-    "worksheet": "tai-lieu/hoa-8-bai-5/phieu-bai-tap-bai-5.pdf"
+    "worksheet": "tai-lieu/hoa-8-bai-5/phieu-bai-tap-bai-5.pdf",
+    "studentWorksheet": "tai-lieu/hoa-8-bai-5/phieu-hoc-sinh-bai-5.pdf"
   },
   {
     "series": "ket-noi-tri-thuc",
@@ -15,6 +16,7 @@
     "slug": "tinh-theo-phuong-trinh-hoa-hoc",
     "summary": "Đổi khối lượng sang mol, dùng tỉ lệ hệ số và tính hiệu suất.",
     "slides": "tai-lieu/hoa-8-bai-6/slide-tinh-theo-phuong-trinh.pdf",
-    "worksheet": "tai-lieu/hoa-8-bai-6/phieu-bai-tap-bai-6.pdf"
+    "worksheet": "tai-lieu/hoa-8-bai-6/phieu-bai-tap-bai-6.pdf",
+    "studentWorksheet": "tai-lieu/hoa-8-bai-6/phieu-hoc-sinh-bai-6.pdf"
   }
 ]

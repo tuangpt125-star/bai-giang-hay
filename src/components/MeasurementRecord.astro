@@ -2,15 +2,19 @@
 import '../styles/measurement-lab.css';
 import '../styles/investigation-lab.css';
 
-interface Props { fields: [label: string, selector: string][] }
-const { fields } = Astro.props;
+interface Props { notebook: string; fields: [label: string, selector: string][] }
+const { notebook, fields } = Astro.props;
 ---
-<div class="measurement-lab measurement-record" data-measurement-record={JSON.stringify(fields)} hidden>
+<div class="measurement-lab measurement-record" data-measurement-record={JSON.stringify(fields)} data-record-notebook={notebook} hidden>
   <label class="investigation-prediction">
     Dự đoán của em <span>(tùy chọn)</span>
     <input type="text" maxlength="160" data-record-prediction />
   </label>
-  <button type="button" data-record-current>Ghi số đo hiện tại</button>
+  <div class="lab-actions">
+    <button type="button" data-record-current>Ghi số đo hiện tại</button>
+    <button type="button" data-record-remove-last disabled>Bỏ lượt cuối</button>
+  </div>
+  <p class="sr-only" data-record-status role="status"></p>
   <details class="investigation-notebook" data-record-table hidden>
     <summary>Bảng kết quả <span data-record-total></span></summary>
     <div class="investigation-table-wrap" tabindex="0" role="region" aria-label="Bảng kết quả có thể cuộn">
@@ -19,31 +23,61 @@ const { fields } = Astro.props;
         <tbody></tbody>
       </table>
     </div>
+    <div class="investigation-actions">
+      <button type="button" data-record-export>Tải bảng kết quả (CSV)</button>
+    </div>
   </details>
 </div>
 
 <script>
+  import { appendTrialRow, downloadTrialTableCsv, reportTrialSave, restoreTrialRows, saveTrialRows } from '../science/trial-notebook';
+
   for (const record of document.querySelectorAll<HTMLElement>('[data-measurement-record]')) {
     const section = record.closest('section')!;
     const fields: [string, string][] = JSON.parse(record.dataset.measurementRecord!);
+    const notebookKey = `lesson-measurements:${location.pathname}:${record.dataset.recordNotebook}`;
+    const lessonSlug = location.pathname.split('/').filter(Boolean).at(-1) ?? record.dataset.recordNotebook;
     const table = record.querySelector<HTMLDetailsElement>('[data-record-table]')!;
     const body = table.querySelector<HTMLTableSectionElement>('tbody')!;
     const prediction = record.querySelector<HTMLInputElement>('[data-record-prediction]')!;
-    record.querySelector('[data-record-current]')!.addEventListener('click', () => {
+    const add = record.querySelector<HTMLButtonElement>('[data-record-current]')!;
+    const removeLast = record.querySelector<HTMLButtonElement>('[data-record-remove-last]')!;
+    const total = record.querySelector('[data-record-total]')!;
+    const status = record.querySelector('[data-record-status]')!;
+
+    function updateCount() {
+      const count = body.rows.length;
+      total.textContent = `(${count} lượt)`;
+      table.hidden = count === 0;
+      removeLast.disabled = count === 0;
+      return count;
+    }
+
+    add.addEventListener('click', () => {
       const values = fields.map(([title, selector]) => {
         const element = section.querySelector(selector);
         const value = element instanceof HTMLSelectElement ? element.selectedOptions[0]?.textContent
           : element instanceof HTMLOutputElement ? element.value : element?.textContent;
         return title + ' ' + (value?.trim() ?? '—');
       });
-      const row = body.insertRow();
-      row.insertCell().textContent = prediction.value.trim() || '—';
-      row.insertCell().textContent = values.join(' · ');
-      record.querySelector('[data-record-total]')!.textContent = '(' + body.rows.length + ' lượt)';
+      appendTrialRow(body, prediction.value.trim() || '—', values.join(' · '));
+      const saved = saveTrialRows(notebookKey, body);
       prediction.value = '';
-      table.hidden = false;
+      reportTrialSave(status, `Đã ghi lượt ${updateCount()}.`, saved);
       table.open = true;
     });
+    removeLast.addEventListener('click', () => {
+      const row = body.lastElementChild;
+      if (!row) return;
+      row.remove();
+      const saved = saveTrialRows(notebookKey, body);
+      const count = updateCount();
+      reportTrialSave(status, count ? `Đã bỏ lượt cuối. Còn ${count} lượt.` : 'Đã bỏ lượt cuối. Bảng đang trống.', saved);
+      if (count === 0) add.focus();
+    });
+    record.querySelector('[data-record-export]')!.addEventListener('click', () => downloadTrialTableCsv(`${lessonSlug}-so-do.csv`, body));
+    restoreTrialRows(notebookKey, body);
+    table.open = updateCount() > 0;
     record.hidden = false;
   }
 </script>

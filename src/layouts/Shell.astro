@@ -1,6 +1,6 @@
 ---
 import Icon from '../components/Icon.astro';
-import { books, catalogUrl, defaultBook, homeUrl, subjects, type Book } from '../book';
+import { bookLessons, books, catalogUrl, defaultBook, homeUrl, lessonWorkspaceUrl, subjects, workspaceUrl, type Book } from '../book';
 import { labRoomUrl } from '../science/lab-room';
 import { materialsUrl } from '../materials';
 import '../styles/site.css';
@@ -10,15 +10,17 @@ interface Props {
   book?: Book;
   currentChapter?: string;
   isHome?: boolean;
-  currentLesson?: string;
-  currentArea?: "materials" | "labs";
+  currentLessonNumber?: number;
+  currentArea?: "materials" | "labs" | "planner";
 }
 
-const { title, book = defaultBook, currentChapter, isHome, currentLesson, currentArea } = Astro.props;
+const { title, book = defaultBook, currentChapter, isHome, currentLessonNumber, currentArea } = Astro.props;
 const chapters = book.chapters;
 const current = chapters.find(({ id }) => id === currentChapter);
 const chapterTheme = current?.icon;
 const catalogue = catalogUrl(book);
+const plannerLessonNumber = currentLessonNumber ?? (isHome ? bookLessons(book)[0]?.number : undefined);
+const plannerUrl = plannerLessonNumber === undefined ? workspaceUrl : lessonWorkspaceUrl(book, { number: plannerLessonNumber });
 const otherBooks = books.filter((option) => option.grade !== book.grade);
 ---
 <!doctype html>
@@ -48,6 +50,7 @@ const otherBooks = books.filter((option) => option.grade !== book.grade);
           )}
           <a class="navigation-link" href={materialsUrl} aria-current={currentArea === "materials" ? "page" : undefined}><Icon name="book" size={18} /> Tài liệu dạy học</a>
           <a class="navigation-link" href={labRoomUrl} aria-current={currentArea === "labs" ? "page" : undefined}><Icon name="grid" size={18} /> Phòng thí nghiệm ảo</a>
+          <a class="navigation-link" href={plannerUrl} aria-current={currentArea === "planner" ? "page" : undefined}><Icon name="document" size={18} /> Soạn bài</a>
           <span class="navigation-label chapter-navigation">CHƯƠNG TRONG SÁCH</span>
           {chapters.map((chapter) => (
             <a class="navigation-link chapter-link" data-chapter={chapter.icon} href={`${catalogue}#${chapter.id}`} aria-current={currentChapter === chapter.id ? 'location' : undefined}>
@@ -67,7 +70,7 @@ const otherBooks = books.filter((option) => option.grade !== book.grade);
             <a href={catalogue}>Lớp {book.grade}</a><span aria-hidden="true">/</span>
             {current ? <a href={`${catalogue}#${current.subject}`}>{subjects[current.subject]}</a> : <strong>KHTN</strong>}
             {currentArea === "labs" && <><span aria-hidden="true">/</span><a href={labRoomUrl}>Phòng thí nghiệm</a></>}
-            {currentLesson && <><span aria-hidden="true">/</span><strong>{currentLesson}</strong></>}
+            {currentLessonNumber !== undefined && <><span aria-hidden="true">/</span><strong>Bài {currentLessonNumber}</strong></>}
           </nav>
           {otherBooks.length > 0 && (
             <div class="grade-links top-grade-links" role="group" aria-label="Chuyển lớp">
@@ -85,6 +88,7 @@ const otherBooks = books.filter((option) => option.grade !== book.grade);
     <script>
       const button = document.querySelector<HTMLButtonElement>('.mobile-menu');
       const sidebar = document.querySelector<HTMLElement>('#site-sidebar');
+      const isMenuOpen = () => button?.getAttribute('aria-expanded') === 'true';
 
       function setMenu(open: boolean) {
         button?.setAttribute('aria-expanded', String(open));
@@ -92,14 +96,27 @@ const otherBooks = books.filter((option) => option.grade !== book.grade);
         sidebar?.classList.toggle('open', open);
       }
 
-      button?.addEventListener('click', () => setMenu(button.getAttribute('aria-expanded') !== 'true'));
+      button?.addEventListener('click', () => {
+        const open = !isMenuOpen();
+        setMenu(open);
+        if (open) sidebar?.querySelector('a')?.focus();
+      });
       sidebar?.addEventListener('click', (event) => {
         if (event.target instanceof Element && event.target.closest('a')) setMenu(false);
       });
+      function dismissOutsideMenu(event: Event) {
+        const target = event.target;
+        if (!isMenuOpen() || !(target instanceof Node) || sidebar?.contains(target) || button?.contains(target)) return;
+        setMenu(false);
+        if (event.type === 'click' && document.activeElement === document.body) button?.focus();
+      }
+      document.addEventListener('focusin', dismissOutsideMenu);
+      document.addEventListener('click', dismissOutsideMenu);
+      matchMedia('(max-width: 700px)').addEventListener('change', () => setMenu(false));
       document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape' && button?.getAttribute('aria-expanded') === 'true') {
+        if (event.key === 'Escape' && isMenuOpen()) {
           setMenu(false);
-          button.focus();
+          button?.focus();
         }
       });
     </script>

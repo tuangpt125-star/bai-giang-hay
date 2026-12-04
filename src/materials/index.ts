@@ -1,7 +1,7 @@
 import entries from './lessons.json';
 
-export type LessonMaterials = (typeof entries)[number];
-export const materialEntries = entries;
+export type LessonMaterials = Omit<(typeof entries)[number], 'studentWorksheet'> & { studentWorksheet?: string };
+export const materialEntries: LessonMaterials[] = entries;
 export const materialUrl = (path: string) =>
   import.meta.env.BASE_URL.replace(/\/?$/, '/') + path;
 export const materialsUrl = materialUrl('tai-lieu/');

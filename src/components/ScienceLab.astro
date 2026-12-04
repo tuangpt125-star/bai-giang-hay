@@ -54,19 +54,24 @@ const exportable = /^8-(?:[1-9]|1[0-2])$/.test(keyId);
         <tbody data-science-rows></tbody>
       </table>
     </div>
-    {exportable && <button type="button" data-science-export>Tải bảng kết quả (CSV)</button>}
+    <div class="investigation-actions science-notebook-actions">
+      <button type="button" data-science-undo>Bỏ lượt cuối</button>
+      {exportable && <button type="button" data-science-export>Tải bảng kết quả (CSV)</button>}
+    </div>
   </details>
+  <p class="sr-only" role="status" data-science-notebook-status></p>
 </section>
 
 <script>
   import { keepLabControlVisible, revealLabResult } from '../physics/lab-diagram';
   import { checkWaterEquation } from '../science/chemistry-model';
-  import { downloadTrialCsv } from '../science/trial-notebook';
+  import { appendTrialRow, downloadTrialTableCsv, reportTrialSave, restoreTrialRows, saveTrialRows } from '../science/trial-notebook';
   import { drawScience } from '../science/draw';
   import type { DiagramKind, Scenario } from '../science/lesson';
 
   for (const lab of document.querySelectorAll<HTMLElement>('[data-science]')) {
     const keyId = lab.dataset.science!;
+    const notebookKey = `lesson-science:${location.pathname}:${keyId}`;
     const kind = lab.dataset.kind as DiagramKind;
     const cases: Scenario[] = JSON.parse(lab.dataset.scenarios!);
     const find = <T extends HTMLElement>(selector: string) => lab.querySelector<T>(selector)!;
@@ -80,13 +85,14 @@ const exportable = /^8-(?:[1-9]|1[0-2])$/.test(keyId);
     const status = find<HTMLElement>('[data-science-status]');
     const readings = find<HTMLElement>('[data-science-measures]');
     const prediction = find<HTMLInputElement>('[data-science-prediction]');
+    const runButton = find<HTMLButtonElement>('[data-science-run]');
     const record = find<HTMLButtonElement>('[data-science-save]');
     const notes = find<HTMLDetailsElement>('[data-science-notebook]');
     const rows = find<HTMLTableSectionElement>('[data-science-rows]');
+    const noteCount = find('[data-science-count]');
+    const noteStatus = find('[data-science-notebook-status]');
     lab.querySelector('[data-science-export]')?.addEventListener('click', () => {
-      const data = Array.from(rows.rows, row => Array.from(row.cells, cell => cell.textContent ?? ''));
-      if (data.length) downloadTrialCsv('hoa-8-bai-' + keyId.split('-')[1] + '-ket-qua.csv',
-        [['Thiết lập và dự đoán', 'Quan sát'], ...data]);
+      downloadTrialTableCsv('hoa-8-bai-' + keyId.split('-')[1] + '-ket-qua.csv', rows);
     });
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
     let frame = 0;
@@ -144,7 +150,11 @@ const exportable = /^8-(?:[1-9]|1[0-2])$/.test(keyId);
     function run() {
       const scenario = selected();
       if (!scenario) {
-        inputs.find(input => !input.validity.valid)?.reportValidity();
+        const invalid = inputs.find(input => !input.validity.valid);
+        if (invalid) {
+          status.textContent = `Nhập hệ số nguyên từ ${invalid.min} đến ${invalid.max} cho mỗi chất.`;
+          invalid.reportValidity();
+        }
         return;
       }
       prepare();
@@ -169,19 +179,37 @@ const exportable = /^8-(?:[1-9]|1[0-2])$/.test(keyId);
 
     mode.addEventListener('input', prepare);
     for (const input of inputs) input.addEventListener('input', prepare);
-    find('[data-science-run]').addEventListener('click', run);
+    runButton.addEventListener('click', run);
+    function updateNotebook() {
+      const count = rows.rows.length;
+      noteCount.textContent = `(${count} lượt)`;
+      notes.hidden = count === 0;
+      notes.open = count > 0;
+      return count;
+    }
     record.addEventListener('click', () => {
       if (!previous) return;
       const { scenario, prediction: guess } = previous;
-      const row = rows.insertRow();
-      row.insertCell().textContent = scenario.condition + (guess ? ' · Dự đoán: ' + guess : '');
+      const setup = scenario.condition + (guess ? ' · Dự đoán: ' + guess : '');
       const values = measurements(scenario).map(([term,value]) => term + ' ' + value).join(' · ');
-      row.insertCell().textContent = scenario.observation + (values ? ' ' + values : '');
-      find('[data-science-count]').textContent = '(' + rows.rows.length + ' lượt)';
-      notes.hidden = false;
-      notes.open = true;
+      appendTrialRow(rows, setup, scenario.observation + (values ? ' ' + values : ''));
+      const saved = saveTrialRows(notebookKey, rows);
+      reportTrialSave(noteStatus, `Đã ghi lượt ${updateNotebook()}.`, saved);
+      const wasFocused = document.activeElement === record;
       record.disabled = true;
+      if (wasFocused) runButton.focus();
     });
+    find('[data-science-undo]').addEventListener('click', () => {
+      const last = rows.lastElementChild;
+      if (!last) return;
+      last.remove();
+      const saved = saveTrialRows(notebookKey, rows);
+      const count = updateNotebook();
+      reportTrialSave(noteStatus, count ? `Đã bỏ lượt cuối. Còn ${count} lượt.` : 'Đã bỏ lượt cuối. Bảng đang trống.', saved);
+      if (count === 0) runButton.focus();
+    });
+    restoreTrialRows(notebookKey, rows);
+    updateNotebook();
     if (!pen) find('.investigation-board').hidden = true;
     keepLabControlVisible(consolePanel, stage);
     prepare();
@@ -192,7 +220,7 @@ const exportable = /^8-(?:[1-9]|1[0-2])$/.test(keyId);
 <style>
   .lesson-text .science-lab h2 { margin-top: 0; }
   .balance-coefficients { display: flex; gap: .4rem; padding: .3rem; border: 1px solid var(--lesson-rule); }
-  [data-science-export] { margin-top: .55rem; }
+  .science-notebook-actions { margin-top: .55rem; }
   .balance-coefficients label { flex: 1; min-width: 0; text-align: center; }
   .balance-coefficients input { display: block; width: 100%; padding-inline: .25rem; }
 </style>

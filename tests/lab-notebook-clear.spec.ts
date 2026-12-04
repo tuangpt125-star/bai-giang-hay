@@ -101,6 +101,58 @@ for (const station of [
   });
 }
 
+test('các trạm báo rõ khi không lưu được thay đổi của sổ đo', async ({ page }) => {
+  const stations = [
+    { slug: 'don-bay', key: 'lever', entry: { rows: [{ load: 18, loadArm: 20, force: 9, forceArm: 40 }] }, confirm: 'Xóa số đo Đòn bẩy' },
+    { slug: 'thu-ph', key: 'ph', entry: { lemon: 2 }, confirm: 'Xóa số đo pH' },
+    { slug: 'toc-do-phan-ung', key: 'rate', entry: { concentration: { B: 29 } }, confirm: 'Xóa số đo tốc độ' },
+  ];
+  await page.addInitScript((fixtures) => {
+    const prefix = 'bai-giang-hay:lab:v1:';
+    for (const { key, entry } of fixtures) {
+      sessionStorage.setItem(prefix + key, JSON.stringify(entry));
+    }
+    const write = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key.startsWith(prefix)) throw new DOMException('Không đủ dung lượng', 'QuotaExceededError');
+      write.call(this, key, value);
+    };
+  }, stations);
+  for (const station of stations) {
+    await page.goto(path.replace('don-bay/', station.slug + '/'));
+    const rows = page.locator('tr[data-lab-observed]');
+    await expect(rows).toHaveCount(1);
+    await page.getByRole('button', { name: 'Xóa sổ đo…', exact: true }).click();
+    await page.getByRole('button', { name: station.confirm, exact: true }).click();
+    await expect(rows).toHaveCount(0);
+    const status = page.locator('[data-lab-save-status]');
+    await expect(status).toHaveText('Trình duyệt chưa lưu được thay đổi của sổ đo.');
+    await expect(status).toBeVisible();
+    const stored = await page.evaluate((key) => sessionStorage.getItem('bai-giang-hay:lab:v1:' + key), station.key);
+    expect(JSON.parse(stored!)).toEqual(station.entry);
+  }
+});
+
+test('sao chép số liệu thất bại không lấy lại tiêu điểm đã rời nút', async ({ page }) => {
+  await page.addInitScript(() => {
+    sessionStorage.setItem('bai-giang-hay:lab:v1:ph', JSON.stringify({ lemon: 2 }));
+    Object.defineProperty(navigator, 'clipboard', { value: {
+      writeText: () => new Promise((_resolve, reject) => {
+        document.addEventListener('test-reject-clipboard', () => reject(new Error('Clipboard rejected')), { once: true });
+      }),
+    } });
+  });
+  await page.goto(path.replace('don-bay/', 'thu-ph/'));
+  const copy = page.getByRole('button', { name: 'Sao chép số liệu', exact: true });
+  const download = page.getByRole('button', { name: 'Tải CSV', exact: true });
+  await copy.press('Enter');
+  await page.keyboard.press('Tab');
+  await expect(download).toBeFocused();
+  await page.evaluate(() => document.dispatchEvent(new Event('test-reject-clipboard')));
+  await expect(page.locator('[data-lab-copy-text]')).toHaveValue('Mẫu\tpH gần đúng\tMôi trường\nNước chanh\t2\tAcid');
+  await expect(download).toBeFocused();
+});
+
 test('Sổ Đòn bẩy 20 lượt vẫn thấy nút và giữ tiêu đề cột khi cuộn trong Chiếu lớp', async ({ page }) => {
   await page.addInitScript(() => {
     Element.prototype.requestFullscreen = () => Promise.reject(new Error('Fullscreen unavailable in this test'));
@@ -127,4 +179,31 @@ test('Sổ Đòn bẩy 20 lượt vẫn thấy nút và giữ tiêu đề cột 
   await expect(heading).toBeInViewport({ ratio: .9 });
   await expect(save).toBeInViewport({ ratio: 1 });
   await expect(copy).toBeInViewport({ ratio: 1 });
+
+  await page.getByRole('button', { name: 'Cận cảnh', exact: true }).click();
+  await page.locator('[data-lever-level="9"]').click();
+  await page.locator('[data-lever-log]').click();
+  await expect(page.locator('[data-lever-log-message]')).toContainText('Lượt cũ nhất đã được thay');
+  await page.getByRole('button', { name: 'Sổ đo', exact: true }).click();
+  await expect(rows).toHaveCount(20);
+  await expect(rows.first().getByRole('cell').nth(2)).toHaveText('7');
+  await expect(rows.last().getByRole('cell').nth(2)).toHaveText('9');
+});
+
+test('Sổ Đòn bẩy ghi được mức đối chứng 0 N khi có tải', async ({ page }) => {
+  await page.goto(path);
+  const log = page.getByRole('button', { name: 'Ghi lượt đang thử' });
+  await expect(log).toBeDisabled();
+  await page.getByText('Đổi cách bố trí, tải và lực thử', { exact: true }).click();
+  const force = page.getByRole('spinbutton', { name: 'Lực tay muốn thử (N)', exact: true });
+  await force.fill('0');
+  await force.press('Enter');
+  await expect(log).toBeEnabled();
+  await log.click();
+  const recorded = page.locator('[data-lever-records] tr');
+  await expect(recorded.getByRole('cell')).toHaveText(['18', '20', '0', '40', 'Đầu treo tải hạ']);
+  await page.getByRole('button', { name: 'Nhả lực tay', exact: true }).click();
+  await expect(log).toBeDisabled();
+  await page.reload();
+  await expect(recorded.getByRole('cell').nth(2)).toHaveText('0');
 });

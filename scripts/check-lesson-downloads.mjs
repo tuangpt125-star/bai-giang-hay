@@ -25,15 +25,17 @@ const indexLinks = hrefs(catalogue);
 assert(hrefs(readPage('soan-bai')).has(prefix + '/tai-lieu/'),
   'Soạn bài thiếu liên kết đến kho tài liệu.');
 const seen = new Set();
-for (const { series, grade, book, slug, slides, worksheet } of entries) {
+for (const { series, grade, book, slug, slides, worksheet, studentWorksheet } of entries) {
   const lessonRoute = [series, 'lop-' + grade, book, slug].join('/');
   assert(!seen.has(lessonRoute), 'Bài có hai mục tài liệu trùng nhau: ' + lessonRoute);
   seen.add(lessonRoute);
   assert(indexLinks.has(prefix + '/' + lessonRoute + '/'), 'Kho thiếu liên kết bài: ' + lessonRoute);
   const lessonDownloads = hrefs(readPage(lessonRoute), true);
 
-  assert.notEqual(slides, worksheet, 'Slide và phiếu trỏ về cùng một tệp: ' + lessonRoute);
-  for (const path of [slides, worksheet]) {
+  const paths = [slides, worksheet];
+  if (studentWorksheet) paths.push(studentWorksheet);
+  assert.equal(new Set(paths).size, paths.length, 'Có nhiều liên kết trỏ về cùng một PDF: ' + lessonRoute);
+  for (const path of paths) {
     assert(/^tai-lieu\/[a-z0-9-]+\/[a-z0-9-]+\.pdf$/.test(path), 'Đường dẫn PDF sai: ' + path);
     const href = prefix + '/' + path;
     assert(indexDownloads.has(href), 'Kho tài liệu thiếu liên kết tải PDF: ' + href);

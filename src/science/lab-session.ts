@@ -11,6 +11,10 @@ export function readLabSession(id: string): Record<string, unknown> {
 }
 
 export function saveLabSession(id: string, value: Record<string, unknown>) {
-  try { sessionStorage.setItem(key(id), JSON.stringify(value)); }
-  catch { /* The current page still keeps its live notebook if storage is unavailable. */ }
+  try {
+    sessionStorage.setItem(key(id), JSON.stringify(value));
+    return true;
+  } catch {
+    return false;
+  }
 }

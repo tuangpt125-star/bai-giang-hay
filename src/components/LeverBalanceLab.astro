@@ -391,7 +391,7 @@ const { collect = false } = Astro.props as { collect?: boolean };
         return;
       }
       gripY = null;
-      heldForce = effort.valueAsNumber || null;
+      heldForce = effort.valueAsNumber;
       locked = false;
       beam.reset();
       update();

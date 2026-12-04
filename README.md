@@ -49,6 +49,8 @@ Bài 1–12 Hóa 8 có bản đọc chi tiết tự biên soạn, gồm toàn b�
 
 Chọn Bài 5 hoặc 6 Hóa 8 rồi bấm **Dùng bài mẫu**. Mỗi bài có mẫu slide và giáo án. Bản mẫu chỉnh sửa được lưu riêng theo từng bài và chế độ trên trình duyệt đang dùng. **Về bản đang soạn** mở lại bản nháp cũ mà không ghi đè.
 
+Mục **Sao lưu bản nháp** cho phép tải tệp JSON có nội dung chỉnh sửa được. Khi mở lại tệp, chọn cùng bài, chế độ và bản cá nhân hoặc bản mẫu.
+
 ## Tạo lại slide và phiếu bài tập Hóa 8
 
 Các tệp PDF tĩnh được lưu trong `public/tai-lieu/`; không cần Python để build hoặc chạy website. Nội dung Bài 5 nằm trong trình tạo PDF, còn nội dung Bài 6 nằm trong `scripts/hoa8_bai6_material.py`. Sau khi chỉnh nội dung, chạy:
@@ -61,4 +63,4 @@ python scripts/generate-hoa-8-bai-5-pdfs.py --bai 6
 
 Cần font DejaVu Sans và DejaVu Sans Bold. Nếu font không nằm ở `/usr/share/fonts/truetype/dejavu`, đặt biến `DEJAVU_FONT_DIR` thành đường dẫn thư mục chứa hai tệp TTF.
 
-Để đưa bộ tài liệu mới lên kho và trang bài, thêm mục tương ứng trong `src/materials/lessons.json`. Thử lại bằng `npm run build` rồi `npm run check:downloads`.
+Để đưa bộ tài liệu mới lên kho và trang bài, thêm mục tương ứng trong `src/materials/lessons.json`. Dùng trường `studentWorksheet` cho tệp riêng chỉ có đề để phát cho học sinh. Thử lại bằng `npm run build` rồi `npm run check:downloads`.

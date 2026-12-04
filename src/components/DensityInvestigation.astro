@@ -38,7 +38,7 @@ const label = sameMaterial ? 'cùng vật liệu' : 'cùng thể tích';
               </details>
             </td>
             <td>
-              <input data-expected={mass / volume} aria-label={`Tỉ số m trên V của mẫu ${name}, gam trên xentimét khối`} type="text" inputmode="decimal" autocomplete="off" />
+              <input data-sample={name} data-expected={mass / volume} aria-label={`Tỉ số m trên V của mẫu ${name}, gam trên xentimét khối`} type="text" inputmode="decimal" autocomplete="off" />
             </td>
           </tr>
         ))}
@@ -78,17 +78,23 @@ const label = sameMaterial ? 'cùng vật liệu' : 'cùng thể tích';
     });
     form.addEventListener('submit', (event) => {
       event.preventDefault();
-      let correct = 0;
+      const missing: string[] = [];
+      const incorrect: string[] = [];
+      let firstInvalid: HTMLInputElement | undefined;
       for (const input of inputs) {
         const text = input.value.trim();
         const value = Number(text.replace(',', '.'));
         const matches = text !== '' && Math.abs(value - Number(input.dataset.expected)) < 0.001;
         input.setAttribute('aria-invalid', String(!matches));
-        if (matches) correct++;
+        if (matches) continue;
+        firstInvalid ??= input;
+        (text ? incorrect : missing).push(input.dataset.sample!);
       }
-      feedback.textContent = correct === inputs.length
-        ? 'Cả ba tỉ số đều đúng. Em hãy viết nhận xét rồi đối chiếu.'
-        : `Em đã tính đúng ${correct} trong ${inputs.length} ô. Hãy kiểm tra lại các ô được đánh dấu.`;
+      const messages = [];
+      if (missing.length) messages.push(`Nhập tỉ số cho mẫu ${missing.join(', ')}.`);
+      if (incorrect.length) messages.push(`Tính lại khối lượng chia cho thể tích của mẫu ${incorrect.join(', ')}.`);
+      feedback.textContent = messages.join(' ') || 'Cả ba tỉ số đều đúng. Em hãy viết nhận xét rồi đối chiếu.';
+      firstInvalid?.focus();
     });
   }
 </script>
@@ -120,7 +126,7 @@ const label = sameMaterial ? 'cùng vật liệu' : 'cùng thể tích';
   input { width: 100%; max-width: 4.5rem; min-height: 2.5rem; border: 1px solid #877399; border-radius: .35rem; padding: .2rem; text-align: center; font-size: inherit; }
   input[aria-invalid="true"] { border: 2px solid #a12639; background: #fff2f4; }
   button { min-height: 2.5rem; padding: .3rem .65rem; font: inherit; cursor: pointer; }
-  [data-feedback]:empty { display: none; }
+  [data-feedback]:empty { margin: 0; }
   .sample-block { display: block; width: 1.65rem; height: var(--sample-height); margin: .2rem auto; border: 1px solid #516178; border-radius: 50% / .24rem; background: linear-gradient(90deg, #6f8093, #aab9c8 45%, #607389); }
   .sample-block[data-material="Nhôm"] { background: linear-gradient(90deg, #a0a8b3, #f2f5f8 45%, #a5adbb); }
   .sample-block[data-material="Đồng"] { background: linear-gradient(90deg, #985539, #e2ab87 45%, #9e5539); }

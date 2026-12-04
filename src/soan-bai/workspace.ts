@@ -1,22 +1,38 @@
 import { getSample, hasSample, type PlannerMode as Mode } from './samples';
+import { coordinateDraftSave, type DraftVersion } from './draft-versions';
 
 type Edition = 'personal' | 'sample';
 type Card = { title: string; body: string; notes: string; minutes: number; image: string; caption: string };
 type Draft = { title: string; name: string; date: string; materials: string; cards: Card[] };
+const backupFormat = 'bai-giang-hay:soan-bai';
+type DraftBackup = { format: typeof backupFormat; version: 1; lesson: string; mode: Mode; edition: Edition; draft: Draft };
 
 const maxSlides = 12;
 const teacherStages = ['Khởi động', 'Hình thành kiến thức', 'Luyện tập', 'Vận dụng'];
 const studentStages = ['Câu hỏi mở đầu', 'Cách tìm câu trả lời', 'Kết quả và giải thích', 'Câu hỏi vận dụng'];
 const stagesInMinutes = [5, 20, 12, 8];
 
+function calendarDate(value: string): Date | undefined {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || value.startsWith('0000-')) return;
+  const date = new Date(`${value}T00:00:00Z`);
+  if (Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value) return date;
+}
+
 function validDraft(value: unknown): value is Draft {
   if (!value || typeof value !== 'object') return false;
   const draft = value as Draft;
   return [draft.title, draft.name, draft.date, draft.materials].every((field) => typeof field === 'string')
-    && (!draft.date || /^\d{4}-\d{2}-\d{2}$/.test(draft.date) && Number.isFinite(Date.parse(draft.date)))
     && Array.isArray(draft.cards) && draft.cards.length >= 1 && draft.cards.length <= maxSlides
     && draft.cards.every((card) => card && [card.title, card.body, card.notes, card.image, card.caption].every((field) => typeof field === 'string')
       && Number.isFinite(card.minutes) && (!card.image || /^data:image\/(?:webp|png);base64,/.test(card.image)));
+}
+
+function validBackup(value: unknown): value is DraftBackup {
+  if (!value || typeof value !== 'object') return false;
+  const backup = value as Partial<DraftBackup>;
+  return backup.format === backupFormat && backup.version === 1 && typeof backup.lesson === 'string'
+    && (backup.mode === 'student' || backup.mode === 'teacher')
+    && (backup.edition === 'personal' || backup.edition === 'sample') && validDraft(backup.draft);
 }
 
 function imageFromFile(file: File): Promise<string> {
@@ -57,16 +73,25 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
   const modes = [...planner.querySelectorAll<HTMLInputElement>('input[name="mode"]')];
   const preview = find('preview');
   const nav = find('card-nav');
+  const addSlide = find<HTMLButtonElement>('add');
+  const removeSlide = find<HTMLButtonElement>('remove');
+  const moveEarlier = find<HTMLButtonElement>('move-earlier');
+  const moveLater = find<HTMLButtonElement>('move-later');
   const imageInput = find<HTMLInputElement>('image-input');
   const fileStatus = find('file-status');
   const saveStatus = find('save-status');
+  const dateStatus = find('date-status');
+  const backupInput = find<HTMLInputElement>('open-draft');
+  const backupStatus = find('backup-status');
   const template = find<HTMLTemplateElement>('card-template');
   const presentation = find<HTMLDialogElement>('presentation');
+  const presentationSlide = find('presentation-slide');
   const previous = find<HTMLButtonElement>('previous');
   const next = find<HTMLButtonElement>('next');
   const printArea = find('print-area');
+  const printButton = find<HTMLButtonElement>('print');
   const storagePrefix = 'bai-giang-hay:soan-bai:v1:';
-  const dateFormat = new Intl.DateTimeFormat('vi-VN');
+  const dateFormat = new Intl.DateTimeFormat('vi-VN', { timeZone: 'UTC' });
 
   const fields = {
     name: find<HTMLInputElement>('name'),
@@ -80,7 +105,11 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
     caption: find<HTMLInputElement>('caption'),
   };
 
-  const unsavedDrafts = new Map<string, Draft>();
+  const unsavedDrafts = new Map<string, { draft: Draft; message: string }>();
+  const savedVersions = new WeakMap<Draft, string | null>();
+  const queuedDrafts = new Map<string, Draft>();
+  const draftsProcessingPictures = new Map<string, Draft>();
+  const pendingPictures = new WeakMap<Card, symbol>();
   let mode: Mode = 'student';
   let edition: Edition = 'personal';
   let draft: Draft;
@@ -88,7 +117,9 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
   let liveSlide = 0;
   let saveTimer: ReturnType<typeof setTimeout> | undefined;
   let storageKey = '';
-  let pictureTask = 0;
+  let backupTask = 0;
+  let backupWaitingOnPictures = false;
+  const saveFailed = 'Trình duyệt không lưu được bản nháp. Hãy tải tệp trong mục Sao lưu bản nháp trước khi đóng thẻ.';
 
   function value(name: keyof DOMStringMap) {
     return lesson.selectedOptions[0].dataset[name] ?? '';
@@ -129,18 +160,56 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
     };
   }
 
+  function keepUnsaved(key: string, entry: Draft, message: string) {
+    unsavedDrafts.set(key, { draft: entry, message });
+    if (key === storageKey) saveStatus.textContent = message;
+  }
+
+  function persistDraft(key: string, entry: Draft, latest?: DraftVersion): DraftVersion | undefined {
+    try {
+      const current = localStorage.getItem(key);
+      let version: Partial<DraftVersion> | undefined;
+      try { version = current ? JSON.parse(current)?.savedVersion : undefined; }
+      catch { /* A legacy entry may be invalid JSON. Its raw value still guards against changes. */ }
+      const previousSequence = version?.sequence;
+      const sequence = typeof previousSequence === 'number' && Number.isSafeInteger(previousSequence) && previousSequence >= 0
+        ? previousSequence : 0;
+      const stale = latest && (sequence < latest.sequence || (sequence === latest.sequence && version?.id !== latest.id));
+      if (stale || current !== (savedVersions.get(entry) ?? null)) {
+        keepUnsaved(key, entry, 'Bản nháp đã thay đổi ở thẻ khác. Hãy tải tệp trong mục Sao lưu bản nháp trước khi đóng thẻ.');
+        return;
+      }
+      const savedVersion: DraftVersion = { sequence: sequence + 1, id: crypto.randomUUID?.() ?? Math.random().toString(36) };
+      const next = JSON.stringify({ ...entry, savedVersion });
+      localStorage.setItem(key, next);
+      savedVersions.set(entry, next);
+      unsavedDrafts.delete(key);
+      if (key === storageKey) saveStatus.textContent = 'Đã lưu trên trình duyệt này.';
+      return savedVersion;
+    } catch {
+      keepUnsaved(key, entry, saveFailed);
+    }
+  }
+
+  function queueSave(key: string, entry: Draft) {
+    const waiting = queuedDrafts.has(key);
+    queuedDrafts.set(key, entry);
+    if (waiting) return;
+    void coordinateDraftSave(key, (latest) => {
+      const pending = queuedDrafts.get(key);
+      queuedDrafts.delete(key);
+      if (pending) return persistDraft(key, pending, latest);
+    }).catch(() => {
+      const pending = queuedDrafts.get(key);
+      queuedDrafts.delete(key);
+      if (pending) keepUnsaved(key, pending, saveFailed);
+    });
+  }
+
   function flushSave() {
     if (saveTimer !== undefined) clearTimeout(saveTimer);
     saveTimer = undefined;
-    if (!draft) return;
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(draft));
-      unsavedDrafts.delete(storageKey);
-      saveStatus.textContent = 'Đã lưu trên trình duyệt này.';
-    } catch {
-      unsavedDrafts.set(storageKey, draft);
-      saveStatus.textContent = 'Trình duyệt không lưu được bản nháp. Các chỉnh sửa chỉ còn trong tab này; hãy lưu PDF trước khi đóng trang.';
-    }
+    if (draft) queueSave(storageKey, draft);
   }
 
   function scheduleSave() {
@@ -159,7 +228,8 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
     write('output-title', card.title.trim() || (index === 0 ? draft.title : 'Slide mới'));
     write('output-body', card.body);
     write('output-name', draft.name || `SGK trang ${value('pages')}`);
-    write('output-date', draft.date ? dateFormat.format(new Date(draft.date + 'T00:00:00')) : '');
+    const date = calendarDate(draft.date);
+    write('output-date', date ? dateFormat.format(date) : '');
     if (card.image) {
       find('output-figure', node).hidden = false;
       const image = find<HTMLImageElement>('output-image', node);
@@ -200,8 +270,25 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
     nav.replaceChildren(...buttons);
   }
 
+  function showPictureControls(card: Card) {
+    find('caption-field').hidden = !card.image;
+    find('remove-image').hidden = !card.image;
+  }
+
+  function hasPendingPictures() {
+    return draft.cards.some((card) => pendingPictures.has(card));
+  }
+
+  function updatePictureActions() {
+    const pending = hasPendingPictures();
+    printButton.disabled = pending;
+    printButton.textContent = pending ? 'Chờ xử lí ảnh để in' : 'In hoặc lưu PDF';
+    if (!backupWaitingOnPictures || pending) return;
+    backupWaitingOnPictures = false;
+    backupStatus.textContent = 'Có thể tải bản nháp.';
+  }
+
   function showCard() {
-    pictureTask++;
     const card = draft.cards[active];
     fields.cardTitle.value = card.title;
     fields.cardBody.value = card.body;
@@ -209,18 +296,31 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
     fields.minutes.value = String(card.minutes);
     fields.caption.value = card.caption;
     imageInput.value = '';
-    fileStatus.textContent = '';
-    find('caption-field').hidden = !card.image;
-    find('remove-image').hidden = !card.image;
-    find<HTMLButtonElement>('add').disabled = draft.cards.length >= maxSlides;
-    find<HTMLButtonElement>('remove').disabled = draft.cards.length === 1;
-    find<HTMLButtonElement>('move-earlier').disabled = active === 0;
-    find<HTMLButtonElement>('move-later').disabled = active === draft.cards.length - 1;
+    fileStatus.textContent = pendingPictures.has(card) ? 'Đang xử lí ảnh…' : '';
+    showPictureControls(card);
+    updatePictureActions();
+    addSlide.disabled = draft.cards.length >= maxSlides;
+    removeSlide.disabled = draft.cards.length === 1;
+    moveEarlier.disabled = active === 0;
+    moveLater.disabled = active === draft.cards.length - 1;
     renderNavigation();
     renderPreview();
   }
 
+  function showDraft() {
+    fields.name.value = draft.name;
+    fields.date.value = draft.date;
+    fields.date.removeAttribute('aria-invalid');
+    dateStatus.textContent = '';
+    fields.documentTitle.value = draft.title;
+    fields.materials.value = draft.materials;
+    showCard();
+  }
+
   function loadDraft() {
+    backupTask++;
+    backupWaitingOnPictures = false;
+    backupStatus.textContent = '';
     active = 0;
     const supportsSample = hasSample(lesson.value);
     if (!supportsSample) edition = 'personal';
@@ -228,18 +328,34 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
     storageKey = storagePrefix + lesson.value + ':' + mode + (isSample ? ':sample' : '');
     const initial = startingDraft();
     const unsaved = unsavedDrafts.get(storageKey);
+    const processing = queuedDrafts.get(storageKey) ?? draftsProcessingPictures.get(storageKey);
     if (unsaved) {
-      draft = unsaved;
-      saveStatus.textContent = 'Các chỉnh sửa chưa lưu chỉ còn trong tab này.';
+      draft = unsaved.draft;
+      saveStatus.textContent = unsaved.message;
+    } else if (processing) {
+      draft = processing;
+      saveStatus.textContent = 'Bản nháp sẽ được lưu trên trình duyệt này.';
     } else {
+      let saved: string | null = null;
       try {
-        const saved = localStorage.getItem(storageKey);
+        saved = localStorage.getItem(storageKey);
         const parsed: unknown = saved ? JSON.parse(saved) : null;
-        draft = validDraft(parsed) ? parsed : initial;
-        saveStatus.textContent = draft === parsed ? 'Bản nháp đã được mở lại.' : 'Bản nháp sẽ được lưu trên trình duyệt này.';
+        if (validDraft(parsed)) {
+          const { title, name, date, materials, cards } = parsed;
+          draft = { title, name, date, materials, cards };
+          saveStatus.textContent = 'Bản nháp đã được mở lại.';
+        } else {
+          draft = initial;
+          saveStatus.textContent = 'Bản nháp sẽ được lưu trên trình duyệt này.';
+        }
       } catch {
         draft = initial;
         saveStatus.textContent = 'Bản nháp mới đang mở.';
+      }
+      savedVersions.set(draft, saved);
+      if (draft.date && !calendarDate(draft.date)) {
+        draft.date = '';
+        saveStatus.textContent = 'Đã mở nội dung bản nháp. Hãy nhập lại ngày.';
       }
     }
     find('sample-actions').hidden = !supportsSample;
@@ -247,11 +363,6 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
     find('sample-status').textContent = isSample
       ? 'Đang chỉnh bản mẫu riêng. Bản đang soạn không bị thay đổi.'
       : 'Mở bản mẫu để chỉnh sửa riêng. Nếu đã sửa bản mẫu, bạn sẽ mở lại phần đã sửa.';
-    fields.name.value = draft.name;
-    fields.date.value = draft.date;
-    fields.documentTitle.value = draft.title;
-    fields.materials.value = draft.materials;
-
     const teacher = mode === 'teacher';
     find('editor-heading').textContent = teacher ? 'Thiết kế tiết dạy' : 'Soạn slide';
     find('name-label').textContent = teacher ? 'Giáo viên hoặc lớp' : 'Nhóm hoặc người trình bày';
@@ -272,8 +383,80 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
     if (isSample) current.searchParams.set('ban', 'mau');
     else current.searchParams.delete('ban');
     history.replaceState(null, '', current);
-    showCard();
+    showDraft();
   }
+
+  find('download-draft').addEventListener('click', () => {
+    backupWaitingOnPictures = hasPendingPictures();
+    if (backupWaitingOnPictures) {
+      backupStatus.textContent = 'Chờ xử lí ảnh xong, rồi bấm Tải bản nháp để tệp có đủ ảnh.';
+      return;
+    }
+    backupStatus.textContent = '';
+    const backup: DraftBackup = { format: backupFormat, version: 1, lesson: lesson.value, mode, edition, draft };
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    const format = mode === 'teacher' ? 'giao-an' : 'slide';
+    link.download = `bai-giang-hay-${lesson.value}-${format}${edition === 'sample' ? '-mau' : ''}.json`;
+    link.hidden = true;
+    planner.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  });
+
+  backupInput.addEventListener('change', async () => {
+    const file = backupInput.files?.[0];
+    if (!file) return;
+    backupInput.value = '';
+    const task = ++backupTask;
+    backupWaitingOnPictures = false;
+    backupStatus.textContent = '';
+    if (file.size > 6_000_000) {
+      backupStatus.textContent = 'Tệp bản nháp phải có dung lượng tối đa 6 MB.';
+      return;
+    }
+    let data: unknown;
+    try {
+      data = JSON.parse(await file.text());
+    } catch {
+      if (task === backupTask) backupStatus.textContent = 'Không đọc được tệp bản nháp JSON.';
+      return;
+    }
+    if (task !== backupTask) return;
+    if (!validBackup(data)) {
+      backupStatus.textContent = 'Tệp này không phải bản sao Soạn bài được hỗ trợ.';
+      return;
+    }
+    if (data.lesson !== lesson.value || data.mode !== mode || data.edition !== edition) {
+      const target = Array.from(lesson.options).find((option) => option.value === data.lesson);
+      if (!target || (data.edition === 'sample' && !hasSample(data.lesson))) {
+        backupStatus.textContent = 'Bài hoặc bản mẫu trong tệp hiện không có trong Soạn bài.';
+        return;
+      }
+      const [grade] = target.value.split('-');
+      const targetMode = data.mode === 'teacher' ? 'Giáo án giáo viên' : 'Slide trình chiếu';
+      const targetEdition = data.edition === 'sample' ? 'bản mẫu' : 'bản cá nhân';
+      backupStatus.textContent = `Chọn lớp ${grade}, Bài ${target.textContent?.trim()}, chế độ ${targetMode} và ${targetEdition}, rồi mở lại tệp.`;
+      return;
+    }
+    if (!window.confirm('Mở tệp sẽ thay nội dung đang soạn bằng bản trong tệp. Tiếp tục?')) return;
+    const restored = data.draft;
+    draft.title = restored.title;
+    draft.name = restored.name;
+    const invalidDate = Boolean(restored.date && !calendarDate(restored.date));
+    draft.date = invalidDate ? '' : restored.date;
+    draft.materials = restored.materials;
+    draft.cards = restored.cards;
+    active = 0;
+    showDraft();
+    scheduleSave();
+    backupStatus.textContent = invalidDate
+      ? 'Đã mở nội dung từ tệp. Hãy nhập lại ngày.'
+      : 'Đã mở bản nháp từ tệp. Bạn có thể chỉnh sửa tiếp.';
+  });
 
   function edit(field: HTMLInputElement | HTMLTextAreaElement, apply: (text: string) => void) {
     field.addEventListener('input', () => {
@@ -284,7 +467,20 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
   }
 
   edit(fields.name, (text) => { draft.name = text; });
-  edit(fields.date, (text) => { draft.date = text; });
+  fields.date.addEventListener('input', () => {
+    const text = fields.date.value;
+    const invalid = !fields.date.validity.valid || Boolean(text && !calendarDate(text));
+    if (invalid) {
+      fields.date.setAttribute('aria-invalid', 'true');
+      dateStatus.textContent = 'Nhập ngày hợp lệ với năm có bốn chữ số.';
+      return;
+    }
+    fields.date.removeAttribute('aria-invalid');
+    dateStatus.textContent = '';
+    draft.date = text;
+    renderPreview();
+    scheduleSave();
+  });
   edit(fields.documentTitle, (text) => { draft.title = text; });
   edit(fields.materials, (text) => { draft.materials = text; });
   edit(fields.cardTitle, (text) => {
@@ -295,6 +491,7 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
   edit(fields.cardBody, (text) => { draft.cards[active].body = text; });
   edit(fields.cardNotes, (text) => { draft.cards[active].notes = text; });
   edit(fields.minutes, (text) => { draft.cards[active].minutes = Math.max(0, Math.min(240, Math.round(Number(text) || 0))); });
+  fields.minutes.addEventListener('change', () => { fields.minutes.value = String(draft.cards[active].minutes); });
   edit(fields.caption, (text) => { draft.cards[active].caption = text; });
 
   find('sample-toggle').addEventListener('click', () => {
@@ -317,7 +514,7 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
     });
   }
 
-  find('add').addEventListener('click', () => {
+  addSlide.addEventListener('click', () => {
     if (draft.cards.length >= maxSlides) return;
     draft.cards.push({ title: '', body: '', notes: '', minutes: 0, image: '', caption: '' });
     active = draft.cards.length - 1;
@@ -325,11 +522,12 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
     fields.cardTitle.focus();
     scheduleSave();
   });
-  find('remove').addEventListener('click', () => {
+  removeSlide.addEventListener('click', () => {
     if (draft.cards.length < 2 || !window.confirm(`Xóa slide ${active + 1} khỏi bản nháp này?`)) return;
     draft.cards.splice(active, 1);
     active = Math.min(active, draft.cards.length - 1);
     showCard();
+    if (removeSlide.disabled) addSlide.focus();
     scheduleSave();
   });
   function moveCard(step: number) {
@@ -338,50 +536,82 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
     [draft.cards[active], draft.cards[destination]] = [draft.cards[destination], draft.cards[active]];
     active = destination;
     showCard();
+    if (step < 0 && moveEarlier.disabled) moveLater.focus();
+    if (step > 0 && moveLater.disabled) moveEarlier.focus();
     scheduleSave();
   }
-  find('move-earlier').addEventListener('click', () => moveCard(-1));
-  find('move-later').addEventListener('click', () => moveCard(1));
+  moveEarlier.addEventListener('click', () => moveCard(-1));
+  moveLater.addEventListener('click', () => moveCard(1));
   imageInput.addEventListener('change', async () => {
     const file = imageInput.files?.[0];
     if (!file) return;
-    const task = ++pictureTask;
+    const targetKey = storageKey;
+    const targetDraft = draft;
+    const card = draft.cards[active];
+    pendingPictures.delete(card);
+    imageInput.value = '';
     if (!['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(file.type) || file.size > 10_000_000) {
       fileStatus.textContent = 'Chọn ảnh JPG, PNG, WebP hoặc GIF dưới 10 MB.';
-      imageInput.value = '';
+      updatePictureActions();
       return;
     }
+    const task = Symbol();
+    pendingPictures.set(card, task);
+    draftsProcessingPictures.set(targetKey, targetDraft);
     fileStatus.textContent = 'Đang xử lí ảnh…';
+    updatePictureActions();
     try {
       const image = await imageFromFile(file);
-      if (pictureTask !== task) return;
-      draft.cards[active].image = image;
-      showCard();
-      fileStatus.textContent = 'Đã thêm ảnh.';
+      if (pendingPictures.get(card) !== task || !targetDraft.cards.includes(card)) return;
+      card.image = image;
+      if (draft !== targetDraft) {
+        queueSave(targetKey, targetDraft);
+        return;
+      }
+      if (draft.cards[active] === card) {
+        showPictureControls(card);
+        renderPreview();
+        fileStatus.textContent = 'Đã thêm ảnh.';
+      }
       scheduleSave();
     } catch (error) {
-      if (pictureTask === task) {
-        fileStatus.textContent = error instanceof Error ? error.message : 'Không đọc được ảnh.';
-        imageInput.value = '';
+      if (pendingPictures.get(card) === task && draft === targetDraft && draft.cards[active] === card) {
+        fileStatus.textContent = error instanceof Error ? error.message : 'Không đọc được tệp ảnh.';
       }
+    } finally {
+      if (pendingPictures.get(card) === task) pendingPictures.delete(card);
+      if (draftsProcessingPictures.get(targetKey) === targetDraft && !targetDraft.cards.some((entry) => pendingPictures.has(entry))) {
+        draftsProcessingPictures.delete(targetKey);
+      }
+      if (draft === targetDraft) updatePictureActions();
     }
   });
-  find('remove-image').addEventListener('click', () => {
-    draft.cards[active].image = '';
-    draft.cards[active].caption = '';
+  find('remove-image').addEventListener('click', (event) => {
+    const hadFocus = document.activeElement === event.currentTarget;
+    const card = draft.cards[active];
+    pendingPictures.delete(card);
+    card.image = '';
+    card.caption = '';
     showCard();
+    if (hadFocus) imageInput.focus();
     scheduleSave();
   });
 
   function updatePresentation() {
-    find('presentation-slide').replaceChildren(renderCard(liveSlide));
+    presentationSlide.replaceChildren(renderCard(liveSlide));
+    presentationSlide.scrollTop = 0;
     find('presentation-count').textContent = `${liveSlide + 1} / ${draft.cards.length}`;
     previous.disabled = liveSlide === 0;
     next.disabled = liveSlide >= draft.cards.length - 1;
   }
   function navigatePresentation(step: number) {
-    liveSlide = Math.max(0, Math.min(draft.cards.length - 1, liveSlide + step));
+    const destination = Math.max(0, Math.min(draft.cards.length - 1, liveSlide + step));
+    if (destination === liveSlide) return;
+    const focused = document.activeElement;
+    liveSlide = destination;
     updatePresentation();
+    if (focused === previous && previous.disabled) next.focus();
+    if (focused === next && next.disabled) previous.focus();
   }
 
   find('present').addEventListener('click', () => {
@@ -398,7 +628,7 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
     navigatePresentation(event.key === 'ArrowLeft' ? -1 : 1);
   });
 
-  find('print').addEventListener('click', () => {
+  window.addEventListener('beforeprint', () => {
     if (saveTimer !== undefined) flushSave();
     printArea.dataset.mode = mode;
     const contents: HTMLElement[] = [];
@@ -421,11 +651,21 @@ for (const planner of document.querySelectorAll<HTMLElement>('[data-planner]')) 
       contents.push(section);
     });
     printArea.replaceChildren(...contents);
-    requestAnimationFrame(() => window.print());
   });
+  printButton.addEventListener('click', () => window.print());
 
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden' && saveTimer !== undefined) flushSave();
+  });
   window.addEventListener('pagehide', () => {
-    if (saveTimer !== undefined) flushSave();
+    if (saveTimer !== undefined) {
+      clearTimeout(saveTimer);
+      saveTimer = undefined;
+      queuedDrafts.set(storageKey, draft);
+    }
+    // The page may be discarded before a queued transaction can run.
+    for (const [key, entry] of queuedDrafts) persistDraft(key, entry);
+    queuedDrafts.clear();
   });
   const parameters = new URLSearchParams(location.search);
   const selected = parameters.get('bai');
