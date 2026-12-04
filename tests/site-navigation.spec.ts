@@ -180,6 +180,16 @@ test('bảng số đo giữ các lượt còn lại khi tải lại trang', asyn
   await expect(rows).toHaveCount(1);
   await expect(rows.first()).toContainText('Dự đoán cho lượt đầu');
   await expect(rows.first()).toContainText('Áp lực 40 N · Diện tích 80 cm² · Áp suất 5 kPa');
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    recorder.getByRole('button', { name: 'Tải bảng kết quả (CSV)' }).click({ timeout: 5_000 }),
+  ]);
+  expect(download.suggestedFilename()).toBe('ap-suat-tren-mot-be-mat-so-do.csv');
+  const csv = readFileSync((await download.path())!, 'utf8');
+  expect(csv.trimEnd().split('\r\n')).toEqual([
+    '\uFEFF"Dự đoán","Số đo"',
+    '"Dự đoán cho lượt đầu","Áp lực 40 N · Diện tích 80 cm² · Áp suất 5 kPa"',
+  ]);
   await page.goto(`${lessons}ap-suat-chat-long-ap-suat-khi-quyen/`);
   await expect(page.locator('[data-record-notebook="liquid-pressure"]')).toBeVisible();
   await expect(page.locator('[data-record-notebook="liquid-pressure"] tbody tr')).toHaveCount(0);

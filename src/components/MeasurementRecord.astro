@@ -23,16 +23,20 @@ const { notebook, fields } = Astro.props;
         <tbody></tbody>
       </table>
     </div>
+    <div class="investigation-actions">
+      <button type="button" data-record-export>Tải bảng kết quả (CSV)</button>
+    </div>
   </details>
 </div>
 
 <script>
-  import { appendTrialRow, reportTrialSave, restoreTrialRows, saveTrialRows } from '../science/trial-notebook';
+  import { appendTrialRow, downloadTrialTableCsv, reportTrialSave, restoreTrialRows, saveTrialRows } from '../science/trial-notebook';
 
   for (const record of document.querySelectorAll<HTMLElement>('[data-measurement-record]')) {
     const section = record.closest('section')!;
     const fields: [string, string][] = JSON.parse(record.dataset.measurementRecord!);
     const notebookKey = `lesson-measurements:${location.pathname}:${record.dataset.recordNotebook}`;
+    const lessonSlug = location.pathname.split('/').filter(Boolean).at(-1) ?? record.dataset.recordNotebook;
     const table = record.querySelector<HTMLDetailsElement>('[data-record-table]')!;
     const body = table.querySelector<HTMLTableSectionElement>('tbody')!;
     const prediction = record.querySelector<HTMLInputElement>('[data-record-prediction]')!;
@@ -71,6 +75,7 @@ const { notebook, fields } = Astro.props;
       reportTrialSave(status, count ? `Đã bỏ lượt cuối. Còn ${count} lượt.` : 'Đã bỏ lượt cuối. Bảng đang trống.', saved);
       if (count === 0) add.focus();
     });
+    record.querySelector('[data-record-export]')!.addEventListener('click', () => downloadTrialTableCsv(`${lessonSlug}-so-do.csv`, body));
     restoreTrialRows(notebookKey, body);
     table.open = updateCount() > 0;
     record.hidden = false;
