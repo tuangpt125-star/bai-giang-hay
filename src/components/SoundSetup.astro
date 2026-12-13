@@ -1,0 +1,353 @@
+---
+const base = import.meta.env.BASE_URL;
+const devices = [
+  { id:'tube', title:'Ống trong có thước', role:'Tạo cột khí và cho đọc chiều dài ℓ. Ống dài 670 mm, đường kính trong 40 mm, thước 0–660 mm.' },
+  { id:'piston', title:'Pít-tông, dây kéo và ròng rọc', role:'Pít-tông bịt một đầu cột khí. Kéo dây qua ròng rọc để dịch pít-tông; đọc ở vạch dấu.' },
+  { id:'generator', title:'Máy phát tần số', role:'Tạo tín hiệu điện hình sin có tần số biết trước. Đặt 500 Hz khi bắt đầu đo.' },
+  { id:'speaker', title:'Loa nhỏ', role:'Đổi tín hiệu điện thành âm. Mặt loa hướng vào miệng dưới của ống.' },
+  { id:'stand', title:'Giá đỡ và kẹp', role:'Giữ ống thẳng đứng, không xê dịch khi kéo pít-tông.' },
+  { id:'leads', title:'Hai dây nối điện', role:'Đưa tín hiệu từ ngõ ra của máy phát đến hai cọc loa. Khác với dây kéo pít-tông.' },
+];
+const stages = [
+  { key:'insert', pick:'Cầm pít-tông', target:'Đầu ống trống', label:'Lồng pít-tông vào ống', done:'Pít-tông đã vào ống. Mặt có vạch dấu sẽ nhìn về đầu gần loa.' },
+  { key:'mount', pick:'Cầm ống đã lồng pít-tông', target:'Giá đỡ và kẹp', label:'Dựng ống lên giá', done:'Ống đã đứng thẳng. Dây kéo vắt qua ròng rọc; vạch 0 nằm ở đầu dưới.' },
+  { key:'place', pick:'Cầm loa', target:'Ngay dưới miệng ống', label:'Đặt loa cạnh miệng dưới', done:'Mặt loa đã hướng lên miệng ống. Tiếp theo nối hai dây tín hiệu khi máy còn tắt.' },
+];
+const ports = [
+  {key:'gen-r', label:'Cọc đỏ ngõ ra máy phát', x:100, y:298, cls:'red'},
+  {key:'gen-b', label:'Cọc đen ngõ ra máy phát', x:139, y:298, cls:'black'},
+  {key:'sp-r', label:'Cọc đỏ của loa', x:333, y:347, cls:'red'},
+  {key:'sp-b', label:'Cọc đen của loa', x:356, y:347, cls:'black'},
+];
+---
+<div data-sound-kit class="kit">
+  <section class="kit-card" data-kit-view="gear" aria-labelledby="sound-gear-title">
+    <div class="kit-head">
+      <div><p class="kit-label">PHẦN I · TRƯỚC KHI LẮP</p><h3 id="sound-gear-title" tabindex="-1">Dụng cụ thí nghiệm</h3></div>
+      <button type="button" class="kit-primary" data-kit-go>Lắp dụng cụ →</button>
+    </div>
+    <div class="kit-devices">
+      {devices.map(item => <article class="kit-device">
+        <button type="button" data-kit-photo-open={item.title} class="kit-photo-button" aria-label={'Phóng ảnh: ' + item.title}>
+          <img src={base + 'images/sound-kit/' + item.id + '.webp'} width="360" height="540" alt="" decoding="async" />
+          <span class="kit-zoom-label" aria-hidden="true">Phóng ảnh ⤢</span>
+        </button>
+        <div class="kit-device-copy"><h4>{item.title}</h4><p>{item.role}</p></div>
+      </article>)}
+    </div>
+    <p class="kit-fine">Ảnh minh họa AI theo kiểu ảnh thiết bị. Đối chiếu bố trí ở Hình 15.1 trong SGK hoặc xem <a href="https://labdemos.physics.sunysb.edu/h.-sound/h3.-standing-sound-waves/resonance-tube-oscillator-and-plunger">bộ ống cộng hưởng thật của Đại học Stony Brook</a>.</p>
+  </section>
+  <section class="kit-card" data-kit-view="build" aria-labelledby="sound-build-title" hidden>
+    <div class="kit-head">
+      <div><p class="kit-label">PHẦN II · THIẾT KẾ PHƯƠNG ÁN</p><h3 id="sound-build-title" tabindex="-1">Tự lắp bộ đo trước khi bật máy</h3></div>
+      <button type="button" data-kit-back>← Xem lại dụng cụ</button>
+    </div>
+    <p class="kit-intro">Lồng pít-tông trước, dựng ống <strong>thẳng đứng, vạch 0 ở dưới</strong>, rồi đặt mặt loa sát miệng dưới nhưng không bịt kín. Chọn dụng cụ, bấm vào chỗ đặt. Dây nối điện phải đi từ <strong>OUT máy phát → cọc loa</strong>.</p>
+    <div class="kit-build-grid">
+      <div>
+        <div class="kit-stage" data-kit-stage>
+          <svg viewBox="0 0 610 380" aria-hidden="true">
+            <defs>
+              <linearGradient id="kit-glass"><stop stop-color="#86b2ac" stop-opacity=".7"/><stop offset=".26" stop-color="#effffb" stop-opacity=".87"/><stop offset=".52" stop-color="#bde4df" stop-opacity=".25"/><stop offset=".86" stop-color="#ebfffc" stop-opacity=".7"/><stop offset="1" stop-color="#4e7d79" stop-opacity=".87"/></linearGradient>
+              <linearGradient id="kit-metal"><stop stop-color="#3c5656"/><stop offset=".43" stop-color="#e7eeea"/><stop offset="1" stop-color="#536b65"/></linearGradient>
+            </defs>
+            <image href={base + 'images/ban-thi-nghiem-nen.webp'} width="610" height="380" preserveAspectRatio="xMidYMid slice"/>
+            <rect width="610" height="380" fill="#213b39" opacity=".18"/>
+            <path d="M396 338h104l24-14H418Z" fill="#4a5f5d"/><rect x="396" y="338" width="104" height="12" fill="#253b3c"/>
+            <rect x="438" y="59" width="12" height="278" rx="6" fill="url(#kit-metal)"/>
+            <path d="M361 125h86v10h-86zm0 151h86v10h-86z" fill="#334b4e"/>
+            <text x="469" y="115" class="kit-svg-label">GIÁ ĐỠ</text>
+            <g class="kit-tube">
+              <rect x="321" y="81" width="50" height="244" rx="5" fill="url(#kit-glass)" stroke="#355c59" stroke-width="2"/>
+              <path d="M328 85v232" stroke="#f3fffb" opacity=".7"/>
+              <g>
+                {Array.from({length:34},(_,i)=><path d={'M320 '+(319-i*6.9)+'h'+(i%5===0 ? -15 : -7)} stroke="#203e39" stroke-width={i%5===0 ? 2 : 1}/>)}
+              </g>
+              <text x="303" y="323" class="kit-svg-label">0</text>
+              <g class="kit-inserted">
+                <rect x="323" y="206" width="46" height="19" rx="4" fill="url(#kit-metal)" stroke="#254248"/>
+                <path d="M323 225h46" stroke="#a33d1f" stroke-width="3"/>
+              </g>
+              <ellipse cx="346" cy="325" rx="24" ry="5" fill="none" stroke="#477672" stroke-width="2"/>
+            </g>
+            <g class="kit-spare">
+              <rect x="186" y="265" width="39" height="23" rx="5" fill="url(#kit-metal)" stroke="#34514f"/><path d="M187 286h37" stroke="#a33d1f" stroke-width="3"/>
+              <text x="166" y="307" class="kit-svg-label">PÍT-TÔNG</text>
+            </g>
+            <g class="kit-cord">
+              <circle cx="372" cy="71" r="10" fill="url(#kit-metal)" stroke="#355956"/><circle cx="372" cy="71" r="3" fill="#344844"/>
+              <path d="M348 206V83Q350 65 371 63Q382 64 384 74V201" fill="none" stroke="#263e39" stroke-width="2.1"/>
+            </g>
+            <rect x="55" y="233" width="130" height="93" rx="7" fill="#253f47" stroke="#14292e" stroke-width="2"/>
+            <text x="73" y="254" fill="#f2f8f4" font-size="13" font-weight="750">MÁY PHÁT</text>
+            <rect x="71" y="262" width="70" height="17" rx="2" fill="#122624"/>
+            <text x="78" y="274" fill="#a4e4cd" font-size="10" font-weight="750">ĐANG TẮT</text>
+            <text x="151" y="284" fill="#fff" font-size="11" font-weight="750">OUT</text>
+            <g class="kit-speaker">
+              <rect x="304" y="332" width="89" height="27" rx="7" fill="#2e4147" stroke="#192a31"/>
+              <ellipse cx="348" cy="333" rx="42" ry="8" fill="#64797a" stroke="#1d373a"/>
+              <ellipse cx="348" cy="333" rx="27" ry="5" fill="#253e42"/>
+              <circle cx="333" cy="347" r="5.5" fill="#c54936"/><circle cx="356" cy="347" r="5.5" fill="#151b22" stroke="#ced7d6"/>
+              <text x="405" y="352" class="kit-svg-label">LOA</text>
+            </g>
+            <path class="kit-wire kit-red-wire" d="M100 298C101 364 143 370 229 368S298 355 333 347" fill="none" stroke="#e46b4e" stroke-width="5" stroke-linecap="round"/>
+            <path class="kit-wire kit-black-wire" d="M139 298C138 355 174 379 250 374S324 367 356 347" fill="none" stroke="#182429" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="100" cy="298" r="6" fill="#c54936" stroke="#f7d9c9"/><circle cx="139" cy="298" r="6" fill="#151b22" stroke="#e7eeee"/>
+          </svg>
+          {stages.map((stage,i)=> <button type="button" class={'kit-target kit-target-' + i} data-kit-target={stage.key} hidden>{stage.target}</button>)}
+          {ports.map(p => (
+            <button type="button" data-kit-port={p.key} class={'kit-port ' + p.cls}
+              aria-label={p.label} aria-pressed="false" style={'--port-x:'+p.x/610*100+'%;--port-y:'+p.y/380*100+'%'} hidden>{p.cls === 'red' ? 'Đỏ' : 'Đen'}</button>
+          ))}
+        </div>
+        <p class="kit-fine" data-kit-board-hint>Đang để dụng cụ rời. Chọn pít-tông rồi bấm vào đầu ống để lồng vào.</p>
+      </div>
+      <div class="kit-actions">
+        <h4>Thứ tự lắp</h4>
+        <ol>
+          {stages.map(stage => <li data-kit-task={stage.key}><strong>{stage.label}</strong>
+            <button type="button" data-kit-pick={stage.key} aria-pressed="false">{stage.pick}</button></li>)}
+          <li data-kit-task="cable"><strong>Nối 2 dây tín hiệu</strong>
+            <p data-kit-wire-hint>Khi loa đã ở dưới ống, bấm hai cọc cùng màu, mỗi cọc thuộc một thiết bị.</p>
+            <div class="kit-wires-status"><span data-kit-wire-status="r">Đỏ: chưa nối</span><span data-kit-wire-status="b">Đen: chưa nối</span></div></li>
+        </ol>
+        <p class="kit-status" role="status" data-kit-status>Chọn pít-tông để bắt đầu.</p>
+        <div class="kit-buttons">
+          <button type="button" data-kit-retry>Lắp lại</button>
+          <button type="button" class="kit-primary" data-kit-finish disabled>Sang III. Tiến hành →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <dialog class="kit-photo-dialog" data-kit-photo aria-labelledby="sound-photo-title">
+    <div class="kit-head"><h3 id="sound-photo-title" data-kit-photo-title></h3><button type="button" data-kit-photo-close>Đóng ảnh</button></div>
+    <img data-kit-photo-image alt="" />
+  </dialog>
+</div>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-sound-kit]')) {
+    type Part = 'insert' | 'mount' | 'place';
+    type Color = 'r' | 'b';
+    type Port = 'gen-r' | 'gen-b' | 'sp-r' | 'sp-b';
+    const order: readonly Part[] = ['insert','mount','place'];
+    const gear = root.querySelector<HTMLElement>('[data-kit-view=gear]')!;
+    const build = root.querySelector<HTMLElement>('[data-kit-view=build]')!;
+    const stage = root.querySelector<HTMLElement>('[data-kit-stage]')!;
+    const status = root.querySelector<HTMLElement>('[data-kit-status]')!;
+    const finish = root.querySelector<HTMLButtonElement>('[data-kit-finish]')!;
+    const boardHint = root.querySelector<HTMLElement>('[data-kit-board-hint]')!;
+    const messages = [
+      'Ống chưa có pít-tông. Chọn pít-tông rồi đặt vào đầu ống.',
+      'Pít-tông đã trong ống. Chọn ống rồi đặt vào kẹp trên giá đỡ.',
+      'Ống đã đứng thẳng, dây kéo qua ròng rọc. Đặt mặt loa hướng lên miệng dưới.',
+      'Ống và loa đã đúng vị trí. Chọn một cọc OUT rồi cọc loa cùng màu.',
+    ];
+    let physical = 0;
+    let held: Part | undefined;
+    let start: Port | undefined;
+    const wired = new Set<Color>();
+
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-kit-pick]')];
+    const targets = [...root.querySelectorAll<HTMLButtonElement>('[data-kit-target]')];
+    const sockets = [...root.querySelectorAll<HTMLButtonElement>('[data-kit-port]')];
+    const focusHeading = (view: HTMLElement) => {
+      const heading = view.querySelector('h3')!;
+      heading.focus({preventScroll:true});
+      heading.scrollIntoView({block:'nearest'});
+    };
+    function view(which: 'gear' | 'build') {
+      root.hidden = false;
+      gear.hidden = which !== 'gear';
+      build.hidden = which !== 'build';
+      focusHeading(which === 'gear' ? gear : build);
+    }
+    function render() {
+      stage.toggleAttribute('data-inserted',physical >= 1);
+      stage.toggleAttribute('data-mounted',physical >= 2);
+      stage.toggleAttribute('data-speaker',physical >= 3);
+      stage.toggleAttribute('data-red-wired',wired.has('r'));
+      stage.toggleAttribute('data-black-wired',wired.has('b'));
+      boardHint.textContent = physical === 3 && wired.size === 2
+        ? 'Đã nối đủ hai dây. Máy vẫn tắt; sang phần III mới bật và đặt 500 Hz.'
+        : messages[physical];
+      for (const button of buttons) {
+        const part = button.dataset.kitPick as Part;
+        const done = order.indexOf(part) < physical;
+        button.disabled = done;
+        button.setAttribute('aria-pressed',String(held === part));
+        button.closest('li')!.toggleAttribute('data-completed',done);
+      }
+      for (const target of targets) target.hidden = held !== target.dataset.kitTarget;
+      for (const socket of sockets) {
+        const color = (socket.dataset.kitPort ?? '').endsWith('r') ? 'r' : 'b';
+        socket.hidden = physical < 3;
+        socket.disabled = wired.has(color);
+        socket.setAttribute('aria-pressed',String(start === socket.dataset.kitPort));
+      }
+      for (const color of ['r','b'] as const) {
+        const pill = root.querySelector<HTMLElement>('[data-kit-wire-status=' + color + ']')!;
+        pill.textContent = (color === 'r' ? 'Đỏ' : 'Đen') + (wired.has(color) ? ': đã nối' : ': chưa nối');
+        pill.toggleAttribute('data-completed',wired.has(color));
+      }
+      root.querySelector('[data-kit-task=cable]')!.toggleAttribute('data-completed',wired.size === 2);
+      finish.disabled = physical !== 3 || wired.size !== 2;
+    }
+    function pick(part: Part, moveFocus: boolean) {
+      if (order[physical] !== part) {
+        status.textContent = 'Chưa đúng thứ tự. ' + messages[physical];
+        return false;
+      }
+      held = part;
+      status.textContent = 'Đã cầm dụng cụ. Bấm vị trí được đánh dấu trên bàn.';
+      render();
+      if (moveFocus) targets.find(target => target.dataset.kitTarget === part)?.focus({preventScroll:true});
+      return true;
+    }
+    function place(part: Part, moveFocus: boolean) {
+      if (held !== part || order[physical] !== part) return;
+      held = undefined;
+      physical++;
+      status.textContent = messages[physical];
+      render();
+      if (moveFocus) (buttons[physical] ?? sockets[0])?.focus({preventScroll:true});
+    }
+    function wire(to: Port, moveFocus: boolean) {
+      const color = to.endsWith('r') ? 'r' : 'b';
+      if (physical !== 3 || wired.has(color)) return;
+      if (!start || start === to) {
+        start = start === to ? undefined : to;
+        status.textContent = start ? 'Đã chọn đầu dây. Bấm cọc cùng màu ở thiết bị còn lại.' : 'Đã bỏ chọn cọc.';
+        render();
+        return;
+      }
+      const matching = start.endsWith(color) && start.split('-')[0] !== to.split('-')[0];
+      if (!matching) {
+        status.textContent = 'Chưa nối: chọn hai cọc cùng màu trên hai thiết bị khác nhau.';
+        start = undefined;
+        render();
+        return;
+      }
+      wired.add(color);
+      start = undefined;
+      status.textContent = wired.size === 2 ? 'Nối đúng cả hai dây. Có thể chuyển sang phần III.' : 'Đã nối một dây. Nối nốt dây còn lại.';
+      render();
+      if (moveFocus) (!finish.disabled ? finish : sockets.find(a => !a.disabled))?.focus({preventScroll:true});
+    }
+    for (const button of buttons) {
+      button.addEventListener('click', event => pick(button.dataset.kitPick as Part, !event.detail));
+      button.draggable = true;
+      button.addEventListener('dragstart', event => {
+        if (!pick(button.dataset.kitPick as Part,false)) { event.preventDefault(); return; }
+        event.dataTransfer?.setData('text/plain', button.dataset.kitPick ?? '');
+      });
+    }
+    for (const target of targets) {
+      target.addEventListener('click', event => place(target.dataset.kitTarget as Part,!event.detail));
+      target.addEventListener('dragover', event => { if (held === target.dataset.kitTarget) event.preventDefault(); });
+      target.addEventListener('drop', event => { event.preventDefault(); place(target.dataset.kitTarget as Part,false); });
+    }
+    for (const socket of sockets) socket.addEventListener('click', event => wire(socket.dataset.kitPort as Port,!event.detail));
+    root.querySelector('[data-kit-go]')!.addEventListener('click',()=>view('build'));
+    root.querySelector('[data-kit-back]')!.addEventListener('click',()=>view('gear'));
+    root.querySelector('[data-kit-retry]')!.addEventListener('click',() => {
+      physical = 0; held = undefined; start = undefined; wired.clear();
+      status.textContent = 'Đã tháo bộ dụng cụ. Chọn pít-tông để lắp lại.';
+      render();
+    });
+    const photo = root.querySelector<HTMLDialogElement>('[data-kit-photo]')!;
+    const photoTitle = root.querySelector<HTMLElement>('[data-kit-photo-title]')!;
+    const photoImage = root.querySelector<HTMLImageElement>('[data-kit-photo-image]')!;
+    let photoTrigger: HTMLButtonElement | undefined;
+    for (const trigger of root.querySelectorAll<HTMLButtonElement>('[data-kit-photo-open]')) {
+      trigger.addEventListener('click', () => {
+        photoTitle.textContent = trigger.dataset.kitPhotoOpen ?? 'Ảnh dụng cụ';
+        photoImage.alt = photoTitle.textContent;
+        photoImage.src = trigger.querySelector('img')!.src;
+        photoTrigger = trigger;
+        photo.showModal();
+      });
+    }
+    root.querySelector('[data-kit-photo-close]')!.addEventListener('click',()=>photo.close());
+    photo.addEventListener('close', () => photoTrigger?.focus({preventScroll:true}));
+    root.addEventListener('sound-kit-review',() => view('gear'));
+    finish.addEventListener('click',() => {
+      if (finish.disabled) return;
+      root.hidden = true;
+      root.dispatchEvent(new CustomEvent('sound-kit-complete',{bubbles:true}));
+    });
+    render();
+  }
+</script>
+
+<style>
+  .kit-card { border:1px solid #9bb8ac; border-radius:.65rem; padding:clamp(.55rem,1.4vw,1rem); background:#fff; }
+  .kit-head { display:flex; justify-content:space-between; gap:.5rem 1rem; align-items:center; flex-wrap:wrap; margin-bottom:.5rem; }
+  :global(.lesson-text) .kit-head h3,:global(.lesson-text) .kit-actions h4 { margin:.12rem 0; }
+  :global(.lesson-text) .kit-label { color:#176951; font-size:.73em; font-weight:800; margin:0; letter-spacing:.03em; }
+  .kit-devices { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.55rem; }
+  .kit-device { display:grid; grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr); align-items:stretch; overflow:hidden; min-width:0; border:1px solid #bacfc6; border-radius:.48rem; background:#f7fbf9; }
+  .kit-device-copy { align-self:center; min-width:0; }
+  .kit button.kit-photo-button { position:relative; display:block; width:100%; padding:0; border:0; border-radius:0; background:#d6d3cc; cursor:zoom-in; }
+  .kit-zoom-label { position:absolute; bottom:.2rem; right:.2rem; border-radius:.2rem; background:#173a35e8; color:white; padding:.15rem .23rem; font-size:.62rem; line-height:1.2; }
+  .kit button.kit-photo-button:focus-visible { outline-offset:-4px; }
+  .kit-photo-dialog { width:min(90vw,55rem); max-height:94dvh; color:#173934; border:1px solid #82a698; border-radius:.55rem; padding:.65rem; }
+  .kit-photo-dialog::backdrop { background:#102d2bc7; }
+  .kit-photo-dialog img { display:block; width:100%; max-height:75dvh; margin:auto; object-fit:contain; }
+  .kit-device img { display:block; width:100%; height:clamp(8.3rem,24dvh,11.5rem); object-fit:contain; background:#d6d3cc; }
+  :global(.lesson-text) .kit-device h4 { margin:.34rem .48rem .16rem; font-size:.96em; }
+  :global(.lesson-text) .kit-device p { margin:.16rem .48rem .45rem; color:#2c4940; font-size:.83em; line-height:1.31; }
+  .kit button { min-height:44px; color:#173934; border:1px solid #7aa297; border-radius:.39rem; padding:.28rem .56rem; background:#edf7f2; font:700 .9em system-ui,sans-serif; }
+  .kit button:not(:disabled) { cursor:pointer; }
+  .kit button:focus-visible,.kit button[aria-pressed=true] { outline:3px solid #215977; outline-offset:2px; }
+  .kit button.kit-primary:not(:disabled) { background:#176452; color:#fff; }
+  .kit button:disabled { opacity:.58; }
+  .kit [hidden],.kit[hidden] { display:none !important; }
+  :global(.lesson-text) .kit-fine { margin:.4rem 0 0; font-size:.82em; color:#3d544c; }
+  :global(.lesson-text) .kit-intro { margin:.32rem 0 .6rem; font-size:.9em; }
+  .kit-build-grid { display:grid; grid-template-columns:minmax(0,1.32fr) minmax(17rem,1fr); gap:.65rem; align-items:start; }
+  .kit-stage { position:relative; overflow:hidden; border:1px solid #bacec5; border-radius:.5rem; background:#d2e2da; }
+  .kit-stage svg { display:block; width:100%; height:auto; }
+  .kit-svg-label { fill:#163c35; stroke:#f5fbf5; stroke-width:2.8px; paint-order:stroke; font:800 13px system-ui,sans-serif; }
+  .kit-tube { transform-origin:346px 204px; transform:translate(-40px,-30px) rotate(-90deg); transition:transform .55s ease; }
+  .kit-stage[data-mounted] .kit-tube { transform:none; }
+  .kit-inserted { opacity:0; transform:translateY(-47px); transition:opacity .23s,transform .47s ease; }
+  .kit-spare,.kit-cord,.kit-wire { transition:opacity .3s; }
+  .kit-cord,.kit-wire { opacity:0; }
+  .kit-stage[data-inserted] .kit-inserted { opacity:1; transform:none; }
+  .kit-stage[data-inserted] .kit-spare { opacity:0; }
+  .kit-stage[data-mounted] .kit-cord { opacity:1; }
+  .kit-speaker { transform:translate(114px,-31px); transition:transform .48s ease; }
+  .kit-stage[data-speaker] .kit-speaker { transform:none; }
+  .kit-stage[data-red-wired] .kit-red-wire,.kit-stage[data-black-wired] .kit-black-wire { opacity:1; }
+  .kit button.kit-target,.kit button.kit-port { position:absolute; z-index:1; transform:translate(-50%,-50%); box-shadow:0 2px 6px #152c2b4f; }
+  .kit button.kit-target { border:2px dashed #0e7460; background:#f0fff7; }
+  .kit-target-0 { left:70%; top:46%; }
+  .kit-target-1 { left:73%; top:30%; }
+  .kit-target-2 { left:57%; top:85%; }
+  .kit button.kit-port { left:var(--port-x); top:var(--port-y); width:44px; height:44px; padding:0; border-radius:50%; border:2px solid #fff; color:#fff; font-size:.72em; }
+  .kit button.kit-port.red { background:#a33120; }
+  .kit button.kit-port.black { background:#18282d; }
+  .kit button.kit-port[data-kit-port=sp-r] { transform:translate(-95%,-50%); }
+  .kit button.kit-port[data-kit-port=sp-b] { transform:translate(-10%,-50%); }
+  .kit button.kit-port[data-kit-port=gen-r] { transform:translate(-85%,-50%); }
+  .kit button.kit-port[data-kit-port=gen-b] { transform:translate(-15%,-50%); }
+  .kit-actions { min-width:0; }
+  :global(.lesson-text) .kit-actions ol { margin:.35rem 0; padding-left:1.4rem; font-size:.89em; }
+  .kit-actions li { margin:.2rem 0 .3rem; }
+  .kit-actions li strong { display:inline-block; margin:.12rem .32rem .12rem 0; }
+  .kit-actions li[data-completed] > strong::after { content:' ✓'; color:#126853; }
+  :global(.lesson-text) .kit-actions li p { margin:.15rem 0; }
+  .kit-wires-status,.kit-buttons { display:flex; flex-wrap:wrap; gap:.35rem; }
+  .kit-wires-status span { padding:.2rem .3rem; border-radius:.3rem; background:#e8f1ed; font-size:.82em; }
+  .kit-wires-status span[data-completed] { background:#c8ebda; }
+  :global(.lesson-text) .kit-status { background:#ecf6f2; border-left:3px solid #22715d; padding:.26rem .42rem; margin:.4rem 0; font-size:.88em; }
+  @media (max-width: 850px) { .kit-build-grid { grid-template-columns:minmax(0,1fr); } }
+  @media (max-width: 580px) {
+    .kit-devices { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .kit-device { display:block; }
+    .kit-device img { height:8.5rem; }
+    .kit button.kit-port { font-size:.68em; }
+  }
+  @media (prefers-reduced-motion:reduce) { .kit-stage svg * { transition:none !important; } }
+</style>

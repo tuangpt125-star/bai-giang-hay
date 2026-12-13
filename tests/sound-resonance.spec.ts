@@ -1,9 +1,19 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { nearPeak, peakLengthCm, relativeSound, summarize } from '../src/science/sound-resonance';
 const base = (process.env.ASTRO_BASE ?? '').replace(/^\/+|\/+$/g, '');
 const prefix = base ? '/' + base : '';
 const room = prefix + '/phong-thi-nghiem/';
 const route = prefix + '/vat-li-11/do-toc-do-truyen-am/';
+
+async function assemble(page: Page, alreadyOpen = false) {
+  if (!alreadyOpen) await page.locator('[data-kit-go]').click();
+  for (const action of ['insert','mount','place']) {
+    await page.locator('[data-kit-pick=' + action + ']').click();
+    await page.locator('[data-kit-target=' + action + ']').click();
+  }
+  for (const port of ['gen-r','sp-r','gen-b','sp-b']) await page.locator('[data-kit-port=' + port + ']').click();
+  await page.locator('[data-kit-finish]').click();
+}
 
 test('mô hình: hai cực đại cách nửa bước sóng, kết quả có đơn vị đúng', () => {
   expect(peakLengthCm(500,2) - peakLengthCm(500,1)).toBeCloseTo(34.3, 5);
@@ -20,6 +30,7 @@ test('Bài 15: dò sai không ghi, lấy ba cặp, không lộ đáp án trướ
   await page.goto(room);
   await page.getByRole('link', { name: /Đo tốc độ truyền âm/ }).click();
   await expect(page).toHaveURL(new RegExp(route + '$'));
+  await assemble(page);
   const slider = page.locator('[data-sound-length]');
   const record = page.locator('[data-sound-record]');
   const result = page.locator('[data-sound-result]');
@@ -62,6 +73,7 @@ test('minh họa chỉ đường qua hai đỉnh, không ghi số hộ học sin
   await page.addInitScript(() => { Element.prototype.requestFullscreen = () => Promise.reject(new Error('Dialog fallback')); });
   await page.goto(route);
   await page.locator('[data-lab-project]').click();
+  await assemble(page);
   await expect(page.getByText('Không bấm giờ. Ta đo khoảng cách.')).toBeInViewport({ratio:1});
   await expect(page.locator('[data-sound-record]')).toBeInViewport({ratio:1});
   await expect(page.locator('[data-sound-power]')).toBeInViewport({ratio:1});
@@ -84,4 +96,45 @@ test('minh họa chỉ đường qua hai đỉnh, không ghi số hộ học sin
   await page.getByRole('button',{name:'Sổ đo',exact:true}).click();
   await expect(page.locator('[data-sound-log-title]')).toContainText('0/3 lượt');
   await expect(page.locator('[data-sound-result]')).toBeHidden();
+});
+
+test('thiết kế phương án: xem ảnh, lắp đúng thứ tự và nối đủ dây mới đo', async ({ page }) => {
+  await page.addInitScript(() => { Element.prototype.requestFullscreen = () => Promise.reject(Error('Dialog fallback')); });
+  await page.goto(route);
+  await page.locator('[data-lab-project]').click();
+  await expect(page.getByRole('heading', {name:'Dụng cụ thí nghiệm'})).toBeVisible();
+  await expect.poll(() => page.locator('.kit-device img').evaluateAll((images: HTMLImageElement[]) =>
+    images.filter(img => img.complete && img.naturalWidth > 0).length)).toBe(6);
+  await page.getByRole('button', {name:'Phóng ảnh: Máy phát tần số',exact:true}).click();
+  await expect(page.locator('[data-kit-photo]')).toBeVisible();
+  await page.getByRole('button',{name:'Đóng ảnh',exact:true}).click();
+  await expect(page.locator('[data-kit-photo]')).toBeHidden();
+  await expect(page.getByRole('button',{name:'Sổ đo',exact:true})).toBeDisabled();
+  await page.locator('[data-kit-go]').click();
+  await page.locator('[data-kit-pick=mount]').click();
+  await expect(page.locator('[data-kit-status]')).toContainText('Chưa đúng thứ tự');
+  await expect(page.locator('[data-kit-finish]')).toBeDisabled();
+  await expect(page.locator('[data-sound-power]')).toBeHidden();
+
+  for (const action of ['insert','mount','place']) {
+    await page.locator('[data-kit-pick=' + action + ']').press('Enter');
+    const target = page.locator('[data-kit-target=' + action + ']');
+    await expect(target).toBeFocused();
+    await target.press('Enter');
+  }
+  await expect(page.locator('[data-kit-stage]')).toHaveAttribute('data-mounted','');
+  await page.locator('[data-kit-port=gen-r]').click();
+  await page.locator('[data-kit-port=sp-b]').click();
+  await expect(page.locator('[data-kit-status]')).toContainText('Chưa nối');
+  for (const port of ['gen-r','sp-r']) await page.locator('[data-kit-port=' + port + ']').click();
+  await expect(page.locator('[data-kit-stage]')).toHaveAttribute('data-red-wired','');
+  await expect(page.locator('[data-kit-finish]')).toBeDisabled();
+  for (const port of ['gen-b','sp-b']) await page.locator('[data-kit-port=' + port + ']').click();
+  await expect(page.locator('[data-kit-stage]')).toHaveAttribute('data-black-wired','');
+  await expect(page.locator('[data-kit-finish]')).toBeEnabled();
+  await page.locator('[data-kit-finish]').click();
+  await expect(page.getByRole('heading',{name:'III. Tiến hành thí nghiệm'})).toBeVisible();
+  await expect(page.locator('[data-sound-power]')).toHaveAttribute('aria-pressed','false');
+  await page.getByRole('button',{name:'Sổ đo',exact:true}).click();
+  await expect(page.getByRole('heading',{name:'IV. Kết quả thí nghiệm và bài học'})).toBeVisible();
 });
