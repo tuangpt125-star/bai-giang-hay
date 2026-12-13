@@ -1,0 +1,56 @@
+import { expect, test } from '@playwright/test';
+import { nearPeak, peakLengthCm, relativeSound, summarize } from '../src/science/sound-resonance';
+const base = (process.env.ASTRO_BASE ?? '').replace(/^\/+|\/+$/g, '');
+const prefix = base ? '/' + base : '';
+const room = prefix + '/phong-thi-nghiem/';
+const route = prefix + '/vat-li-11/do-toc-do-truyen-am/';
+
+test('mô hình: hai cực đại cách nửa bước sóng, kết quả có đơn vị đúng', () => {
+  expect(peakLengthCm(500,2) - peakLengthCm(500,1)).toBeCloseTo(34.3, 5);
+  expect(relativeSound(500, peakLengthCm(500,1))).toBeGreaterThan(.99);
+  expect(relativeSound(500, (peakLengthCm(500,1) + peakLengthCm(500,2)) / 2)).toBeLessThan(.1);
+  expect(nearPeak(750, peakLengthCm(750,3), 2)).toBe(false);
+  const summary = summarize(500, [{l1:16,l2:50.3},{l1:15.9,l2:50.1},{l1:16.1,l2:50.5}])!;
+  expect(summary.v).toBeCloseTo(343, 4);
+  expect(summary.u).toBeGreaterThan(0);
+});
+
+test('Bài 15: dò sai không ghi, lấy ba cặp, không lộ đáp án trước, chiếu và tải CSV', async ({ page }) => {
+  await page.addInitScript(() => { Element.prototype.requestFullscreen = () => Promise.reject(new Error('Dialog fallback')); });
+  await page.goto(room);
+  await page.getByRole('link', { name: /Đo tốc độ truyền âm/ }).click();
+  await expect(page).toHaveURL(new RegExp(route + '$'));
+  const slider = page.locator('[data-sound-length]');
+  const record = page.locator('[data-sound-record]');
+  const result = page.locator('[data-sound-result]');
+  await expect(page.locator('[data-sound-listen]')).not.toBeChecked();
+  await expect(record).toBeDisabled();
+  await page.getByRole('button', { name: 'Bật máy phát' }).click();
+  await slider.fill('23.0');
+  await record.click();
+  await expect(page.locator('[data-sound-status]')).toContainText('Chưa ở cực đại');
+  for (const first of ['15.9','16.0','16.1']) {
+    await slider.fill(first);
+    await record.click();
+    await expect(record).toHaveText(/cực đại thứ hai/);
+    await slider.fill('50.3');
+    await record.click();
+  }
+  await expect(page.locator('[data-sound-log-title]')).toHaveText(/3\/3 lượt/);
+  await expect(result).toBeHidden();
+  await page.locator('[data-lab-project]').click();
+  await page.getByRole('button', { name: 'Hỏi lớp', exact: true }).click();
+  await expect(page.locator('[data-lab-classroom-question]:visible')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Sổ đo', exact: true }).click();
+  await expect(page.locator('[data-sound-log-title]')).toHaveText(/3\/3 lượt/);
+  await page.getByRole('button', { name: 'Đối chiếu kết quả' }).click();
+  await expect(result).toContainText(/343 ± [1-9].*m\/s/);
+  const file = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Tải CSV' }).click();
+  expect((await file).suggestedFilename()).toContain('do-toc-do-truyen-am');
+  await page.getByRole('button', { name: 'Bàn thí nghiệm', exact: true }).click();
+  await page.locator('[data-sound-frequency]').selectOption('750');
+  await page.getByRole('button', { name: 'Sổ đo', exact: true }).click();
+  await expect(page.locator('[data-sound-log-title]')).toHaveText(/750.*0\/3/);
+  await expect(result).toBeHidden();
+});

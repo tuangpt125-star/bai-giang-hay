@@ -1,0 +1,35 @@
+---
+import Shell from '../../layouts/Shell.astro';
+import SoundResonance from '../../components/SoundResonance.astro';
+const base = import.meta.env.BASE_URL;
+const book = 'https://cm.pek.edu.vn/uploads/pekedu-library/pdfs/bo-sgk-thong-nhat/lop-11/vat-li/687-vat-li-lop-11-ket-noi-tri-thuc.pdf?v=1793149480-17608617#page=60';
+---
+<Shell title="Đo tốc độ truyền âm · Vật lí 11" currentArea="labs">
+  <article class="sound-page lesson-text">
+    <a href={base + 'phong-thi-nghiem/'}>← Phòng thí nghiệm ảo</a>
+    <header>
+      <p class="sound-kicker">VẬT LÍ 11 · CHƯƠNG SÓNG · KẾT NỐI TRI THỨC</p>
+      <h1>Đo tốc độ truyền âm</h1>
+      <p>Vì sao cùng một loa nhưng âm nghe lúc to, lúc nhỏ khi kéo pít-tông?</p>
+      <p><a href={book}>Bài 15 · SGK trang 58–59</a> · Dùng sau Bài 14: Sóng dừng</p>
+    </header>
+    <SoundResonance />
+    <details class="sound-teacher">
+      <summary>Dành cho giáo viên · Kịch bản 10–12 phút và cách xử lí sai số</summary>
+      <ol>
+        <li><strong>2 phút:</strong> Chọn 500 Hz và chưa bật âm. Cho lớp dự đoán điều gì xảy ra khi kéo pít-tông ra xa loa.</li>
+        <li><strong>5–6 phút:</strong> Bật máy phát, một em kéo pít-tông từ dưới lên, một em đọc thước. Qua mỗi vùng âm to, tiến và lùi vài vạch để tìm đỉnh. Ghi hai cực đại đầu tiên và lặp ba lượt ở cùng tần số.</li>
+        <li><strong>3–4 phút:</strong> Mở Sổ đo, cho lớp tính trước khi bấm đối chiếu. Chốt cách đổi cm → m và vì sao không dùng riêng một chiều dài.</li>
+      </ol>
+      <p><strong>Nguyên lí:</strong> Đầu pít-tông kín, đầu cạnh loa hở. Hai cộng hưởng liên tiếp cách nhau nửa bước sóng. Hiệu chỉnh đầu hở dịch cả hai vị trí gần như cùng một lượng và triệt tiêu khi lấy hiệu.</p>
+      <p><strong>Sai số trong mô hình:</strong> Mỗi Δl bằng độ lệch tuyệt đối trung bình của ba lượt cộng nửa bước của số đọc điện tử (0,05 cm). Lấy Δd = Δl₁ + Δl₂ và Δv = v × (Δd/d + Δf/f), với Δf giả định là 1 Hz. Đây là quy ước xử lí của trạm, không phải thông số thiết bị thật.</p>
+      <p><strong>Phạm vi:</strong> Mức âm là giá trị tương đối mô phỏng, không phải dB. Không cần bật loa máy tính để thực hiện. Trạm hỗ trợ học quy trình và xử lí số liệu, không thay đo thật.</p>
+    </details>
+  </article>
+</Shell>
+<style>
+  .sound-page { max-width: 84rem; margin-inline:auto; }
+  .sound-kicker { color:#166653; font-weight:800; font-size:.85rem; }
+  .sound-teacher { border:1px solid #a9bfb7; border-radius:.6rem; padding:.85rem; margin-top:1rem; background:#f5faf7; }
+  .sound-teacher summary { font-weight:700; cursor:pointer; }
+</style>

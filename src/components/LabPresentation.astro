@@ -2,9 +2,9 @@
 import { classroomQuestions, classroomStages } from '../science/lab-classroom';
 import type { LabStation } from '../science/lab-room';
 
-interface Props { labId: LabStation['id']; title: string; instruction: string }
-const { labId, title, instruction } = Astro.props;
-const questions = classroomQuestions[labId];
+interface Props { labId: LabStation['id'] | 'sound'; title: string; instruction: string; customQuestions?: readonly string[] }
+const { labId, title, instruction, customQuestions } = Astro.props;
+const questions = customQuestions ?? (labId === 'sound' ? [] : classroomQuestions[labId]);
 ---
 <div data-lab-projection-root>
   <div class="lab-launch" data-lab-launch hidden>
