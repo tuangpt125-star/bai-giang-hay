@@ -1,5 +1,6 @@
 ---
 import LabPresentation from './LabPresentation.astro';
+import SoundSetup from './SoundSetup.astro';
 import { MIN_CM, MAX_CM, F_ERROR_HZ } from '../science/sound-resonance';
 const backdrop = import.meta.env.BASE_URL + 'images/ban-thi-nghiem-nen.webp';
 const questions = [
@@ -11,6 +12,12 @@ const questions = [
 <section class="sound-lab" data-sound-lab aria-label="Trạm đo tốc độ truyền âm">
   <LabPresentation labId="sound" title="Đo tốc độ truyền âm" instruction="Ống cộng hưởng · Vật lí 11" customQuestions={questions}>
     <div id="sound-project-workbench" data-lab-workbench>
+      <SoundSetup />
+      <div data-sound-practice hidden>
+      <div class="sound-practice-heading">
+        <h3 id="sound-practice-title" tabindex="-1">III. Tiến hành thí nghiệm</h3>
+        <button type="button" data-sound-review-kit>← Xem lại dụng cụ và cách lắp</button>
+      </div>
       <section class="sound-guide" aria-labelledby="sound-guide-title">
         <div>
           <p class="sound-eyebrow">CÂU HỎI THÍ NGHIỆM</p>
@@ -129,9 +136,10 @@ const questions = [
         </details>
       </section>
       </div>
+      </div>
     </div>
-    <section class="sound-notebook" id="sound-project-notebook" data-lab-notebook aria-labelledby="sound-log-title">
-      <h3 id="sound-log-title">2. Sổ đo và kết quả</h3>
+    <section class="sound-notebook" id="sound-project-notebook" data-lab-notebook aria-labelledby="sound-log-title" hidden>
+      <h3 id="sound-log-title">IV. Kết quả thí nghiệm và bài học</h3>
       <p data-sound-log-title>Mô phỏng tại 500 ± {F_ERROR_HZ} Hz · 0/3 lượt</p>
       <table>
         <caption>Lưu hai cực đại đầu tiên trong từng lượt</caption>
@@ -157,6 +165,14 @@ const questions = [
         <p data-sound-uncertainty></p>
         <p>Dữ liệu mô phỏng, không phải kết quả đo trong phòng học.</p>
       </div>
+      <details class="sound-lesson">
+        <summary>Sau thí nghiệm, em rút ra gì?</summary>
+        <ul>
+          <li>Giữ nguyên tần số: âm to lên ở những vị trí cộng hưởng, không phải vì truyền nhanh hơn.</li>
+          <li>Hai vị trí âm to nhất liên tiếp cách nhau nửa bước sóng. Từ hai cột khí ℓ₁ và ℓ₂, lấy d = ℓ₂ − ℓ₁, rồi tính v = 2df (d tính bằng mét).</li>
+          <li>So sánh ba lượt đo và nêu vì sao bỏ qua một đỉnh sẽ làm sai kết quả.</li>
+        </ul>
+      </details>
     </section>
   </LabPresentation>
 </section>
@@ -176,6 +192,27 @@ const questions = [
     const status = q('status');
     const log = q<HTMLTableSectionElement>('rows');
     const pointer = q('pointer');
+    const practice = q('practice');
+    const notebook = root.querySelector<HTMLElement>('#sound-project-notebook')!;
+    const notebookTab = root.querySelector<HTMLButtonElement>('[data-lab-project-notebook]')!;
+    notebookTab.disabled = true;
+    notebookTab.title = 'Hoàn thành lắp bộ đo trước khi mở Sổ đo';
+    const kit = root.querySelector<HTMLElement>('[data-sound-kit]')!;
+    root.addEventListener('sound-kit-complete', () => {
+      practice.hidden = false;
+      notebook.hidden = false;
+      notebookTab.disabled = false;
+      notebookTab.removeAttribute('title');
+      const heading = root.querySelector<HTMLElement>('#sound-practice-title')!;
+      heading.focus({ preventScroll:true });
+      heading.scrollIntoView({block:'nearest'});
+    });
+    q('review-kit').addEventListener('click', () => {
+      if (demoRunning) stopDemo('Minh họa đã dừng khi xem lại cách lắp.');
+      if (on) power.click();
+      practice.hidden = true;
+      kit.dispatchEvent(new Event('sound-kit-review'));
+    });
     const demoButton = q<HTMLButtonElement>('demo');
     const demoStatus = q('demo-status');
     const controls = root.querySelector<HTMLElement>('.sound-controls')!;
@@ -348,6 +385,7 @@ const questions = [
       q('uncertainty').textContent = 'Δℓ₁ ≈ ' + fmt(result.u1,2) + ' cm · Δℓ₂ ≈ ' + fmt(result.u2,2) + ' cm; dùng Δd = Δℓ₁ + Δℓ₂ và cộng sai số tương đối với Δf/f.';
     }
     power.addEventListener('click', () => {
+      if (practice.hidden && !on) return;
       on = !on;
       power.setAttribute('aria-pressed', String(on));
       power.textContent = on ? 'Tắt máy phát' : 'Bật máy phát';
@@ -370,6 +408,7 @@ const questions = [
       renderLog();
     }
     demoButton.addEventListener('click', () => {
+      if (practice.hidden) return;
       if (demoRunning) {
         stopDemo('Đã dừng minh họa. Số đo của em vẫn giữ nguyên.');
         return;
@@ -500,6 +539,11 @@ const questions = [
 
 <style>
   .sound-lab { --ink:#173934; color:var(--ink); }
+  .sound-practice-heading { display:flex; gap:.4rem .75rem; flex-wrap:wrap; align-items:center; justify-content:space-between; margin-bottom:.35rem; }
+  :global(.lesson-text) .sound-practice-heading h3 { margin:.1rem 0; font-size:1.12em; }
+  .sound-practice-heading button { min-height:44px; border:1px solid #80a89b; border-radius:.35rem; padding:.26rem .55rem; background:#f4faf7; font:inherit; color:var(--ink); font-size:.85em; }
+  .sound-lesson { margin-top:.55rem; padding:.35rem .45rem; border:1px solid #b5cbbf; border-radius:.36rem; background:#f0f8f4; }
+  .sound-lesson summary { cursor:pointer; font-weight:750; }
   .sound-guide { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(13rem,1fr); gap:.65rem 1rem; align-items:center; padding:.63rem .85rem; border:1px solid #7eb2a0; border-left:5px solid #166653; border-radius:.6rem; background:#eef8f4; }
   :global(.lesson-text) .sound-guide h3 { margin:.08rem 0 .22rem; font-size:clamp(1.15rem,2.2vw,1.8rem); }
   :global(.lesson-text) .sound-guide p { margin:0; font-size:.88em; }
@@ -562,7 +606,7 @@ const questions = [
   :global(.lab-projection) .sound-workbench { max-width:86rem; margin:auto; }
   :global(.lab-projection[data-view=closeup]) .sound-workbench { grid-template-columns:minmax(0,1.55fr) minmax(18rem,1fr); }
   .sound-apparatus-frame { position:relative; }
-  :global(.lab-projection) .sound-apparatus-frame { width:min(100%,calc(56dvh * 550 / 360)); margin-inline:auto; }
+  :global(.lab-projection) .sound-apparatus-frame { width:min(100%,calc(52dvh * 550 / 360)); margin-inline:auto; }
   .sound-apparatus-frame .sound-tube-pointer { top:10.5%; height:73%; }
   @media (max-width: 850px) {
     .sound-workbench,:global(.lab-projection[data-view=closeup]) .sound-workbench { grid-template-columns:minmax(0,1fr); }
