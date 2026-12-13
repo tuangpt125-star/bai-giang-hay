@@ -10,8 +10,26 @@ const questions = [
 ---
 <section class="sound-lab" data-sound-lab aria-label="Trạm đo tốc độ truyền âm">
   <LabPresentation labId="sound" title="Đo tốc độ truyền âm" instruction="Ống cộng hưởng · Vật lí 11" customQuestions={questions}>
-    <div class="sound-workbench" id="sound-project-workbench" data-lab-workbench>
+    <div id="sound-project-workbench" data-lab-workbench>
+      <section class="sound-guide" aria-labelledby="sound-guide-title">
+        <div>
+          <p class="sound-eyebrow">CÂU HỎI THÍ NGHIỆM</p>
+          <h3 id="sound-guide-title">Không bấm giờ. Ta đo khoảng cách.</h3>
+          <p>Giữ nguyên tần số của loa (500 Hz trong bài). Kéo pít-tông để đổi chiều dài cột khí. <strong>Hai vị trí âm to nhất liên tiếp</strong> cho ta nửa bước sóng.</p>
+        </div>
+        <div class="sound-demo-actions">
+          <button type="button" data-sound-demo aria-pressed="false">Xem minh họa 10 giây</button>
+          <p data-sound-demo-status role="status">Xem cột khí dài dần và thanh độ to lên hai đỉnh. Minh họa không ghi số.</p>
+        </div>
+      </section>
+      <ol class="sound-steps" aria-label="Ba bước thực hành">
+        <li data-sound-step="0" aria-current="step"><b>1</b> Tìm lần to thứ nhất</li>
+        <li data-sound-step="1"><b>2</b> Tìm lần to kế tiếp</li>
+        <li data-sound-step="2"><b>3</b> So hai vị trí trong Sổ đo</li>
+      </ol>
+      <div class="sound-workbench">
       <section class="sound-stage" aria-label="Bộ ống cộng hưởng">
+        <div class="sound-apparatus-frame">
         <svg viewBox="0 0 550 360" class="sound-scene" data-sound-scene aria-hidden="true">
           <defs>
             <linearGradient id="snd-glass"><stop stop-color="#adc6c1" stop-opacity=".9"/><stop offset=".17" stop-color="#edfdf5" stop-opacity=".66"/><stop offset=".52" stop-color="#eaf4eb" stop-opacity=".15"/><stop offset=".86" stop-color="#ebfff3" stop-opacity=".53"/><stop offset="1" stop-color="#517170" stop-opacity=".86"/></linearGradient>
@@ -32,6 +50,9 @@ const questions = [
           <rect x="298" y="298" width="44" height="4" fill="#28534a" opacity=".65"/>
           <rect data-sound-column x="299" y="290" width="43" height="10" fill="#42bdb0" opacity=".32"/>
           <line data-sound-cord x1="323" x2="323" y1="36" y2="288" stroke="#3d4b44" stroke-width="1.4"/>
+          <path data-sound-bracket d="" stroke="#037c70" stroke-width="3" fill="none"/>
+          <text data-sound-column-label x="367" y="264" class="sound-svg-label">ℓ</text>
+          <path data-sound-wave d="" stroke="#fff4d2" stroke-width="3" fill="none" opacity="0"/>
           <g data-sound-piston transform="translate(0 288)">
             <rect x="295" y="-14" width="51" height="14" rx="4" fill="url(#snd-metal)" stroke="#193b3d"/>
             <path d="M295 0h52" stroke="#792e16" stroke-width="2.4"/>
@@ -44,6 +65,10 @@ const questions = [
               {cm % 10 === 0 && <text x="252" y={y + 4} text-anchor="end">{cm}</text>}</g>;
             })}
             <path d="M277 42v258" stroke="#223b35"/>
+          <path data-sound-marker-a d="" stroke="#a15211" stroke-width="2.2" stroke-dasharray="5 3" opacity="0"/>
+          <path data-sound-marker-b d="" stroke="#a15211" stroke-width="2.2" stroke-dasharray="5 3" opacity="0"/>
+          <text x="220" text-anchor="end" class="sound-marker-label" data-sound-marker-a-label opacity="0">ℓ₁</text>
+          <text x="220" text-anchor="end" class="sound-marker-label" data-sound-marker-b-label opacity="0">ℓ₂</text>
             <text x="254" y="26" text-anchor="end">cm</text>
           </g>
           <path d="M184 283c43 5 34 42 101 43" fill="none" stroke="#303c39" stroke-width="4"/>
@@ -60,13 +85,14 @@ const questions = [
           <path d="M344 310q11-15 21 0m-13 1q6-9 11-1" fill="none" stroke="#207367" stroke-width="2" data-sound-ripples opacity="0"/>
         </svg>
         <div class="sound-tube-pointer" data-sound-pointer aria-hidden="true" title="Kéo pít-tông trực tiếp trên ống"></div>
-        <p class="sound-scene-note">Kéo pít-tông trên ống, hoặc dùng thanh trượt bên cạnh. Vạch đỏ là mép đọc.</p>
+        </div>
+        <p class="sound-scene-note"><strong>Vùng xanh là cột khí:</strong> đọc từ miệng ống phía loa (vạch 0) đến vạch đỏ ở đáy pít-tông.</p>
       </section>
       <section class="sound-controls" aria-labelledby="sound-controls-heading">
-        <h3 id="sound-controls-heading">1. Dò hai vị trí âm to nhất</h3>
-        <div class="sound-controls-row">
-          <label for="sound-frequency">Tần số <select id="sound-frequency" data-sound-frequency><option value="500">500 Hz · theo bài</option><option value="750">750 Hz · mở rộng</option></select></label>
+        <h3 id="sound-controls-heading" data-sound-work-heading>Tự đo · Lượt 1/3</h3>
+        <div class="sound-controls-row sound-start">
           <button type="button" data-sound-power aria-pressed="false">Bật máy phát</button>
+          <span data-sound-frequency-text>Giữ 500 Hz</span>
         </div>
         <label class="sound-listen"><input type="checkbox" data-sound-listen /> Nghe âm mô phỏng (không bắt buộc)</label>
         <label for="sound-length" class="sound-measure">Chiều dài cột khí <output data-sound-length-text for="sound-length">3,0 cm</output></label>
@@ -77,8 +103,17 @@ const questions = [
         </div>
         <div class="sound-level">
           <label for="sound-meter">Độ to tương đối</label>
+          <strong data-sound-level-text>Máy tắt</strong>
           <meter id="sound-meter" min="0" max="1" value="0" data-sound-meter></meter>
         </div>
+        <div class="sound-controls-row sound-record-row">
+          <button type="button" data-sound-record disabled>Ghi cực đại thứ nhất (ℓ₁)</button>
+          <button type="button" data-sound-open-log hidden>Mở Sổ đo</button>
+        </div>
+        <p class="sound-status" data-sound-status role="status">Bật máy phát, kéo từ dưới lên. Quan sát lúc thanh độ to lên cao rồi hạ xuống.</p>
+        <details class="sound-more" data-sound-more>
+          <summary>Đồ thị đã dò và tùy chọn tần số</summary>
+          <label for="sound-frequency">Tần số <select id="sound-frequency" data-sound-frequency><option value="500">500 Hz · theo bài</option><option value="750">750 Hz · mở rộng</option></select></label>
         <figure class="sound-graph">
           <svg viewBox="0 0 350 108" aria-hidden="true">
             <path d="M36 12v65h302" stroke="#47665e" fill="none" />
@@ -91,9 +126,9 @@ const questions = [
           </svg>
           <figcaption>Đồ thị chỉ hiện vùng đã dò; không cho sẵn đỉnh.</figcaption>
         </figure>
-        <button type="button" data-sound-record disabled>Ghi cực đại thứ nhất (ℓ₁)</button>
-        <p class="sound-status" data-sound-status role="status">Chọn 500 Hz, bật máy phát rồi kéo pít-tông từ ngắn đến dài.</p>
+        </details>
       </section>
+      </div>
     </div>
     <section class="sound-notebook" id="sound-project-notebook" data-lab-notebook aria-labelledby="sound-log-title">
       <h3 id="sound-log-title">2. Sổ đo và kết quả</h3>
@@ -111,6 +146,12 @@ const questions = [
         <button type="button" data-sound-reset>Xóa và đo lại</button>
       </details>
       <div class="sound-result" id="sound-result" data-sound-result hidden>
+        <figure class="sound-compare">
+          <figcaption>Hai vị trí đo từ cùng một mốc: miệng ống (0 cm)</figcaption>
+          <div class="sound-compare-row"><b>ℓ̄₁</b><div class="sound-compare-track"><span data-sound-bar-a></span></div><span data-sound-bar-a-text></span></div>
+          <div class="sound-compare-row"><b>ℓ̄₂</b><div class="sound-compare-track"><span data-sound-bar-b1></span><span class="sound-difference" data-sound-bar-d></span></div><span data-sound-bar-b-text></span></div>
+          <p><span class="sound-difference-key"></span> Phần chênh lệch d = ℓ̄₂ − ℓ̄₁ = λ/2.</p>
+        </figure>
         <p><strong data-sound-speed></strong></p>
         <p data-sound-calculation></p>
         <p data-sound-uncertainty></p>
@@ -122,7 +163,7 @@ const questions = [
 
 <script>
   import { downloadTrialCsv } from '../science/trial-notebook';
-  import { MAX_CM, MIN_CM, F_ERROR_HZ, relativeSound, nearPeak, summarize, type Reading } from '../science/sound-resonance';
+  import { MAX_CM, MIN_CM, F_ERROR_HZ, relativeSound, nearPeak, peakLengthCm, summarize, type Reading } from '../science/sound-resonance';
 
   for (const root of document.querySelectorAll<HTMLElement>('[data-sound-lab]')) {
     const q = <T extends Element = HTMLElement>(key: string) => root.querySelector<T>('[data-sound-' + key + ']')!;
@@ -135,6 +176,13 @@ const questions = [
     const status = q('status');
     const log = q<HTMLTableSectionElement>('rows');
     const pointer = q('pointer');
+    const demoButton = q<HTMLButtonElement>('demo');
+    const demoStatus = q('demo-status');
+    const controls = root.querySelector<HTMLElement>('.sound-controls')!;
+    const stage = root.querySelector<HTMLElement>('.sound-stage')!;
+    const stepTags = Array.from(root.querySelectorAll<HTMLElement>('[data-sound-step]'));
+    let demoRunning = false;
+    let demoFrame = 0;
     let on = false;
     let index: number | undefined;
     let context: AudioContext | undefined;
@@ -183,20 +231,58 @@ const questions = [
         status.textContent = 'Không phát được âm. Hãy tiếp tục bằng thanh độ to.';
       }
     }
-    function draw(previous?: number) {
-      const f = Number(frequency.value);
-      const cm = Number(input.value);
-      const level = on ? relativeSound(f, cm) : 0;
-      const y = 300 - cm / MAX_CM * 258;
-      q('length-text').textContent = fmt(cm) + ' cm';
+    const yFor = (cm: number) => 300 - cm / MAX_CM * 258;
+    function mark(name: string, cm?: number) {
+      const label = q(name + '-label');
+      if (cm === undefined) {
+        set(q(name), {opacity:0});
+        set(label, {opacity:0});
+      } else {
+        const y = yFor(cm);
+        set(q(name), {opacity:1, d:'M225 ' + y + 'h69'});
+        set(label, {opacity:1, y:y+4});
+      }
+    }
+    function highlightStep(step: number) {
+      stepTags.forEach((tag,i) => {
+        if (step === i) tag.setAttribute('aria-current','step');
+        else tag.removeAttribute('aria-current');
+      });
+    }
+    function drawDevice(f: number, cm: number, level: number, active: boolean, showWave = false) {
+      const y = yFor(cm);
+      q('length-text').textContent = demoRunning ? 'Quan sát cột khí' : fmt(cm) + ' cm';
       input.setAttribute('aria-valuetext', fmt(cm) + ' cm');
       set(q('piston'), { transform: 'translate(0 ' + y + ')' });
       set(q('column'), { y, height: 300 - y });
       set(q('cord'), { y2: y - 13 });
       set(q('ripples'), {opacity: level});
-      set(q('pilot'), {fill: on ? '#80f5be' : '#b3bab4'});
-      q('digits').textContent = on ? f + ' Hz' : '— Hz';
+      set(q('pilot'), {fill: active ? '#80f5be' : '#b3bab4'});
+      q('digits').textContent = active ? f + ' Hz' : '— Hz';
+      const block = cm > 7;
+      set(q('bracket'), { d:'M355 ' + y + 'h7v' + (300-y) + 'h-7', opacity:block ? 1 : 0 });
+      set(q('column-label'), { y:(y+300)/2+4, opacity:block ? 1 : 0 });
       q<HTMLMeterElement>('meter').value = level;
+      q('level-text').textContent = !active ? 'Máy tắt' : level > .88 ? 'Rất to' : level > .39 ? 'Vừa' : 'Nhỏ';
+      if (showWave) {
+        const wave = Array.from({length:33},(_,i) => {
+          const d = i / 32 * cm;
+          const x = 320 + Math.sin(2 * Math.PI * f * d / 34300) * 14;
+          return (i === 0 ? 'M ' : 'L ') + x + ' ' + (y + d / cm * (300 - y));
+        }).join(' ');
+        set(q('wave'), {d:wave,opacity:.95});
+      } else set(q('wave'), {opacity:0});
+    }
+    function draw(previous?: number) {
+      if (demoRunning) return;
+      const f = Number(frequency.value);
+      const cm = Number(input.value);
+      const level = on ? relativeSound(f, cm) : 0;
+      drawDevice(f, cm, level, on);
+      const run = state();
+      const lastTrial = run.trials.at(-1);
+      mark('marker-a', run.l1 ?? lastTrial?.l1);
+      mark('marker-b', run.l1 === undefined ? lastTrial?.l2 : undefined);
       if (on) {
         const trace = state().trace;
         // Sample the path between positions the pupil has actually moved through.
@@ -225,6 +311,10 @@ const questions = [
       const f = Number(frequency.value);
       const run = state();
       q('log-title').textContent = 'Mô phỏng tại ' + f + ' ± ' + F_ERROR_HZ + ' Hz · ' + run.trials.length + '/3 lượt';
+      q('frequency-text').textContent = 'Giữ ' + f + ' Hz';
+      q('work-heading').textContent = run.trials.length === 3 ? 'Đã đo đủ ba lượt' : 'Tự đo · Lượt ' + (run.trials.length + 1) + '/3';
+      highlightStep(run.trials.length === 3 ? 2 : run.l1 === undefined ? 0 : 1);
+      q('open-log').hidden = run.trials.length !== 3;
       log.replaceChildren(...Array.from({length:3},(_,i) => {
         const row = document.createElement('tr');
         const t = run.trials[i];
@@ -248,6 +338,11 @@ const questions = [
       q<HTMLButtonElement>('export').disabled = run.trials.length === 0;
       q<HTMLDetailsElement>('reset-panel').hidden = run.trials.length === 0 && run.l1 === undefined;
       if (!result) return;
+      q('bar-a').style.width = (result.l1 / MAX_CM * 100) + '%';
+      q('bar-b1').style.width = (result.l1 / MAX_CM * 100) + '%';
+      q('bar-d').style.width = (result.dCm / MAX_CM * 100) + '%';
+      q('bar-a-text').textContent = fmt(result.l1, 2) + ' cm';
+      q('bar-b-text').textContent = fmt(result.l2, 2) + ' cm';
       q('speed').textContent = 'v ≈ (' + fmt(result.v,0) + ' ± ' + fmt(result.u,0) + ') m/s';
       q('calculation').textContent = 'ℓ̄₁ = ' + fmt(result.l1,2) + ' cm · ℓ̄₂ = ' + fmt(result.l2,2) + ' cm · d = ' + fmt(result.dCm,2) + ' cm · λ = ' + fmt(result.wavelength,2) + ' cm.';
       q('uncertainty').textContent = 'Δℓ₁ ≈ ' + fmt(result.u1,2) + ' cm · Δℓ₂ ≈ ' + fmt(result.u2,2) + ' cm; dùng Δd = Δℓ₁ + Δℓ₂ và cộng sai số tương đối với Δf/f.';
@@ -262,9 +357,83 @@ const questions = [
       status.textContent = on ? 'Máy phát đang chạy. Kéo chậm và tìm đỉnh đầu tiên.' : 'Máy phát đã tắt. Số đo đang giữ nguyên.';
     });
     listen.addEventListener('change', () => { if (listen.checked) void enableAudio(); else draw(); });
-    document.addEventListener('visibilitychange', () => draw());
-    const projection = root.querySelector('[data-lab-projection]');
-    if (projection) new MutationObserver(() => draw()).observe(projection, {attributes:true,attributeFilter:['data-view','open']});
+    function stopDemo(message: string) {
+      cancelAnimationFrame(demoFrame);
+      demoRunning = false;
+      root.removeAttribute('data-sound-demo-active');
+      controls.removeAttribute('inert');
+      stage.removeAttribute('inert');
+      demoButton.textContent = 'Xem minh họa 10 giây';
+      demoButton.setAttribute('aria-pressed','false');
+      demoStatus.textContent = message;
+      draw();
+      renderLog();
+    }
+    demoButton.addEventListener('click', () => {
+      if (demoRunning) {
+        stopDemo('Đã dừng minh họa. Số đo của em vẫn giữ nguyên.');
+        return;
+      }
+      demoRunning = true;
+      root.setAttribute('data-sound-demo-active','');
+      q('work-heading').textContent = 'Đang xem minh họa';
+      stage.setAttribute('inert','');
+      controls.setAttribute('inert','');
+      demoButton.textContent = 'Dừng minh họa';
+      demoButton.setAttribute('aria-pressed','true');
+      audio(500,0);
+      set(q('dot'), {opacity:0});
+      const a = peakLengthCm(500,1), b = peakLengthCm(500,2);
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const started = performance.now();
+      let previous = -1;
+      const messages = [
+        'Bắt đầu gần miệng ống. Pít-tông đi lên, làm cột khí dài thêm.',
+        'Đỉnh 1: âm rất to. Trong cột khí hình thành sóng dừng.',
+        'Kéo tiếp cùng chiều. Âm nhỏ đi rồi to dần trở lại.',
+        'Đỉnh 2: âm lại rất to. Khoảng cách giữa hai vạch cam bằng nửa bước sóng.',
+      ];
+      function tick(now: number) {
+        const t = Math.max(0,(now-started)/1000);
+        if (t >= 10) {
+          stopDemo('Vừa thấy hai lần âm to nhất. Bây giờ bật máy phát và tự tìm hai vị trí đó.');
+          return;
+        }
+        const step = t < 2.4 ? 0 : t < 3.8 ? 1 : t < 7.3 ? 2 : 3;
+        let cm = step === 0 ? 3 + (a-3) * t / 2.4 : step === 1 ? a :
+          step === 2 ? a + (b-a) * (t-3.8) / 3.5 : b;
+        if (reduced && step === 0) cm = 3;
+        if (reduced && step === 2) cm = (a+b)/2;
+        if (step !== previous) {
+          demoStatus.textContent = messages[step];
+          highlightStep(step < 2 ? 0 : 1);
+          previous = step;
+        }
+        mark('marker-a',step >= 1 ? a : undefined);
+        mark('marker-b',step === 3 ? b : undefined);
+        drawDevice(500, cm, relativeSound(500,cm), true, step === 1 || step === 3);
+        demoFrame = requestAnimationFrame(tick);
+      }
+      demoFrame = requestAnimationFrame(tick);
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && demoRunning) stopDemo('Minh họa đã dừng khi rời trang.');
+      else draw();
+    });
+    const projection = root.querySelector<HTMLDialogElement>('[data-lab-projection]');
+    if (projection) new MutationObserver(() => {
+      if (demoRunning && (!projection.open || ['notebook','questions'].includes(projection.dataset.view ?? ''))) {
+        stopDemo('Minh họa đã dừng khi đổi màn.');
+      } else draw();
+    }).observe(projection, {attributes:true,attributeFilter:['data-view','open']});
+    q('open-log').addEventListener('click', () => {
+      if (projection?.open) root.querySelector<HTMLButtonElement>('[data-lab-project-notebook]')?.click();
+      else {
+        const title = root.querySelector<HTMLElement>('#sound-log-title')!;
+        title.setAttribute('tabindex','-1');
+        title.focus();
+      }
+    });
     input.addEventListener('focus', () => { lastInput = Number(input.value); });
     input.addEventListener('input', () => { draw(lastInput); lastInput = Number(input.value); });
     root.querySelectorAll<HTMLButtonElement>('[data-sound-nudge]').forEach(button => button.addEventListener('click', () => move(Number(input.value) + Number(button.dataset.soundNudge) / 10)));
@@ -305,6 +474,7 @@ const questions = [
         status.textContent = run.trials.length < 3 ? 'Đã ghi lượt ' + run.trials.length + '. Pít-tông trở về vị trí đầu cho lượt mới.' : 'Đã đủ ba lượt. Mở Sổ đo để tự tính và đối chiếu.';
         if (run.trials.length < 3) move(3,false);
       }
+      draw();
       renderLog();
     });
     reveal.addEventListener('click', () => { state().show = !state().show; renderLog(); });
@@ -330,6 +500,32 @@ const questions = [
 
 <style>
   .sound-lab { --ink:#173934; color:var(--ink); }
+  .sound-guide { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(13rem,1fr); gap:.65rem 1rem; align-items:center; padding:.63rem .85rem; border:1px solid #7eb2a0; border-left:5px solid #166653; border-radius:.6rem; background:#eef8f4; }
+  :global(.lesson-text) .sound-guide h3 { margin:.08rem 0 .22rem; font-size:clamp(1.15rem,2.2vw,1.8rem); }
+  :global(.lesson-text) .sound-guide p { margin:0; font-size:.88em; }
+  :global(.lesson-text) .sound-guide .sound-eyebrow { color:#1b6c57; font-size:.72em; font-weight:800; letter-spacing:.05em; }
+  .sound-demo-actions button { min-height:44px; border:1px solid #0d5c49; border-radius:.4rem; background:#126553; color:white; padding:.3rem .65rem; font:inherit; font-weight:750; }
+  :global(.lesson-text) .sound-demo-actions p { margin-top:.22rem; }
+  :global(.lesson-text) .sound-steps { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.35rem; margin:.45rem 0; padding:0; list-style:none; font-size:.83em; }
+  .sound-steps li { padding:.25rem .42rem; border:1px solid #b6cbbf; border-radius:.4rem; background:#f8fcfa; }
+  .sound-steps li[aria-current=step] { background:#d9efe5; border-color:#24745e; font-weight:750; }
+  .sound-steps b { color:#115e4c; margin-right:.25rem; }
+  .sound-marker-label { fill:#8a430f; stroke:#fff8e9; stroke-width:3.2px; paint-order:stroke; font:750 17px system-ui,sans-serif; }
+  .sound-lab[data-sound-demo-active] :is(.sound-start,.sound-listen,.sound-slider,.sound-record-row,.sound-status,.sound-more) { display:none; }
+  .sound-start { align-items:center; }
+  .sound-start span { font-size:.86em; color:#365750; }
+  .sound-record-row { margin-top:.48rem; }
+  .sound-more { margin-top:.45rem; font-size:.85em; }
+  .sound-more summary { cursor:pointer; }
+  .sound-more label { display:block; margin:.35rem 0; }
+  .sound-compare { padding:.35rem .45rem; margin:.3rem 0 .55rem; background:#fff; border:1px solid #b3c9bf; border-radius:.4rem; }
+  .sound-compare figcaption { font-size:.9em; margin-bottom:.4rem; }
+  .sound-compare-row { display:grid; grid-template-columns:1.5rem minmax(1rem,1fr) minmax(4rem,auto); align-items:center; gap:.35rem; font-size:.86em; margin:.3rem 0; }
+  .sound-compare-row > span { white-space:nowrap; }
+  .sound-compare-track { display:flex; height:.8rem; background:#e6f1ed; border-radius:.12rem; overflow:hidden; }
+  .sound-compare-track span { background:#27765e; }
+  .sound-compare-track .sound-difference, .sound-difference-key { background:#b45c12; }
+  .sound-difference-key { display:inline-block; width:.8rem; height:.6rem; }
   .sound-workbench { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(20rem,1fr); gap:.65rem; align-items:start; }
   .sound-stage,.sound-controls,.sound-notebook { position:relative; min-width:0; border:1px solid #adc5bb; border-radius:.6rem; background:#fff; padding:.7rem; }
   .sound-stage { padding:0; overflow:hidden; }
@@ -365,8 +561,15 @@ const questions = [
   :global(.lesson-text) .sound-result p { margin:.25rem 0; }
   :global(.lab-projection) .sound-workbench { max-width:86rem; margin:auto; }
   :global(.lab-projection[data-view=closeup]) .sound-workbench { grid-template-columns:minmax(0,1.55fr) minmax(18rem,1fr); }
+  .sound-apparatus-frame { position:relative; }
+  :global(.lab-projection) .sound-apparatus-frame { width:min(100%,calc(56dvh * 550 / 360)); margin-inline:auto; }
+  .sound-apparatus-frame .sound-tube-pointer { top:10.5%; height:73%; }
   @media (max-width: 850px) {
     .sound-workbench,:global(.lab-projection[data-view=closeup]) .sound-workbench { grid-template-columns:minmax(0,1fr); }
+  }
+  @media (max-width: 540px) {
+    .sound-guide { grid-template-columns:minmax(0,1fr); }
+    :global(.lesson-text) .sound-steps { font-size:.74em; }
   }
   @media print { .sound-workbench { display:none; } }
 </style>
