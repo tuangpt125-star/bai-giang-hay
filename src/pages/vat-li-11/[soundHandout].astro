@@ -1,0 +1,68 @@
+---
+import Shell from '../../layouts/Shell.astro';
+export function getStaticPaths() {
+  return [
+    {params:{soundHandout:'phieu-do-toc-do-am'},props:{teacher:false}},
+    {params:{soundHandout:'dap-an-do-toc-do-am'},props:{teacher:true}},
+  ];
+}
+const { teacher } = Astro.props;
+const base = import.meta.env.BASE_URL + 'vat-li-11/';
+const title = teacher ? 'Đáp án và thang chấm · Đo tốc độ truyền âm' : 'Phiếu học sinh · Đo tốc độ truyền âm';
+---
+<Shell title={title} currentArea="labs">
+  <article class="handout">
+    <nav class="handout-nav"><a href={base+'do-toc-do-truyen-am/'}>← Về thí nghiệm</a><button type="button" data-sound-print>In phiếu</button></nav>
+    <p class="handout-kicker">VẬT LÍ 11 · BÀI 15 · KẾT NỐI TRI THỨC</p>
+    <h1>{title}</h1>
+    {teacher ? <>
+      <p><strong>Dành cho giáo viên.</strong> Chấm theo lập luận và bằng chứng, không khóa vào một bộ số đọc. Công thức dưới đây dùng d theo mét khi tính tốc độ.</p>
+      <h2>Gợi ý chấm · 10 điểm</h2>
+      <ol>
+        <li><strong>Dự đoán và kiểm chứng (2 điểm):</strong> có dự đoán và lí do trước thử (1); mô tả âm to, nhỏ rồi to trở lại, đối chiếu dự đoán (1). Không trừ điểm vì dự đoán ban đầu sai nếu học sinh sửa theo bằng chứng.</li>
+        <li><strong>Số liệu (3 điểm):</strong> ghi tần số và hai chiều dài từ cùng mốc 0 (1); ba cặp đúng trình tự và đơn vị (1); chỉ ra một cặp làm bằng chứng (1).</li>
+        <li><strong>Giải thích (3 điểm):</strong> hai cực đại liên tiếp cách λ/2 (1); tính λ = 2d, đổi đơn vị và tính v = 2df (1); dùng đúng số liệu của nhóm (1). Ví dụ minh họa riêng: 500 Hz và d = 34,3 cm cho v ≈ 343 m/s; không dùng ví dụ thay số đọc.</li>
+        <li><strong>Vận dụng (2 điểm):</strong> bỏ qua một đỉnh làm v tính theo công thức cũ cao gấp đôi (1); giải thích đã đo hai khoảng, không phải một khoảng λ/2 (1).</li>
+      </ol>
+      <p><strong>Lỗi cần hỏi lại:</strong> “Âm to hơn nghĩa là truyền nhanh hơn”. Giữ nguyên tần số và môi trường; khi thay chiều dài cột khí, độ to thay đổi do cộng hưởng, không phải do tốc độ tăng.</p>
+      <p><a href={base+'phieu-do-toc-do-am/'}>Mở phiếu học sinh</a></p>
+    </> : <>
+      <p>Họ tên/nhóm: ________________________________ Lớp: ____________</p>
+      <h2>1. Dự đoán rồi quan sát</h2>
+      <p>Giữ nguyên tần số. Sau lần âm to thứ nhất, nếu kéo tiếp thì sao? Dự đoán: ______________________</p>
+      <p>Lí do: _____________________________ Quan sát sau khi thử: _____________________________</p>
+      <h2>2. Thu bằng chứng</h2>
+      <p>f = ______ Hz. Đọc hai chiều dài tại hai vị trí âm to nhất liên tiếp, cùng tính từ vạch 0.</p>
+      <table><thead><tr><th scope="col">Lượt</th><th scope="col">ℓ₁ (cm)</th><th scope="col">ℓ₂ (cm)</th><th scope="col">d (cm)</th></tr></thead>
+      <tbody>{[1,2,3].map(i=><tr><th scope="row">{i}</th><td></td><td></td><td></td></tr>)}</tbody></table>
+      <h2>3. Giải thích bằng số đo của nhóm</h2>
+      <p>Chọn lượt ______. Từ hai số đo đó, bước sóng và tốc độ truyền âm là bao nhiêu?</p>
+      <div class="handout-line"></div><div class="handout-line"></div>
+      <h2>4. Vận dụng</h2>
+      <p>Nếu dùng lần âm to thứ nhất và thứ ba nhưng vẫn giữ cách tính cho hai đỉnh liên tiếp, kết quả tốc độ thay đổi thế nào? Vì sao?</p>
+      <div class="handout-line"></div><div class="handout-line"></div>
+    </>}
+    <p class="handout-note">Nếu dùng trạm ảo, đánh dấu: □ Số liệu mô phỏng.</p>
+  </article>
+</Shell>
+<script>
+  document.querySelector('[data-sound-print]')?.addEventListener('click',()=>window.print());
+</script>
+<style>
+  .handout { max-width:53rem; margin:auto; color:#183934; }
+  .handout-nav { display:flex; justify-content:space-between; align-items:center; gap:.5rem; }
+  .handout-nav button { min-height:44px; background:#126453; color:white; border:0; padding:.38rem .7rem; border-radius:.35rem; font:inherit; cursor:pointer; }
+  .handout-kicker,.handout-note { color:#386155; font-size:.86em; }
+  .handout h2 { font-size:1.16em; margin:.7rem 0 .18rem; }
+  .handout p { margin:.32rem 0; }
+  .handout table { width:100%; border-collapse:collapse; }
+  .handout th,.handout td { border:1px solid #92afa2; padding:.42rem; text-align:center; }
+  .handout-line { height:1.5rem; border-bottom:1px solid #9caaa4; }
+  @media print {
+    @page { size:A4; margin:12mm; }
+    .handout-nav, :global(.site-sidebar), :global(.site-footer), :global(.site-breadcrumbs) { display:none !important; }
+    .handout { color:#161b18; margin:0; font-size:11pt; }
+    .handout h1 { font-size:18pt; margin:.2rem 0 .52rem; }
+    .handout tr, .handout h2 { break-inside:avoid; }
+  }
+</style>

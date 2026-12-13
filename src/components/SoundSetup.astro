@@ -24,7 +24,10 @@ const ports = [
   <section class="kit-card" data-kit-view="gear" aria-labelledby="sound-gear-title">
     <div class="kit-head">
       <div><p class="kit-label">PHẦN I · TRƯỚC KHI LẮP</p><h3 id="sound-gear-title" tabindex="-1">Dụng cụ thí nghiệm</h3></div>
-      <button type="button" class="kit-primary" data-kit-go>Lắp dụng cụ →</button>
+      <div class="kit-buttons">
+        <button type="button" class="kit-teacher-ready" data-kit-teacher-ready title="Dùng khi mục tiêu là đo và đọc bằng chứng, không phải tập lắp">Dùng bộ đã lắp</button>
+        <button type="button" class="kit-primary" data-kit-go>Lắp dụng cụ →</button>
+      </div>
     </div>
     <div class="kit-devices">
       {devices.map(item => <article class="kit-device">
@@ -312,11 +315,20 @@ const ports = [
     root.querySelector('[data-kit-photo-close]')!.addEventListener('click',()=>photo.close());
     photo.addEventListener('close', () => photoTrigger?.focus({preventScroll:true}));
     root.addEventListener('sound-kit-review',() => view('gear'));
-    finish.addEventListener('click',() => {
+    function beginPractice() {
       if (finish.disabled) return;
       root.hidden = true;
       root.dispatchEvent(new CustomEvent('sound-kit-complete',{bubbles:true}));
+    }
+    root.querySelector('[data-kit-teacher-ready]')?.addEventListener('click',() => {
+      if (!root.closest('.lab-projection[open]')) return;
+      if (physical !== 3 || wired.size !== 2) remember();
+      physical=3; held=undefined; start=undefined; wired.add('r'); wired.add('b');
+      status.textContent='Đã chọn bộ lắp sẵn để luyện đo. Máy phát còn tắt.';
+      render();
+      beginPractice();
     });
+    finish.addEventListener('click',beginPractice);
     render();
   }
 </script>
@@ -341,6 +353,8 @@ const ports = [
   .kit button { min-height:44px; color:#173934; border:1px solid #7aa297; border-radius:.39rem; padding:.28rem .56rem; background:#edf7f2; font:700 .9em system-ui,sans-serif; }
   .kit button:not(:disabled) { cursor:pointer; }
   .kit button:focus-visible,.kit button[aria-pressed=true] { outline:3px solid #215977; outline-offset:2px; }
+  .kit button.kit-teacher-ready { display:none; }
+  :global(.lab-projection) .kit button.kit-teacher-ready { display:inline-block; }
   .kit button.kit-primary:not(:disabled) { background:#176452; color:#fff; }
   .kit button:disabled { opacity:.58; }
   .kit [hidden],.kit[hidden] { display:none !important; }

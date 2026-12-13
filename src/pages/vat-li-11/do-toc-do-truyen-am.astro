@@ -11,7 +11,7 @@ const book = 'https://cm.pek.edu.vn/uploads/pekedu-library/pdfs/bo-sgk-thong-nha
       <p class="sound-kicker">VẬT LÍ 11 · CHƯƠNG SÓNG · KẾT NỐI TRI THỨC</p>
       <h1>Đo tốc độ truyền âm</h1>
       <p>Khi loa vẫn phát cùng một nốt, vì sao kéo pít-tông lại làm âm lúc to, lúc nhỏ?</p>
-      <p><a href={book}>Bài 15 · SGK trang 58–59</a> · Dùng sau Bài 14: Sóng dừng</p>
+      <p><a href={book}>Bài 15 · SGK trang 58–59</a> · <a href={base + 'vat-li-11/phieu-do-toc-do-am/'}>Phiếu thực hành học sinh</a></p>
     </header>
     <section class="sound-challenge" data-sound-challenge aria-labelledby="sound-challenge-title" hidden>
       <div class="challenge-main">
@@ -24,10 +24,11 @@ const book = 'https://cm.pek.edu.vn/uploads/pekedu-library/pdfs/bo-sgk-thong-nha
           <legend>Sau khi âm nhỏ đi, nếu kéo tiếp thì sao?</legend>
           <label><input type="radio" name="sound-challenge-prediction" value="quiet"/> Âm sẽ nhỏ dần</label>
           <label><input type="radio" name="sound-challenge-prediction" value="loud"/> Âm sẽ to lên lần nữa</label>
+          <label>Lí do (ghi ngắn hoặc nói với lớp) <input type="text" maxlength="120" data-challenge-reason /></label>
         </fieldset>
         <div class="challenge-actions"><button type="button" data-challenge-next hidden disabled>Kéo tiếp để kiểm chứng</button><button type="button" class="challenge-reset" data-challenge-reset hidden>Thử lại</button></div>
         <p class="challenge-status" role="status" data-challenge-status>Sẵn sàng. Có thể quan sát thanh độ to thay cho nghe.</p>
-        <p class="challenge-after" data-challenge-after hidden><strong>Nhiệm vụ:</strong> Đánh dấu hai vị trí âm to nhất. Làm sao dùng khoảng cách giữa chúng để tính tốc độ âm? <a href="#sound-purpose">Vào bài thực hành ↓</a></p>
+        <p class="challenge-after" data-challenge-after hidden><strong>Nhiệm vụ:</strong> Đánh dấu hai vị trí âm to nhất. Làm sao dùng khoảng cách giữa chúng để tính tốc độ âm? <a href="#sound-purpose" data-challenge-continue>Vào bài thực hành ↓</a></p>
       </div>
       <figure class="challenge-instrument">
         <svg viewBox="0 0 240 200" aria-hidden="true">
@@ -54,8 +55,8 @@ const book = 'https://cm.pek.edu.vn/uploads/pekedu-library/pdfs/bo-sgk-thong-nha
       <p><strong>Ta đọc gì trên thước?</strong> Đọc hai chiều dài cột khí <strong>ℓ₁ và ℓ₂</strong>, cùng tính từ miệng ống phía loa (vạch 0) đến đáy pít-tông. Ta không đo trực tiếp tốc độ hay thời gian truyền âm.</p>
     </section>
     <SoundResonance />
-    <section class="sound-learning" aria-labelledby="sound-takeaways">
-      <h2 id="sound-takeaways">Sau thí nghiệm, em rút ra gì?</h2>
+    <details class="sound-learning" id="sound-takeaways">
+      <summary><strong>Bản đọc: Sau thí nghiệm, em rút ra gì?</strong></summary>
       <ol>
         <li><strong>Âm to lên do cộng hưởng, không phải do truyền nhanh hơn.</strong> Loa vẫn giữ nguyên tần số. Âm chỉ đặc biệt to ở những chiều dài mà cột khí dễ tạo sóng dừng.</li>
         <li><strong>Hai vị trí âm to nhất liên tiếp cách nhau nửa bước sóng.</strong> Đặt <strong>d = ℓ₂ − ℓ₁</strong>, ta có <strong>λ = 2d</strong>. Lấy hiệu còn giúp loại gần đúng phần hiệu chỉnh giống nhau ở miệng ống.</li>
@@ -63,14 +64,15 @@ const book = 'https://cm.pek.edu.vn/uploads/pekedu-library/pdfs/bo-sgk-thong-nha
       </ol>
       <p class="sound-key-question"><strong>Câu chốt:</strong> Vì sao phải chọn hai vị trí âm to nhất <em>liên tiếp</em>? Nếu bỏ qua một đỉnh, khoảng cách đo được sẽ lớn hơn nửa bước sóng và làm kết quả tốc độ bị cao.</p>
       <p class="sound-learning-note">Kết quả trên trang là số liệu mô phỏng; kết quả đo thật có thể khác do nhiệt độ và sai số đọc thước.</p>
-    </section>
+    </details>
     <details class="sound-teacher">
       <summary>Dành cho giáo viên · Kịch bản 12–15 phút và cách xử lí sai số</summary>
+      <p><a href={base + 'vat-li-11/phieu-do-toc-do-am/'}>Phiếu học sinh để in</a> · <a href={base + 'vat-li-11/dap-an-do-toc-do-am/'}>Đáp án và gợi ý chấm riêng</a></p>
       <ol>
-        <li><strong>2 phút:</strong> Nhận diện dụng cụ. Hỏi pít-tông thay đổi đại lượng nào và vì sao loa không di chuyển.</li>
-        <li><strong>3 phút:</strong> Lồng pít-tông, dựng ống, đặt loa và nối hai dây. Chỉ rõ dây cơ học và dây điện; máy phát vẫn tắt cho đến khi lắp xong.</li>
+        <li><strong>2 phút:</strong> Mở Chiếu lớp, dừng ở đỉnh âm đầu để lớp dự đoán và nêu lí do. Sau khi kéo tiếp, hỏi pít-tông thay đổi đại lượng nào.</li>
+        <li><strong>3 phút:</strong> Lồng pít-tông, dựng ống, đặt loa và nối hai dây. Chỉ rõ dây cơ học và dây điện; máy phát vẫn tắt cho đến khi lắp xong. Nếu tiết này chỉ luyện đo, dùng nút Dùng bộ đã lắp.</li>
         <li><strong>5–6 phút:</strong> Bật máy phát, một em kéo tay nắm xuống để pít-tông đi lên, một em mở Cận thước và đọc ở mép đỏ. Qua mỗi vùng âm to, tiến và lùi vài vạch để tìm đỉnh. Nhập hai số đọc vào Sổ đo và lặp ba lượt ở cùng tần số.</li>
-        <li><strong>2–4 phút:</strong> Mở Sổ đo, cho lớp tính trước khi bấm đối chiếu. Chốt cách đổi cm → m và vì sao không dùng riêng một chiều dài.</li>
+        <li><strong>2–4 phút:</strong> Mở Sổ đo, mời một em viện dẫn hai số trong một lượt và một em giải thích vì sao phải dùng hai đỉnh liên tiếp. Chỉ bấm đối chiếu sau khi lớp trả lời. Kết thúc bằng tình huống bỏ qua một đỉnh.</li>
       </ol>
       <p><strong>Nguyên lí:</strong> Đầu pít-tông kín, đầu cạnh loa hở. Hai cộng hưởng liên tiếp cách nhau nửa bước sóng. Hiệu chỉnh đầu hở dịch cả hai vị trí gần như cùng một lượng và triệt tiêu khi lấy hiệu.</p>
       <p><strong>Sai số trong mô hình:</strong> Mỗi Δl bằng độ lệch tuyệt đối trung bình của ba lượt cộng nửa vạch 1 mm của thước phóng đại (0,05 cm). Lấy Δd = Δl₁ + Δl₂ và Δv = v × (Δd/d + Δf/f), với Δf giả định là 1 Hz. Đây là quy ước xử lí của trạm, không phải thông số thiết bị thật.</p>
@@ -88,6 +90,8 @@ const book = 'https://cm.pek.edu.vn/uploads/pekedu-library/pdfs/bo-sgk-thong-nha
     const begin = q<HTMLButtonElement>('start'), next = q<HTMLButtonElement>('next'), reset = q<HTMLButtonElement>('reset');
     const guess = q<HTMLFieldSetElement>('guess'), listen = q<HTMLInputElement>('listen');
     const status = q('status'), after = q('after');
+    const reason = q<HTMLInputElement>('reason');
+    let running = false;
     const meter = q<HTMLMeterElement>('meter');
     const first = peakLengthCm(500,1), second = peakLengthCm(500,2);
     const pY = (cm: number) => 158 - 1.9 * cm;
@@ -118,13 +122,14 @@ const book = 'https://cm.pek.edu.vn/uploads/pekedu-library/pdfs/bo-sgk-thong-nha
       const volume = active ? relativeSound(500,cm) : 0;
       meter.value = volume;
       q('level-text').textContent = !active ? 'Chưa kéo' : volume >= .86 ? 'Rất to' : volume >= .35 ? 'Vừa' : 'Nhỏ';
-      if (audioCtx && gain) gain.gain.setTargetAtTime(active && listen.checked ? .035 * volume : 0, audioCtx.currentTime,.04);
+      if (audioCtx && gain) gain.gain.setTargetAtTime(active && listen.checked && !document.hidden ? .035 * volume : 0, audioCtx.currentTime,.04);
     }
     function silence() {
       if (audioCtx && gain) gain.gain.setTargetAtTime(0,audioCtx.currentTime,.05);
     }
     function play(from: number, to: number, steps: number[], done: () => void) {
       connectSound();
+      running = true;
       const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
       const start = performance.now();
       function tick(now: number) {
@@ -133,6 +138,7 @@ const book = 'https://cm.pek.edu.vn/uploads/pekedu-library/pdfs/bo-sgk-thong-nha
         paint(cm,true);
         if (phase < 1) frame=requestAnimationFrame(tick);
         else {
+          running = false;
           done();
           if (audioCtx && gain) gain.gain.setTargetAtTime(0,audioCtx.currentTime+.72,.08);
         }
@@ -163,13 +169,21 @@ const book = 'https://cm.pek.edu.vn/uploads/pekedu-library/pdfs/bo-sgk-thong-nha
         status.textContent='Âm vừa nhỏ xuống rồi lại to lên lần hai. Hai vạch cam đánh dấu hai vị trí.';
       });
     });
-    reset.addEventListener('click',()=>{
-      cancelAnimationFrame(frame); silence();
+    function resetChallenge(moveFocus: boolean) {
+      cancelAnimationFrame(frame); running=false; silence();
       begin.disabled=false; reset.hidden=true; next.hidden=true; next.disabled=true; guess.hidden=true;
-      guess.disabled=false; guess.querySelectorAll<HTMLInputElement>('input').forEach(i=>i.checked=false);
+      guess.disabled=false; guess.querySelectorAll<HTMLInputElement>('input[type=radio]').forEach(i=>i.checked=false);
+      reason.value='';
       listen.disabled=false; after.hidden=true; markers.forEach(mark=>mark.setAttribute('opacity','0'));
       paint(3,false); status.textContent='Sẵn sàng. Có thể quan sát thanh độ to thay cho nghe.';
-      begin.focus({preventScroll:true});
+      if (moveFocus) begin.focus({preventScroll:true});
+    }
+    reset.addEventListener('click',()=>resetChallenge(true));
+    root.addEventListener('lab-lead-active',event=>{
+      if (!(event as CustomEvent<{active:boolean}>).detail.active) {
+        if (running) resetChallenge(false);
+        else silence();
+      }
     });
     listen.addEventListener('change',()=>{ if(!listen.checked) silence(); });
     document.addEventListener('visibilitychange',()=>{ if(document.hidden) silence(); });
@@ -188,6 +202,8 @@ const book = 'https://cm.pek.edu.vn/uploads/pekedu-library/pdfs/bo-sgk-thong-nha
   .challenge-actions .challenge-reset { background:#f6fcf9; color:#21463d; }
   .challenge-main fieldset { min-inline-size:0; margin:.45rem 0; padding:.35rem; border:1px solid #94b6a9; border-radius:.4rem; }
   .challenge-main fieldset label { display:block; padding:.2rem; }
+  .challenge-main input[type=text] { display:block; box-sizing:border-box; width:100%; margin-top:.15rem; min-height:40px; border:1px solid #789e91; border-radius:.3rem; padding:.25rem .4rem; font:inherit; }
+  .sound-learning summary { cursor:pointer; }
   .challenge-status { color:#254c42; font-weight:650; }
   .challenge-after { background:#fffbeb; color:#4d3b19; border-left:4px solid #aa6327; padding:.45rem .5rem; }
   .challenge-instrument { margin:0; padding:.4rem; background:#fff; border:1px solid #bdd4cb; border-radius:.44rem; color:#244b41; text-align:center; }
