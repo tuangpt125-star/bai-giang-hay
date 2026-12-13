@@ -10,10 +10,25 @@ const book = 'https://cm.pek.edu.vn/uploads/pekedu-library/pdfs/bo-sgk-thong-nha
     <header>
       <p class="sound-kicker">VẬT LÍ 11 · CHƯƠNG SÓNG · KẾT NỐI TRI THỨC</p>
       <h1>Đo tốc độ truyền âm</h1>
-      <p>Giữ loa phát đều. Kéo pít-tông để âm to lên hai lần, rồi dùng khoảng cách giữa hai vị trí đó để tính tốc độ âm.</p>
+      <p>Khi loa vẫn phát cùng một nốt, vì sao kéo pít-tông lại làm âm lúc to, lúc nhỏ?</p>
       <p><a href={book}>Bài 15 · SGK trang 58–59</a> · Dùng sau Bài 14: Sóng dừng</p>
     </header>
+    <section class="sound-learning" aria-labelledby="sound-purpose">
+      <h2 id="sound-purpose">Mục đích thí nghiệm</h2>
+      <p><strong>Đo tốc độ truyền âm trong không khí mà không cần bấm giờ.</strong> Giữ tần số loa không đổi. Kéo pít-tông để thay đổi chiều dài cột khí và tìm hai vị trí liên tiếp mà âm nghe to nhất.</p>
+      <p><strong>Ta đọc gì trên thước?</strong> Đọc hai chiều dài cột khí <strong>ℓ₁ và ℓ₂</strong>, cùng tính từ miệng ống phía loa (vạch 0) đến đáy pít-tông. Ta không đo trực tiếp tốc độ hay thời gian truyền âm.</p>
+    </section>
     <SoundResonance />
+    <section class="sound-learning" aria-labelledby="sound-takeaways">
+      <h2 id="sound-takeaways">Sau thí nghiệm, em rút ra gì?</h2>
+      <ol>
+        <li><strong>Âm to lên do cộng hưởng, không phải do truyền nhanh hơn.</strong> Loa vẫn giữ nguyên tần số. Âm chỉ đặc biệt to ở những chiều dài mà cột khí dễ tạo sóng dừng.</li>
+        <li><strong>Hai vị trí âm to nhất liên tiếp cách nhau nửa bước sóng.</strong> Đặt <strong>d = ℓ₂ − ℓ₁</strong>, ta có <strong>λ = 2d</strong>. Lấy hiệu còn giúp loại gần đúng phần hiệu chỉnh giống nhau ở miệng ống.</li>
+        <li><strong>Từ bước sóng và tần số, suy ra tốc độ truyền âm.</strong> Đổi d sang mét rồi tính <strong>v = λf = 2df</strong>, cho kết quả bằng m/s. Dùng trung bình ba lượt đo để giảm ảnh hưởng của sai lệch khi đọc thước.</li>
+      </ol>
+      <p class="sound-key-question"><strong>Câu chốt:</strong> Vì sao phải chọn hai vị trí âm to nhất <em>liên tiếp</em>? Nếu bỏ qua một đỉnh, khoảng cách đo được sẽ lớn hơn nửa bước sóng và làm kết quả tốc độ bị cao.</p>
+      <p class="sound-learning-note">Kết quả trên trang là số liệu mô phỏng; kết quả đo thật có thể khác do nhiệt độ và sai số đọc thước.</p>
+    </section>
     <details class="sound-teacher">
       <summary>Dành cho giáo viên · Kịch bản 10–12 phút và cách xử lí sai số</summary>
       <ol>
@@ -31,6 +46,12 @@ const book = 'https://cm.pek.edu.vn/uploads/pekedu-library/pdfs/bo-sgk-thong-nha
 <style>
   .sound-page { max-width: 84rem; margin-inline:auto; }
   .sound-kicker { color:#166653; font-weight:800; font-size:.85rem; }
+  .sound-learning { border:1px solid #9abaae; border-inline-start:4px solid #24745e; border-radius:.6rem; padding:.7rem .9rem; margin-block:.8rem; background:#f5faf7; }
+  .sound-learning h2 { margin:.05rem 0 .45rem; font-size:clamp(1.28rem,2.5vw,1.9rem); }
+  .sound-learning p,.sound-learning ol { margin-block:.4rem; }
+  .sound-learning li + li { margin-top:.38rem; }
+  .sound-key-question { background:#e5f2ed; padding:.45rem .55rem; border-radius:.35rem; }
+  .sound-learning-note { color:#365750; font-size:.9em; }
   .sound-teacher { border:1px solid #a9bfb7; border-radius:.6rem; padding:.85rem; margin-top:1rem; background:#f5faf7; }
   .sound-teacher summary { font-weight:700; cursor:pointer; }
 </style>
