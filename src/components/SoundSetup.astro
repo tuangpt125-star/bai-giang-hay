@@ -109,10 +109,17 @@ const ports = [
             <button type="button" data-kit-pick={stage.key} aria-pressed="false">{stage.pick}</button></li>)}
           <li data-kit-task="cable"><strong>Nối 2 dây tín hiệu</strong>
             <p data-kit-wire-hint>Khi loa đã ở dưới ống, bấm hai cọc cùng màu, mỗi cọc thuộc một thiết bị.</p>
-            <div class="kit-wires-status"><span data-kit-wire-status="r">Đỏ: chưa nối</span><span data-kit-wire-status="b">Đen: chưa nối</span></div></li>
+            <div class="kit-wires-status"><span data-kit-wire-status="r">Đỏ: chưa nối</span><span data-kit-wire-status="b">Đen: chưa nối</span></div>
+            <details class="kit-port-alternatives" data-kit-port-list hidden>
+              <summary>Nếu khó bấm cọc trên hình</summary>
+              <div class="kit-port-buttons">
+                {ports.map(p => <button type="button" data-kit-port-alt={p.key} aria-pressed="false">{p.label}</button>)}
+              </div>
+            </details></li>
         </ol>
         <p class="kit-status" role="status" data-kit-status>Chọn pít-tông để bắt đầu.</p>
         <div class="kit-buttons">
+          <button type="button" data-kit-undo disabled title="Lùi một thao tác lắp hoặc nối dây">↶ Hoàn tác</button>
           <button type="button" data-kit-retry>Lắp lại</button>
           <button type="button" class="kit-primary" data-kit-finish disabled>Sang III. Tiến hành →</button>
         </div>
@@ -136,6 +143,7 @@ const ports = [
     const stage = root.querySelector<HTMLElement>('[data-kit-stage]')!;
     const status = root.querySelector<HTMLElement>('[data-kit-status]')!;
     const finish = root.querySelector<HTMLButtonElement>('[data-kit-finish]')!;
+    const undo = root.querySelector<HTMLButtonElement>('[data-kit-undo]')!;
     const boardHint = root.querySelector<HTMLElement>('[data-kit-board-hint]')!;
     const messages = [
       'Ống chưa có pít-tông. Chọn pít-tông rồi đặt vào đầu ống.',
@@ -147,10 +155,18 @@ const ports = [
     let held: Part | undefined;
     let start: Port | undefined;
     const wired = new Set<Color>();
+    const history: { physical: number; wires: Color[] }[] = [];
+    function remember() {
+      history.push({physical,wires:[...wired]});
+      if (history.length > 40) history.shift();
+    }
 
     const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-kit-pick]')];
     const targets = [...root.querySelectorAll<HTMLButtonElement>('[data-kit-target]')];
     const sockets = [...root.querySelectorAll<HTMLButtonElement>('[data-kit-port]')];
+    const fallbackSockets = [...root.querySelectorAll<HTMLButtonElement>('[data-kit-port-alt]')];
+    const portList = root.querySelector<HTMLDetailsElement>('[data-kit-port-list]')!;
+    const portKey = (socket: HTMLButtonElement) => (socket.dataset.kitPort ?? socket.dataset.kitPortAlt) as Port;
     const focusHeading = (view: HTMLElement) => {
       const heading = view.querySelector('h3')!;
       heading.focus({preventScroll:true});
@@ -179,11 +195,12 @@ const ports = [
         button.closest('li')!.toggleAttribute('data-completed',done);
       }
       for (const target of targets) target.hidden = held !== target.dataset.kitTarget;
-      for (const socket of sockets) {
-        const color = (socket.dataset.kitPort ?? '').endsWith('r') ? 'r' : 'b';
+      portList.hidden = physical < 3;
+      for (const socket of [...sockets,...fallbackSockets]) {
+        const color = portKey(socket).endsWith('r') ? 'r' : 'b';
         socket.hidden = physical < 3;
         socket.disabled = wired.has(color);
-        socket.setAttribute('aria-pressed',String(start === socket.dataset.kitPort));
+        socket.setAttribute('aria-pressed',String(start === portKey(socket)));
       }
       for (const color of ['r','b'] as const) {
         const pill = root.querySelector<HTMLElement>('[data-kit-wire-status=' + color + ']')!;
@@ -192,6 +209,7 @@ const ports = [
       }
       root.querySelector('[data-kit-task=cable]')!.toggleAttribute('data-completed',wired.size === 2);
       finish.disabled = physical !== 3 || wired.size !== 2;
+      undo.disabled = history.length === 0 && !held && !start;
     }
     function pick(part: Part, moveFocus: boolean) {
       if (order[physical] !== part) {
@@ -201,11 +219,13 @@ const ports = [
       held = part;
       status.textContent = 'Đã cầm dụng cụ. Bấm vị trí được đánh dấu trên bàn.';
       render();
-      if (moveFocus) targets.find(target => target.dataset.kitTarget === part)?.focus({preventScroll:true});
+      const target = targets.find(target => target.dataset.kitTarget === part);
+      if (moveFocus) target?.focus({preventScroll:true});
       return true;
     }
     function place(part: Part, moveFocus: boolean) {
       if (held !== part || order[physical] !== part) return;
+      remember();
       held = undefined;
       physical++;
       status.textContent = messages[physical];
@@ -228,6 +248,7 @@ const ports = [
         render();
         return;
       }
+      remember();
       wired.add(color);
       start = undefined;
       status.textContent = wired.size === 2 ? 'Nối đúng cả hai dây. Có thể chuyển sang phần III.' : 'Đã nối một dây. Nối nốt dây còn lại.';
@@ -235,7 +256,10 @@ const ports = [
       if (moveFocus) (!finish.disabled ? finish : sockets.find(a => !a.disabled))?.focus({preventScroll:true});
     }
     for (const button of buttons) {
-      button.addEventListener('click', event => pick(button.dataset.kitPick as Part, !event.detail));
+      button.addEventListener('click', event => {
+        const part = button.dataset.kitPick as Part;
+        if (pick(part,!event.detail)) targets.find(target => target.dataset.kitTarget === part)?.scrollIntoView({block:'nearest'});
+      });
       button.draggable = true;
       button.addEventListener('dragstart', event => {
         if (!pick(button.dataset.kitPick as Part,false)) { event.preventDefault(); return; }
@@ -247,10 +271,27 @@ const ports = [
       target.addEventListener('dragover', event => { if (held === target.dataset.kitTarget) event.preventDefault(); });
       target.addEventListener('drop', event => { event.preventDefault(); place(target.dataset.kitTarget as Part,false); });
     }
-    for (const socket of sockets) socket.addEventListener('click', event => wire(socket.dataset.kitPort as Port,!event.detail));
+    for (const socket of [...sockets,...fallbackSockets]) socket.addEventListener('click', event => wire(portKey(socket),!event.detail && socket.dataset.kitPort !== undefined));
     root.querySelector('[data-kit-go]')!.addEventListener('click',()=>view('build'));
     root.querySelector('[data-kit-back]')!.addEventListener('click',()=>view('gear'));
+    undo.addEventListener('click', () => {
+      if (held || start) {
+        held = undefined;
+        start = undefined;
+        status.textContent = 'Đã bỏ chọn dụng cụ hoặc cọc dây.';
+      } else {
+        const previous = history.pop();
+        if (!previous) return;
+        physical = previous.physical;
+        wired.clear();
+        previous.wires.forEach(color => wired.add(color));
+        status.textContent = 'Đã lùi một thao tác. ' + messages[physical];
+      }
+      render();
+      if (undo.disabled) (buttons[physical] ?? sockets.find(button => !button.disabled))?.focus({preventScroll:true});
+    });
     root.querySelector('[data-kit-retry]')!.addEventListener('click',() => {
+      if (physical || wired.size) remember();
       physical = 0; held = undefined; start = undefined; wired.clear();
       status.textContent = 'Đã tháo bộ dụng cụ. Chọn pít-tông để lắp lại.';
       render();
@@ -341,6 +382,9 @@ const ports = [
   .kit-wires-status,.kit-buttons { display:flex; flex-wrap:wrap; gap:.35rem; }
   .kit-wires-status span { padding:.2rem .3rem; border-radius:.3rem; background:#e8f1ed; font-size:.82em; }
   .kit-wires-status span[data-completed] { background:#c8ebda; }
+  .kit-port-alternatives { margin-top:.35rem; }
+  .kit-port-alternatives summary { cursor:pointer; }
+  .kit-port-buttons { margin-top:.25rem; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.25rem; }
   :global(.lesson-text) .kit-status { background:#ecf6f2; border-left:3px solid #22715d; padding:.26rem .42rem; margin:.4rem 0; font-size:.88em; }
   @media (max-width: 850px) { .kit-build-grid { grid-template-columns:minmax(0,1fr); } }
   @media (max-width: 580px) {
