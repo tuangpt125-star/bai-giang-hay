@@ -125,3 +125,42 @@ test('Bộ in chỉ hiện trạm đã chọn và không trộn đáp án vào p
   await expect(page.locator('[data-packet-page]:visible')).toHaveCount(1);
   await expect(page.locator('.packet-controls')).toBeHidden();
 });
+
+for (const size of [{ width: 1280, height: 720 }, { width: 1024, height: 768 }]) {
+  test(`pH: màn so màu lọt màn chiếu ${size.width}×${size.height}`, async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'projector-4x3', 'Kiểm tra hai tỉ lệ máy chiếu trên Chromium.');
+    await page.setViewportSize(size);
+    await prepare(page, 'thu-ph');
+    await page.locator('[data-ph-sample]').selectOption('bicarbonate');
+    await closeup(page);
+    await page.locator('[data-ph-source=cup]').click();
+    await page.locator('[data-ph-target=cup]').click();
+    await page.locator('[data-ph-source=card]').click();
+    await page.locator('[data-ph-target=card]').click();
+
+    const tray = page.locator('[data-ph-read]');
+    const strip = tray.locator('.ph-comparison-strip');
+    const select = page.locator('[data-ph-group]');
+    const submit = tray.getByRole('button', { name: 'Ghi vào sổ đo' });
+    await expect(page.locator('[data-ph-stage]')).toBeHidden();
+    await expect(tray.locator('[data-ph-color]')).toBeHidden();
+    await expect(strip).toBeInViewport({ ratio: 1 });
+    await expect(tray.locator('.ph-reference')).toBeInViewport({ ratio: 1 });
+    await expect(select).toBeInViewport({ ratio: 1 });
+    await expect(submit).toBeInViewport({ ratio: 1 });
+    expect(await page.locator('[data-lab-projection-shell]').evaluate((el) => el.scrollTop)).toBe(0);
+    await tray.getByText('Hỗ trợ đọc màu').click();
+    await expect(tray.locator('[data-ph-color]')).toHaveText('Xanh lục lam');
+    await tray.getByText('Hỗ trợ đọc màu').click();
+
+    await tray.locator('input[value="7"]').check();
+    await select.selectOption('Trung tính');
+    await submit.click();
+    await expect(page.locator('[data-ph-status]')).toContainText('Màu chưa khớp');
+    await tray.locator('input[value="8"]').check();
+    await select.selectOption('Base');
+    await submit.click();
+    await page.getByRole('button', { name: 'Sổ đo', exact: true }).click();
+    await expect(page.locator('[data-lab-observed]')).toHaveText(/Dung dịch baking soda\s*8\s*Base/);
+  });
+}
