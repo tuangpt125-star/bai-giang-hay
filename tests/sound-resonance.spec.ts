@@ -179,3 +179,51 @@ test('kéo dây xuống, pít-tông đi lên và chỉ ghi khi nhập đúng mé
   await page.locator('[data-sound-record]').click();
   await expect(page.locator('[data-sound-record]')).toContainText('thứ hai');
 });
+
+test('hoàn tác trả lại từng thao tác lắp, nối dây, chỉnh và ghi số', async ({ page }, info) => {
+  test.skip(info.project.name !== 'projector-4x3', 'Chuỗi hoàn tác trên màn chiếu.');
+  await page.addInitScript(() => { Element.prototype.requestFullscreen = () => Promise.reject(Error('Dialog fallback')); });
+  await page.goto(route);
+  await page.locator('[data-lab-project]').click();
+  await page.locator('[data-kit-go]').click();
+  const kitUndo = page.locator('[data-kit-undo]');
+  const stage = page.locator('[data-kit-stage]');
+  await expect(kitUndo).toBeDisabled();
+  await page.locator('[data-kit-pick=insert]').click();
+  await page.locator('[data-kit-target=insert]').click();
+  await expect(stage).toHaveAttribute('data-inserted','');
+  await kitUndo.click();
+  await expect(stage).not.toHaveAttribute('data-inserted','');
+
+  for (const action of ['insert','mount','place']) {
+    await page.locator('[data-kit-pick=' + action + ']').click();
+    await page.locator('[data-kit-target=' + action + ']').click();
+  }
+  await page.locator('[data-kit-port-list] summary').click();
+  for (const port of ['gen-r','sp-r','gen-b','sp-b']) await page.locator('[data-kit-port-alt=' + port + ']').click();
+  await expect(page.locator('[data-kit-finish]')).toBeEnabled();
+  await kitUndo.click();
+  await expect(stage).toHaveAttribute('data-red-wired','');
+  await expect(stage).not.toHaveAttribute('data-black-wired','');
+  await expect(page.locator('[data-kit-finish]')).toBeDisabled();
+  for (const port of ['gen-b','sp-b']) await page.locator('[data-kit-port-alt=' + port + ']').click();
+  await page.locator('[data-kit-finish]').click();
+
+  const slider = page.locator('[data-sound-length]');
+  const undo = page.locator('[data-sound-practice] [data-sound-undo]');
+  await page.locator('[data-sound-step-cm="1"]').click();
+  await expect(slider).toHaveValue('4');
+  await undo.click();
+  await expect(slider).toHaveValue('3');
+
+  await page.locator('[data-sound-power]').click();
+  await page.locator('.sound-motion-alt summary').click();
+  await slider.fill('16.0');
+  const field = page.locator('[data-sound-user-reading]');
+  await field.fill('16,0');
+  await field.press('Enter');
+  await expect(page.locator('[data-sound-record]')).toContainText('thứ hai');
+  await undo.click();
+  await expect(page.locator('[data-sound-record]')).toContainText('thứ nhất');
+  await expect(field).toHaveValue('16,0');
+});

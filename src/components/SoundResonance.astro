@@ -107,6 +107,12 @@ const questions = [
           <span data-sound-frequency-text>Giữ 500 Hz</span>
         </div>
         <label class="sound-listen"><input type="checkbox" data-sound-listen /> Nghe âm mô phỏng (không bắt buộc)</label>
+        <div class="sound-easy-controls" aria-label="Điều khiển nhanh">
+          <button type="button" data-sound-step-cm="1">↑ Nâng 1 cm</button>
+          <button type="button" data-sound-step-cm="-1">↓ Hạ 1 cm</button>
+          <button type="button" data-sound-undo disabled title="Lùi một lần kéo, chỉnh hoặc ghi số đo">↶ Hoàn tác</button>
+        </div>
+        <p class="sound-drag-hint">Giữ và kéo ô <strong>Kéo dây</strong> trên bàn, hoặc bấm Nâng/Hạ.</p>
         <div class="sound-reading-tools">
           <button type="button" data-sound-ruler-toggle aria-expanded="false" aria-controls="sound-ruler-zoom">Cận thước · vạch 1 mm</button>
           <label for="sound-user-reading">Số đọc (cm)</label>
@@ -122,7 +128,10 @@ const questions = [
             <rect x="88" y="59" width="45" height="18" rx="3" fill="#9daea8" stroke="#355655"/>
             <path d="M47 77h87" stroke="#a13b21" stroke-width="2.6"/>
           </svg>
-          <figcaption>Đọc tại vạch ngang màu đỏ. Vạch nhỏ chia 0,1 cm. Dùng phím mũi tên trên tay nắm để dịch từng vạch.</figcaption>
+          <figcaption>Đọc tại vạch đỏ, mỗi vạch nhỏ là 0,1 cm.
+            <span class="sound-fine-controls"><button type="button" data-sound-step-cm="0.1">↑ Nâng 1 mm</button>
+            <button type="button" data-sound-step-cm="-0.1">↓ Hạ 1 mm</button></span>
+          </figcaption>
         </figure>
         <details class="sound-motion-alt">
           <summary>Điều khiển thay thế · thanh trượt và số đọc hỗ trợ</summary>
@@ -174,7 +183,8 @@ const questions = [
         <tbody data-sound-rows></tbody>
       </table>
       <p>Tự tính d = ℓ̄₂ − ℓ̄₁, λ = 2d và v = λf. Đổi chiều dài sang mét trước khi tính v.</p>
-      <div class="sound-controls-row"><button type="button" data-sound-reveal aria-expanded="false" aria-controls="sound-result" disabled>Đối chiếu kết quả</button><button type="button" data-sound-export disabled>Tải CSV</button></div>
+      <div class="sound-controls-row"><button type="button" data-sound-reveal aria-expanded="false" aria-controls="sound-result" disabled>Đối chiếu kết quả</button><button type="button" data-sound-export disabled>Tải CSV</button><button type="button" data-sound-undo disabled title="Lùi một lần kéo, chỉnh hoặc ghi số đo">↶ Hoàn tác</button></div>
+      <p class="sound-notebook-notice" data-sound-notebook-notice role="status"></p>
       <details class="sound-reset" data-sound-reset-panel hidden>
         <summary>Bắt đầu lại ở tần số này</summary>
         <p>Thao tác này xóa số đo và đường dò của tần số đang chọn.</p>
@@ -240,7 +250,7 @@ const questions = [
       zoomMarks.append(line, text);
       return {line,text};
     });
-    let pullDrag: { id:number; y:number; cm:number } | undefined;
+    let pullDrag: { id:number; y:number; cm:number; unitsPerPixel:number; saved:boolean } | undefined;
     const practice = q('practice');
     const notebook = root.querySelector<HTMLElement>('#sound-project-notebook')!;
     const notebookTab = root.querySelector<HTMLButtonElement>('[data-lab-project-notebook]')!;
@@ -275,12 +285,43 @@ const questions = [
     let volume: GainNode | undefined;
     let oscillator: OscillatorNode | undefined;
     let lastInput = Number(input.value);
-    const perFrequency = new Map<number, { l1?: number; trials: Reading[]; trace: Map<number, number>; show: boolean }>();
+    type Run = { l1?: number; trials: Reading[]; trace: Map<number, number>; show: boolean };
+    const perFrequency = new Map<number, Run>();
+    const undoButtons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-sound-undo]'));
+    const history: { frequency: number; cm: number; run: Run; entry: string; action: string }[] = [];
     const state = () => {
       const f = Number(frequency.value);
       if (!perFrequency.has(f)) perFrequency.set(f, { trials: [], trace: new Map(), show: false });
       return perFrequency.get(f)!;
     };
+    function syncUndo() {
+      for (const button of undoButtons) button.disabled = !history.length;
+    }
+    function remember(action: string, cm = Number(input.value)) {
+      const run = state();
+      history.push({action, cm, frequency:Number(frequency.value), entry:reading.value,
+        run:{...run,trials:run.trials.map(trial=>({...trial})),trace:new Map(run.trace)}});
+      if (history.length > 40) history.shift();
+      syncUndo();
+      q('notebook-notice').textContent = '';
+    }
+    function undo() {
+      if (demoRunning) return;
+      const previous = history.pop();
+      if (!previous) return;
+      frequency.value = String(previous.frequency);
+      perFrequency.set(previous.frequency,previous.run);
+      move(previous.cm,false);
+      reading.value = previous.entry;
+      renderLog();
+      syncUndo();
+      const message = 'Đã hoàn tác ' + previous.action + '.';
+      status.textContent = message;
+      if (root.querySelector<HTMLDialogElement>('[data-lab-projection]')?.dataset.view === 'notebook') {
+        q('notebook-notice').textContent = message;
+      }
+    }
+    for (const button of undoButtons) button.addEventListener('click', undo);
     const fmt = (n: number, digits = 1) => n.toLocaleString('vi-VN', { minimumFractionDigits: digits, maximumFractionDigits: digits });
     const set = (el: Element, attrs: Record<string, string | number>) => { for (const [key,value] of Object.entries(attrs)) el.setAttribute(key,String(value)); };
     const graphX = (cm: number) => 36 + 302 * cm / MAX_CM;
@@ -544,21 +585,37 @@ const questions = [
         title.focus();
       }
     });
-    zoomButton.addEventListener('click', () => {
-      zoom.hidden = !zoom.hidden;
-      zoomButton.setAttribute('aria-expanded',String(!zoom.hidden));
-      if (!zoom.hidden) drawRuler(Number(input.value));
-    });
+    function showZoom(open: boolean) {
+      zoom.hidden = !open;
+      zoomButton.setAttribute('aria-expanded',String(open));
+      if (open) drawRuler(Number(input.value));
+    }
+    zoomButton.addEventListener('click', () => showZoom(zoom.hidden));
+    function jog(delta: number) {
+      const current = Number(input.value);
+      const next = Math.min(MAX_CM,Math.max(MIN_CM,current+delta));
+      if (Math.abs(next-current) < .04) return;
+      remember('chỉnh vị trí pít-tông',current);
+      move(next);
+    }
+    root.querySelectorAll<HTMLButtonElement>('[data-sound-step-cm]').forEach(button =>
+      button.addEventListener('click',()=>jog(Number(button.dataset.soundStepCm))));
     pull.addEventListener('pointerdown',event=>{
       if (event.button !== 0 || pullDrag || demoRunning) return;
-      pullDrag = {id:event.pointerId,y:event.clientY,cm:Number(input.value)};
+      const height = q('scene').getBoundingClientRect().height;
+      if (height <= 0) return;
+      pullDrag = {id:event.pointerId,y:event.clientY,cm:Number(input.value),unitsPerPixel:360 * MAX_CM / (height * 258),saved:false};
       pull.setPointerCapture(event.pointerId);
       pull.toggleAttribute('data-pulling',true);
     });
     pull.addEventListener('pointermove',event=>{
       if (pullDrag?.id !== event.pointerId) return;
-      const height = q('scene').getBoundingClientRect().height;
-      if (height > 0) move(pullDrag.cm + (event.clientY - pullDrag.y) * 360 * MAX_CM / (height * 258));
+      const next = Math.min(MAX_CM,Math.max(MIN_CM,pullDrag.cm + (event.clientY - pullDrag.y) * pullDrag.unitsPerPixel));
+      if (!pullDrag.saved && Math.abs(next-pullDrag.cm) >= .05) {
+        remember('kéo dây',pullDrag.cm);
+        pullDrag.saved = true;
+      }
+      if (pullDrag.saved) move(next);
     });
     function releasePull(event: PointerEvent) {
       if (pullDrag?.id !== event.pointerId) return;
@@ -569,25 +626,46 @@ const questions = [
     pull.addEventListener('keydown',event=>{
       if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
       event.preventDefault();
-      move(Number(input.value) + (event.key === 'ArrowDown' ? 1 : -1) * (event.shiftKey ? 1 : .1));
+      jog((event.key === 'ArrowDown' ? 1 : -1) * (event.shiftKey ? 1 : .1));
     });
     input.addEventListener('focus', () => { lastInput = Number(input.value); });
-    input.addEventListener('input', () => { draw(lastInput); lastInput = Number(input.value); });
-    root.querySelectorAll<HTMLButtonElement>('[data-sound-nudge]').forEach(button => button.addEventListener('click', () => move(Number(input.value) + Number(button.dataset.soundNudge) / 10)));
+    let sliderPointer = false, sliderSaved = false;
+    input.addEventListener('pointerdown', () => { sliderPointer = true; sliderSaved = false; });
+    function endSlider() { sliderPointer = false; sliderSaved = false; }
+    window.addEventListener('pointerup', endSlider);
+    window.addEventListener('pointercancel', endSlider);
+    input.addEventListener('input', () => {
+      if ((!sliderPointer || !sliderSaved) && Number(input.value) !== lastInput) {
+        remember('chỉnh thanh trượt',lastInput);
+        sliderSaved = sliderPointer;
+      }
+      draw(lastInput);
+      lastInput = Number(input.value);
+    });
+    root.querySelectorAll<HTMLButtonElement>('[data-sound-nudge]').forEach(button => button.addEventListener('click', () => jog(Number(button.dataset.soundNudge) / 10)));
+    let tubeSaved = false;
     function readPointer(event: PointerEvent) {
       const dims = q('scene').getBoundingClientRect();
       const y = 360 * (event.clientY - dims.top) / dims.height;
-      move(MAX_CM * ((300-y) / 258));
+      const next = Math.min(MAX_CM,Math.max(MIN_CM,MAX_CM*((300-y)/258)));
+      if (!tubeSaved && Math.abs(next - Number(input.value)) >= .05) {
+        remember('dịch pít-tông');
+        tubeSaved = true;
+      }
+      if (tubeSaved) move(next);
     }
     pointer.addEventListener('pointerdown', (event) => {
       if (event.button !== 0 || index !== undefined) return;
       index = event.pointerId;
+      tubeSaved = false;
       pointer.setPointerCapture(index);
       readPointer(event);
     });
     pointer.addEventListener('pointermove', (event) => { if (index === event.pointerId) readPointer(event); });
     for (const name of ['pointerup','pointercancel','lostpointercapture']) pointer.addEventListener(name, () => { index = undefined; });
     frequency.addEventListener('change', () => {
+      history.length = 0;
+      syncUndo();
       reading.value = '';
       q<HTMLDetailsElement>('reset-panel').open = false;
       move(3,false); renderLog();
@@ -606,15 +684,18 @@ const questions = [
       const entry = reading.value.trim().replace(',','.');
       if (!/^[0-9]{1,2}([.][0-9])?$/.test(entry)) {
         status.textContent = 'Nhập số em đọc trên thước (cm, tối đa một chữ số thập phân), rồi bấm Ghi.';
+        showZoom(true);
         reading.focus();
         return;
       }
       const measured = Number(entry);
       if (measured < MIN_CM || measured > MAX_CM || Math.abs(measured - cm) > .100001) {
         status.textContent = 'Số đọc chưa khớp vị trí mép đỏ. Mở Cận thước và đọc lại; mỗi vạch nhỏ là 0,1 cm.';
+        showZoom(true);
         reading.focus();
         return;
       }
+      remember('ghi số đo');
       reading.value = '';
       if (run.l1 === undefined) {
         run.l1 = measured;
@@ -628,8 +709,15 @@ const questions = [
       draw();
       renderLog();
     });
+    reading.addEventListener('keydown', event => {
+      if (event.key === 'Enter' && !record.disabled) {
+        event.preventDefault();
+        record.click();
+      }
+    });
     reveal.addEventListener('click', () => { state().show = !state().show; renderLog(); });
     q('reset').addEventListener('click', () => {
+      remember('xóa số đo');
       perFrequency.delete(Number(frequency.value));
       reading.value = '';
       q<HTMLDetailsElement>('reset-panel').open = false;
@@ -668,7 +756,7 @@ const questions = [
   .sound-steps li[aria-current=step] { background:#d9efe5; border-color:#24745e; font-weight:750; }
   .sound-steps b { color:#115e4c; margin-right:.25rem; }
   .sound-marker-label { fill:#8a430f; stroke:#fff8e9; stroke-width:3.2px; paint-order:stroke; font:750 17px system-ui,sans-serif; }
-  .sound-lab[data-sound-demo-active] :is(.sound-start,.sound-listen,.sound-motion-alt,.sound-reading-tools,.sound-ruler-zoom,.sound-record-row,.sound-status,.sound-more,.sound-pull-grip,.sound-device-power,.sound-device-knob) { display:none; }
+  .sound-lab[data-sound-demo-active] :is(.sound-start,.sound-listen,.sound-easy-controls,.sound-drag-hint,.sound-motion-alt,.sound-reading-tools,.sound-ruler-zoom,.sound-record-row,.sound-status,.sound-more,.sound-pull-grip,.sound-device-power,.sound-device-knob) { display:none; }
   .sound-start { align-items:center; }
   .sound-start span { font-size:.86em; color:#365750; }
   .sound-record-row { margin-top:.48rem; }
@@ -725,15 +813,20 @@ const questions = [
   .sound-stage button.sound-device-power { top:86%; left:8.4%; }
   .sound-stage button.sound-device-power[aria-pressed=true] { background:#14684f; }
   .sound-stage button.sound-device-knob { top:77.5%; left:30.5%; border-radius:50%; }
-  .sound-stage button.sound-pull-grip { position:absolute; z-index:2; touch-action:none; left:66.8%; transform:translate(-50%,-50%); height:44px; width:44px; padding:0; line-height:1.15; font:750 clamp(.68rem,1.15vw,.89rem) system-ui,sans-serif; border:1px dashed #c8e7df; border-radius:.4rem; background:#f5fcf127; color:#1d4844; cursor:ns-resize; }
+  .sound-stage button.sound-pull-grip { position:absolute; z-index:2; touch-action:none; left:66.8%; transform:translate(-50%,-50%); height:54px; width:54px; padding:0; line-height:1.15; font:750 clamp(.68rem,1.15vw,.89rem) system-ui,sans-serif; border:1px dashed #c8e7df; border-radius:.4rem; background:#f5fcf127; color:#1d4844; cursor:ns-resize; }
   .sound-stage button.sound-pull-grip span { position:absolute; left:calc(100% + .12rem); top:50%; transform:translateY(-50%); white-space:nowrap; border-radius:.25rem; border:1px solid #719b90; background:#f5fcf1ed; padding:.22rem .27rem; }
   .sound-stage button.sound-pull-grip[data-pulling] { cursor:grabbing; background:#b3ebd747; }
   :global(.lesson-text) .sound-amplitude-hint { margin:.27rem 0; font-size:.84em; }
   :global(.lab-projection[data-view=closeup]) .sound-guide { display:none; }
   .sound-stage button.sound-pull-grip:focus-visible { outline:3px solid #265f8d; outline-offset:2px; }
-  .sound-reading-tools { display:flex; gap:.28rem .45rem; align-items:center; flex-wrap:wrap; }
-  .sound-reading-tools label { font-weight:700; font-size:.89em; }
-  .sound-reading-tools input { width:10rem; max-width:100%; min-height:40px; border:1px solid #8caaa0; border-radius:.34rem; padding:.2rem .4rem; font:inherit; }
+  .sound-easy-controls,.sound-fine-controls { display:flex; gap:.35rem; flex-wrap:wrap; align-items:center; }
+  .sound-fine-controls { margin-top:.22rem; }
+  :global(.lesson-text) .sound-drag-hint { margin:.26rem 0 .38rem; font-size:.82em; color:#34554c; }
+  .sound-notebook-notice:empty { display:none; }
+  .sound-reading-tools { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(5.5rem,.9fr); gap:.12rem .55rem; align-items:center; }
+  .sound-reading-tools button { grid-row:1/3; grid-column:1; justify-self:start; }
+  .sound-reading-tools label { grid-column:2; font-weight:700; font-size:.78em; }
+  .sound-reading-tools input { grid-column:2; box-sizing:border-box; width:100%; min-width:0; min-height:40px; border:1px solid #8caaa0; border-radius:.34rem; padding:.2rem .4rem; font:inherit; }
   :global(.lesson-text) .sound-ruler-zoom { margin:.3rem 0; padding:.28rem; border:1px solid #b4cbbf; border-radius:.4rem; background:#f7fbf8; }
   .sound-ruler-zoom:not([hidden]) { display:flex; gap:.55rem; align-items:center; }
   .sound-ruler-zoom svg { width:clamp(80px,15dvh,136px); height:auto; flex:none; }
