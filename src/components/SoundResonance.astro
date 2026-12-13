@@ -3,6 +3,7 @@ import LabPresentation from './LabPresentation.astro';
 import SoundSetup from './SoundSetup.astro';
 import { MIN_CM, MAX_CM, F_ERROR_HZ } from '../science/sound-resonance';
 const backdrop = import.meta.env.BASE_URL + 'images/ban-thi-nghiem-nen.webp';
+const photo = (part: string) => import.meta.env.BASE_URL + 'images/sound-bench/' + part + '.webp';
 const questions = [
   'Giữ tần số 500 Hz. Khi kéo pít-tông ra xa loa, độ to của âm có tăng đều không?',
   'Tìm hai vị trí liên tiếp mà âm to nhất. Đọc vạch ở mặt dưới pít-tông: ℓ₁ và ℓ₂ là bao nhiêu?',
@@ -41,7 +42,6 @@ const questions = [
           <defs>
             <linearGradient id="snd-glass"><stop stop-color="#adc6c1" stop-opacity=".9"/><stop offset=".17" stop-color="#edfdf5" stop-opacity=".66"/><stop offset=".52" stop-color="#eaf4eb" stop-opacity=".15"/><stop offset=".86" stop-color="#ebfff3" stop-opacity=".53"/><stop offset="1" stop-color="#517170" stop-opacity=".86"/></linearGradient>
             <linearGradient id="snd-metal"><stop stop-color="#263e3d"/><stop offset=".45" stop-color="#dce4df"/><stop offset="1" stop-color="#50605d"/></linearGradient>
-            <linearGradient id="snd-device" x2=".45" y2="1"><stop stop-color="#354b50"/><stop offset="1" stop-color="#17282f"/></linearGradient>
             <filter id="snd-shadow"><feGaussianBlur stdDeviation="5"/></filter>
           </defs>
           <image href={backdrop} width="550" height="360" preserveAspectRatio="xMidYMid slice"/>
@@ -50,13 +50,18 @@ const questions = [
           <path d="M320 329 H438 L458 315 H345Z" fill="#465450"/><path d="M320 328H438v10H320z" fill="#253837"/>
           <rect x="394" y="20" width="11" height="300" rx="4" fill="url(#snd-metal)"/>
           <path d="M345 73h58v12h-58zm0 196h58v12h-58z" fill="#33494a"/>
-          <path d="M351 25v295" stroke="#444d49" stroke-width="2"/>
-          <circle cx="351" cy="22" r="10" fill="url(#snd-metal)" stroke="#384c4a"/><circle cx="351" cy="22" r="3" fill="#213535"/>
+          <path d="M353 26h48" stroke="#354d4d" stroke-width="6"/>
+          <path d="M353 26h48" stroke="#adbfbc" stroke-width="1.3"/>
+          <image href={photo('wheel')} x="337" y="10" width="30" height="30" preserveAspectRatio="xMidYMid meet" data-sound-wheel />
           <rect x="292" y="38" width="57" height="270" rx="5" fill="url(#snd-glass)" stroke="#426562" stroke-width="1.5"/>
           <line x1="302" y1="42" x2="302" y2="302" stroke="#f7fffb" stroke-opacity=".76" stroke-width="2"/>
           <rect x="298" y="298" width="44" height="4" fill="#28534a" opacity=".65"/>
           <rect data-sound-column x="299" y="290" width="43" height="10" fill="#42bdb0" opacity=".32"/>
-          <line data-sound-cord x1="323" x2="323" y1="36" y2="288" stroke="#3d4b44" stroke-width="1.4"/>
+          <path data-sound-cord d="" stroke="#34413d" stroke-width="2.25" stroke-linecap="round" fill="none"/>
+          <path data-sound-cord-light d="" stroke="#cbd3bf" stroke-width=".75" stroke-linecap="round" fill="none"/>
+          <g data-sound-handle>
+            <image href={photo('handle')} x="356" y="0" width="23" height="38"/>
+          </g>
           <path data-sound-bracket d="" stroke="#037c70" stroke-width="3" fill="none"/>
           <text data-sound-column-label x="367" y="264" class="sound-svg-label">ℓ</text>
           <path data-sound-wave d="" stroke="#fff4d2" stroke-width="3" fill="none" opacity="0"/>
@@ -78,22 +83,22 @@ const questions = [
           <text x="220" text-anchor="end" class="sound-marker-label" data-sound-marker-b-label opacity="0">ℓ₂</text>
             <text x="254" y="26" text-anchor="end">cm</text>
           </g>
-          <path d="M184 283c43 5 34 42 101 43" fill="none" stroke="#303c39" stroke-width="4"/>
-          <rect x="280" y="310" width="83" height="27" rx="6" fill="#26383e" stroke="#17272f"/>
-          <ellipse cx="321" cy="312" rx="37" ry="7" fill="#536769" stroke="#17272f"/>
-          <ellipse cx="321" cy="312" rx="22" ry="3.6" fill="#223537"/>
-          <text x="370" y="331" class="sound-svg-label">LOA</text>
-          <rect x="26" y="233" width="162" height="95" rx="8" fill="url(#snd-device)" stroke="#11292d" stroke-width="2"/>
-          <text x="39" y="252" fill="#e2f3ed" font-size="11" font-weight="700">MÁY PHÁT TẦN SỐ</text>
-          <rect x="37" y="261" width="81" height="38" rx="3" fill="#071a18"/>
-          <text x="46" y="286" data-sound-digits fill="#86fad5" font-size="19" font-weight="750">— Hz</text>
-          <circle cx="149" cy="281" r="17" fill="url(#snd-metal)"/><path d="M149 269v10" stroke="#15252b" stroke-width="2"/>
-          <circle cx="43" cy="313" r="3.7" fill="#b3bab4" data-sound-pilot/>
+          <path d="M153 309c31 38 85 47 162 22" fill="none" stroke="#b3402d" stroke-width="3.8" stroke-linecap="round"/>
+          <path d="M174 309c26 30 78 55 156 22" fill="none" stroke="#1a272c" stroke-width="3.8" stroke-linecap="round"/>
+          <image href={photo('speaker')} x="275" y="301" width="92" height="38" preserveAspectRatio="none"/>
+          <text x="371" y="333" class="sound-svg-label">LOA</text>
+          <image href={photo('generator')} x="38" y="225" width="155" height="100" preserveAspectRatio="none"/>
+          <text x="89" y="287" text-anchor="middle" data-sound-digits fill="#08383c" font-size="16" font-weight="800">— Hz</text>
+          <circle cx="45" cy="310" r="3.3" fill="#96aaa3" data-sound-pilot stroke="#233733"/>
+          <text x="54" y="218" class="sound-svg-label">MÁY PHÁT</text>
           <path d="M344 310q11-15 21 0m-13 1q6-9 11-1" fill="none" stroke="#207367" stroke-width="2" data-sound-ripples opacity="0"/>
         </svg>
-        <div class="sound-tube-pointer" data-sound-pointer aria-hidden="true" title="Kéo pít-tông trực tiếp trên ống"></div>
+        <div class="sound-tube-pointer" data-sound-pointer aria-hidden="true" title="Đưa pít-tông đến vị trí trên ống (cách nhanh)"></div>
+        <button type="button" class="sound-device-power" data-sound-device-power aria-label="Công tắc nguồn trên máy phát" aria-pressed="false">Nguồn</button>
+        <button type="button" class="sound-device-knob" data-sound-device-knob aria-label="Núm chỉnh tần số trên máy phát">Hz</button>
+        <button type="button" class="sound-pull-grip" data-sound-pull aria-label="Kéo dây xuống để nâng pít-tông. Phím xuống nâng, phím lên hạ." title="Kéo dây xuống để nâng pít-tông"><span>Kéo dây ↕</span></button>
         </div>
-        <p class="sound-scene-note"><strong>Vùng xanh là cột khí:</strong> đọc từ miệng ống phía loa (vạch 0) đến vạch đỏ ở đáy pít-tông.</p>
+        <p class="sound-scene-note"><strong>Kéo tay nắm xuống</strong> để nâng pít-tông qua ròng rọc. Đọc ở <strong>mép đỏ</strong>, không đọc đỉnh pít-tông.</p>
       </section>
       <section class="sound-controls" aria-labelledby="sound-controls-heading">
         <h3 id="sound-controls-heading" data-sound-work-heading>Tự đo · Lượt 1/3</h3>
@@ -102,12 +107,32 @@ const questions = [
           <span data-sound-frequency-text>Giữ 500 Hz</span>
         </div>
         <label class="sound-listen"><input type="checkbox" data-sound-listen /> Nghe âm mô phỏng (không bắt buộc)</label>
-        <label for="sound-length" class="sound-measure">Chiều dài cột khí <output data-sound-length-text for="sound-length">3,0 cm</output></label>
-        <div class="sound-controls-row sound-slider">
-          <button type="button" data-sound-nudge="-1" aria-label="Giảm 0,1 cm">−</button>
-          <input id="sound-length" type="range" min={MIN_CM} max={MAX_CM} step=".1" value="3" data-sound-length />
-          <button type="button" data-sound-nudge="1" aria-label="Tăng 0,1 cm">+</button>
+        <div class="sound-reading-tools">
+          <button type="button" data-sound-ruler-toggle aria-expanded="false" aria-controls="sound-ruler-zoom">Cận thước · vạch 1 mm</button>
+          <label for="sound-user-reading">Số đọc (cm)</label>
+          <input id="sound-user-reading" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" maxlength="5" placeholder="Nhập số em đọc" data-sound-user-reading />
         </div>
+        <figure class="sound-ruler-zoom" id="sound-ruler-zoom" data-sound-ruler-panel hidden>
+          <svg viewBox="0 0 148 155" width="148" height="155" data-sound-ruler-view aria-hidden="true">
+            <rect x="6" y="4" width="72" height="147" rx="4" fill="#faf4df" stroke="#b1a98c"/>
+            <text x="16" y="17" fill="#294740" font-size="10">cm</text>
+            <path d="M74 4v147" stroke="#28453e"/>
+            <g data-sound-ruler-marks></g>
+            <rect x="83" y="13" width="56" height="137" rx="4" fill="#aecac8" fill-opacity=".42" stroke="#5d8b87"/>
+            <rect x="88" y="59" width="45" height="18" rx="3" fill="#9daea8" stroke="#355655"/>
+            <path d="M47 77h87" stroke="#a13b21" stroke-width="2.6"/>
+          </svg>
+          <figcaption>Đọc tại vạch ngang màu đỏ. Vạch nhỏ chia 0,1 cm. Dùng phím mũi tên trên tay nắm để dịch từng vạch.</figcaption>
+        </figure>
+        <details class="sound-motion-alt">
+          <summary>Điều khiển thay thế · thanh trượt và số đọc hỗ trợ</summary>
+          <label for="sound-length" class="sound-measure">Chiều dài cột khí <output data-sound-length-text for="sound-length">3,0 cm</output></label>
+          <div class="sound-controls-row sound-slider">
+            <button type="button" data-sound-nudge="-1" aria-label="Giảm 0,1 cm">−</button>
+            <input id="sound-length" type="range" min={MIN_CM} max={MAX_CM} step=".1" value="3" data-sound-length />
+            <button type="button" data-sound-nudge="1" aria-label="Tăng 0,1 cm">+</button>
+          </div>
+        </details>
         <div class="sound-level">
           <label for="sound-meter">Độ to tương đối</label>
           <strong data-sound-level-text>Máy tắt</strong>
@@ -121,6 +146,8 @@ const questions = [
         <details class="sound-more" data-sound-more>
           <summary>Đồ thị đã dò và tùy chọn tần số</summary>
           <label for="sound-frequency">Tần số <select id="sound-frequency" data-sound-frequency><option value="500">500 Hz · theo bài</option><option value="750">750 Hz · mở rộng</option></select></label>
+          <label for="sound-amplitude">Biên độ âm nghe trên máy <input id="sound-amplitude" type="range" min="0" max="100" value="60" data-sound-amplitude /></label>
+          <p class="sound-amplitude-hint">Nếu bật âm, chỉnh mức nghe vừa đủ rồi giữ nguyên trong khi dò. Thanh độ to vẫn là giá trị tương đối, không phải dB.</p>
         <figure class="sound-graph">
           <svg viewBox="0 0 350 108" aria-hidden="true">
             <path d="M36 12v65h302" stroke="#47665e" fill="none" />
@@ -186,12 +213,34 @@ const questions = [
     const input = q<HTMLInputElement>('length');
     const frequency = q<HTMLSelectElement>('frequency');
     const listen = q<HTMLInputElement>('listen');
+    const amplitude = q<HTMLInputElement>('amplitude');
     const power = q<HTMLButtonElement>('power');
+    const devicePower = q<HTMLButtonElement>('device-power');
+    const deviceKnob = q<HTMLButtonElement>('device-knob');
+    devicePower.addEventListener('click', () => power.click());
+    deviceKnob.addEventListener('click', () => {
+      q<HTMLDetailsElement>('more').open = true;
+      frequency.focus({preventScroll:true});
+      frequency.scrollIntoView({block:'nearest'});
+    });
     const record = q<HTMLButtonElement>('record');
     const reveal = q<HTMLButtonElement>('reveal');
     const status = q('status');
     const log = q<HTMLTableSectionElement>('rows');
     const pointer = q('pointer');
+    const pull = q<HTMLButtonElement>('pull');
+    const reading = q<HTMLInputElement>('user-reading');
+    const zoom = q('ruler-panel');
+    const zoomButton = q<HTMLButtonElement>('ruler-toggle');
+    const nz = 'http://www.w3.org/2000/svg';
+    const zoomMarks = q<SVGGElement>('ruler-marks');
+    const smallTicks = Array.from({length:29}, () => {
+      const line = document.createElementNS(nz,'line');
+      const text = document.createElementNS(nz,'text');
+      zoomMarks.append(line, text);
+      return {line,text};
+    });
+    let pullDrag: { id:number; y:number; cm:number } | undefined;
     const practice = q('practice');
     const notebook = root.querySelector<HTMLElement>('#sound-project-notebook')!;
     const notebookTab = root.querySelector<HTMLButtonElement>('[data-lab-project-notebook]')!;
@@ -242,7 +291,7 @@ const questions = [
       const quiet = document.hidden || (view?.open && ['notebook','questions'].includes(view.dataset.view ?? ''));
       oscillator.frequency.setTargetAtTime(f, context.currentTime, .03);
       // Soft start/stop; relative level, not a calibrated loudness.
-      volume.gain.setTargetAtTime(on && listen.checked && !quiet ? .025 * level : 0, context.currentTime, .04);
+      volume.gain.setTargetAtTime(on && listen.checked && !quiet ? .042 * Number(amplitude.value) / 100 * level : 0, context.currentTime, .04);
     }
     async function enableAudio() {
       if (!listen.checked || !on) return;
@@ -286,17 +335,37 @@ const questions = [
         else tag.removeAttribute('aria-current');
       });
     }
+    function drawRuler(cm: number) {
+      const center = Math.round(cm * 10);
+      for (let i = 0; i < smallTicks.length; i++) {
+        const tick = center + i - 14;
+        const y = 77 - (i-14)*4.7;
+        const {line,text} = smallTicks[i];
+        const valid = tick >= 0 && tick <= MAX_CM * 10;
+        const whole = tick % 10 === 0;
+        const half = tick % 5 === 0;
+        set(line,{x1:whole?49:half?58:66,x2:74,y1:y,y2:y,stroke:'#1e403a', 'stroke-width':whole?1.6:1,opacity:valid?1:0});
+        set(text,{x:44,y:y+3.5,'text-anchor':'end',fill:'#1e403a','font-size':11});
+        text.textContent = valid && whole ? String(tick/10) : '';
+      }
+    }
     function drawDevice(f: number, cm: number, level: number, active: boolean, showWave = false) {
       const y = yFor(cm);
       q('length-text').textContent = demoRunning ? 'Quan sát cột khí' : fmt(cm) + ' cm';
       input.setAttribute('aria-valuetext', fmt(cm) + ' cm');
       set(q('piston'), { transform: 'translate(0 ' + y + ')' });
-      set(q('column'), { y, height: 300 - y });
-      set(q('cord'), { y2: y - 13 });
+      set(q('column'), { y, height: 300 - y, opacity: demoRunning ? .32 : 0 });
+      const handleY = 35 + cm * 258 / MAX_CM;
+      const rope = 'M323 ' + (y-13) + 'V34 Q326 16 345 14 Q366 10 367 29 V' + handleY;
+      set(q('cord'),{d:rope});
+      set(q('cord-light'),{d:rope});
+      set(q('handle'),{transform:'translate(0 '+handleY+')'});
+      pull.style.top = ((handleY + 19) * 100 / 360) + '%';
+      if (!zoom.hidden) drawRuler(cm);
       set(q('ripples'), {opacity: level});
       set(q('pilot'), {fill: active ? '#80f5be' : '#b3bab4'});
       q('digits').textContent = active ? f + ' Hz' : '— Hz';
-      const block = cm > 7;
+      const block = cm > 7 && demoRunning;
       set(q('bracket'), { d:'M355 ' + y + 'h7v' + (300-y) + 'h-7', opacity:block ? 1 : 0 });
       set(q('column-label'), { y:(y+300)/2+4, opacity:block ? 1 : 0 });
       q<HTMLMeterElement>('meter').value = level;
@@ -388,13 +457,15 @@ const questions = [
       if (practice.hidden && !on) return;
       on = !on;
       power.setAttribute('aria-pressed', String(on));
+      devicePower.setAttribute('aria-pressed', String(on));
       power.textContent = on ? 'Tắt máy phát' : 'Bật máy phát';
       draw();
       renderLog();
       if (on) void enableAudio();
-      status.textContent = on ? 'Máy phát đang chạy. Kéo chậm và tìm đỉnh đầu tiên.' : 'Máy phát đã tắt. Số đo đang giữ nguyên.';
+      status.textContent = on ? 'Máy phát đang chạy. Kéo tay nắm xuống từ từ. Khi âm to nhất, dừng và đọc vạch đỏ.' : 'Máy phát đã tắt. Số đo đang giữ nguyên.';
     });
     listen.addEventListener('change', () => { if (listen.checked) void enableAudio(); else draw(); });
+    amplitude.addEventListener('input', () => draw());
     function stopDemo(message: string) {
       cancelAnimationFrame(demoFrame);
       demoRunning = false;
@@ -473,6 +544,33 @@ const questions = [
         title.focus();
       }
     });
+    zoomButton.addEventListener('click', () => {
+      zoom.hidden = !zoom.hidden;
+      zoomButton.setAttribute('aria-expanded',String(!zoom.hidden));
+      if (!zoom.hidden) drawRuler(Number(input.value));
+    });
+    pull.addEventListener('pointerdown',event=>{
+      if (event.button !== 0 || pullDrag || demoRunning) return;
+      pullDrag = {id:event.pointerId,y:event.clientY,cm:Number(input.value)};
+      pull.setPointerCapture(event.pointerId);
+      pull.toggleAttribute('data-pulling',true);
+    });
+    pull.addEventListener('pointermove',event=>{
+      if (pullDrag?.id !== event.pointerId) return;
+      const height = q('scene').getBoundingClientRect().height;
+      if (height > 0) move(pullDrag.cm + (event.clientY - pullDrag.y) * 360 * MAX_CM / (height * 258));
+    });
+    function releasePull(event: PointerEvent) {
+      if (pullDrag?.id !== event.pointerId) return;
+      pullDrag = undefined;
+      pull.toggleAttribute('data-pulling',false);
+    }
+    for (const name of ['pointerup','pointercancel','lostpointercapture'] as const) pull.addEventListener(name,releasePull);
+    pull.addEventListener('keydown',event=>{
+      if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+      event.preventDefault();
+      move(Number(input.value) + (event.key === 'ArrowDown' ? 1 : -1) * (event.shiftKey ? 1 : .1));
+    });
     input.addEventListener('focus', () => { lastInput = Number(input.value); });
     input.addEventListener('input', () => { draw(lastInput); lastInput = Number(input.value); });
     root.querySelectorAll<HTMLButtonElement>('[data-sound-nudge]').forEach(button => button.addEventListener('click', () => move(Number(input.value) + Number(button.dataset.soundNudge) / 10)));
@@ -490,6 +588,7 @@ const questions = [
     pointer.addEventListener('pointermove', (event) => { if (index === event.pointerId) readPointer(event); });
     for (const name of ['pointerup','pointercancel','lostpointercapture']) pointer.addEventListener(name, () => { index = undefined; });
     frequency.addEventListener('change', () => {
+      reading.value = '';
       q<HTMLDetailsElement>('reset-panel').open = false;
       move(3,false); renderLog();
       status.textContent = 'Đã đổi tần số. Mỗi tần số có sổ đo riêng.';
@@ -504,11 +603,24 @@ const questions = [
         status.textContent = first ? 'Chưa ở cực đại đầu tiên. Dò từ chiều dài ngắn và so độ to ở hai bên.' : 'Chưa ở cực đại kế tiếp. Đi từ ℓ₁ về phía dài hơn, qua vùng âm nhỏ rồi tìm đỉnh tiếp theo.';
         return;
       }
+      const entry = reading.value.trim().replace(',','.');
+      if (!/^[0-9]{1,2}([.][0-9])?$/.test(entry)) {
+        status.textContent = 'Nhập số em đọc trên thước (cm, tối đa một chữ số thập phân), rồi bấm Ghi.';
+        reading.focus();
+        return;
+      }
+      const measured = Number(entry);
+      if (measured < MIN_CM || measured > MAX_CM || Math.abs(measured - cm) > .100001) {
+        status.textContent = 'Số đọc chưa khớp vị trí mép đỏ. Mở Cận thước và đọc lại; mỗi vạch nhỏ là 0,1 cm.';
+        reading.focus();
+        return;
+      }
+      reading.value = '';
       if (run.l1 === undefined) {
-        run.l1 = cm;
-        status.textContent = 'Đã ghi ℓ₁ = ' + fmt(cm) + ' cm. Đi tiếp để tìm cực đại kế bên.';
+        run.l1 = measured;
+        status.textContent = 'Đã ghi ℓ₁ = ' + fmt(measured) + ' cm. Đi tiếp để tìm cực đại kế bên.';
       } else {
-        run.trials.push({l1:run.l1,l2:cm});
+        run.trials.push({l1:run.l1,l2:measured});
         delete run.l1;
         status.textContent = run.trials.length < 3 ? 'Đã ghi lượt ' + run.trials.length + '. Pít-tông trở về vị trí đầu cho lượt mới.' : 'Đã đủ ba lượt. Mở Sổ đo để tự tính và đối chiếu.';
         if (run.trials.length < 3) move(3,false);
@@ -519,6 +631,7 @@ const questions = [
     reveal.addEventListener('click', () => { state().show = !state().show; renderLog(); });
     q('reset').addEventListener('click', () => {
       perFrequency.delete(Number(frequency.value));
+      reading.value = '';
       q<HTMLDetailsElement>('reset-panel').open = false;
       move(3, false);
       renderLog();
@@ -555,7 +668,7 @@ const questions = [
   .sound-steps li[aria-current=step] { background:#d9efe5; border-color:#24745e; font-weight:750; }
   .sound-steps b { color:#115e4c; margin-right:.25rem; }
   .sound-marker-label { fill:#8a430f; stroke:#fff8e9; stroke-width:3.2px; paint-order:stroke; font:750 17px system-ui,sans-serif; }
-  .sound-lab[data-sound-demo-active] :is(.sound-start,.sound-listen,.sound-slider,.sound-record-row,.sound-status,.sound-more) { display:none; }
+  .sound-lab[data-sound-demo-active] :is(.sound-start,.sound-listen,.sound-motion-alt,.sound-reading-tools,.sound-ruler-zoom,.sound-record-row,.sound-status,.sound-more,.sound-pull-grip,.sound-device-power,.sound-device-knob) { display:none; }
   .sound-start { align-items:center; }
   .sound-start span { font-size:.86em; color:#365750; }
   .sound-record-row { margin-top:.48rem; }
@@ -607,7 +720,26 @@ const questions = [
   :global(.lab-projection[data-view=closeup]) .sound-workbench { grid-template-columns:minmax(0,1.55fr) minmax(18rem,1fr); }
   .sound-apparatus-frame { position:relative; }
   :global(.lab-projection) .sound-apparatus-frame { width:min(100%,calc(52dvh * 550 / 360)); margin-inline:auto; }
-  .sound-apparatus-frame .sound-tube-pointer { top:10.5%; height:73%; }
+  .sound-apparatus-frame .sound-tube-pointer { top:10.5%; height:73%; left:48%; width:15%; }
+  .sound-stage button.sound-device-power,.sound-stage button.sound-device-knob { position:absolute; z-index:2; transform:translate(-50%,-50%); min-height:36px; min-width:40px; border:1px solid #c2ded8; border-radius:5px; background:#193e45de; color:white; font:750 .72rem system-ui,sans-serif; padding:.24rem .27rem; }
+  .sound-stage button.sound-device-power { top:86%; left:8.4%; }
+  .sound-stage button.sound-device-power[aria-pressed=true] { background:#14684f; }
+  .sound-stage button.sound-device-knob { top:77.5%; left:30.5%; border-radius:50%; }
+  .sound-stage button.sound-pull-grip { position:absolute; z-index:2; touch-action:none; left:66.8%; transform:translate(-50%,-50%); height:44px; width:44px; padding:0; line-height:1.15; font:750 clamp(.68rem,1.15vw,.89rem) system-ui,sans-serif; border:1px dashed #c8e7df; border-radius:.4rem; background:#f5fcf127; color:#1d4844; cursor:ns-resize; }
+  .sound-stage button.sound-pull-grip span { position:absolute; left:calc(100% + .12rem); top:50%; transform:translateY(-50%); white-space:nowrap; border-radius:.25rem; border:1px solid #719b90; background:#f5fcf1ed; padding:.22rem .27rem; }
+  .sound-stage button.sound-pull-grip[data-pulling] { cursor:grabbing; background:#b3ebd747; }
+  :global(.lesson-text) .sound-amplitude-hint { margin:.27rem 0; font-size:.84em; }
+  :global(.lab-projection[data-view=closeup]) .sound-guide { display:none; }
+  .sound-stage button.sound-pull-grip:focus-visible { outline:3px solid #265f8d; outline-offset:2px; }
+  .sound-reading-tools { display:flex; gap:.28rem .45rem; align-items:center; flex-wrap:wrap; }
+  .sound-reading-tools label { font-weight:700; font-size:.89em; }
+  .sound-reading-tools input { width:10rem; max-width:100%; min-height:40px; border:1px solid #8caaa0; border-radius:.34rem; padding:.2rem .4rem; font:inherit; }
+  :global(.lesson-text) .sound-ruler-zoom { margin:.3rem 0; padding:.28rem; border:1px solid #b4cbbf; border-radius:.4rem; background:#f7fbf8; }
+  .sound-ruler-zoom:not([hidden]) { display:flex; gap:.55rem; align-items:center; }
+  .sound-ruler-zoom svg { width:clamp(80px,15dvh,136px); height:auto; flex:none; }
+  .sound-ruler-zoom figcaption { font-size:.85em; line-height:1.25; }
+  .sound-motion-alt { margin:.27rem 0; font-size:.83em; }
+  .sound-motion-alt summary { cursor:pointer; }
   @media (max-width: 850px) {
     .sound-workbench,:global(.lab-projection[data-view=closeup]) .sound-workbench { grid-template-columns:minmax(0,1fr); }
   }
