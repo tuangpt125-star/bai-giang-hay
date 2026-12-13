@@ -3,6 +3,7 @@ import LabCopyNotebook from './LabCopyNotebook.astro';
 import LabPresentation from './LabPresentation.astro';
 import { phSamples, phSwatches, phClasses } from '../science/ph-investigation';
 const backdrop = import.meta.env.BASE_URL + 'images/ban-thi-nghiem-nen.webp';
+const samplePhoto = (id: string) => import.meta.env.BASE_URL + 'images/ph-samples/' + id + '.webp';
 ---
 <section class="ph-lab" id="thuc-hanh-truc-quan" aria-labelledby="ph-heading" data-ph-lab>
   <header>
@@ -17,18 +18,29 @@ const backdrop = import.meta.env.BASE_URL + 'images/ban-thi-nghiem-nen.webp';
     <div data-ph-ui hidden>
       <div class="ph-layout" data-ph-layout id="ph-project-workbench" data-lab-workbench>
         <section class="ph-panel ph-setup" data-lab-closeup-hide aria-labelledby="ph-setup">
-          <h3 id="ph-setup">1. Chuẩn bị mẫu</h3>
-          <label for="ph-sample">Chọn mẫu chất lỏng</label>
-          <select id="ph-sample" data-ph-sample>
-            <option value="">Chưa chọn mẫu</option>
-            {phSamples.map((sample) => <option value={sample.id}>{sample.label}</option>)}
-          </select>
+          <h3 id="ph-setup">1. Chọn một mẫu trên khay</h3>
+          <fieldset class="ph-sample-tray">
+            <legend class="ph-sr-only">Chọn mẫu chất lỏng</legend>
+            <div class="ph-sample-grid">
+              {phSamples.map((sample) => (
+                <label class="ph-sample-card">
+                  <input class="ph-sr-only" type="radio" name="ph-sample" value={sample.id} data-ph-sample />
+                  <img src={samplePhoto(sample.id)} width="560" height="560" decoding="async" alt="" />
+                  <span class="ph-sample-name">{sample.label}</span>
+                  <span class="ph-sample-check" aria-hidden="true">✓</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <p class="ph-hint ph-photo-note">Ảnh minh họa tạo bằng AI. Không suy ra pH từ vẻ ngoài của cốc.</p>
+          <div class="ph-prediction">
           <label for="ph-predict">Em dự đoán mẫu là gì?</label>
           <select id="ph-predict" data-ph-predict>
             <option value="">Chưa dự đoán</option>
             {phClasses.map((group) => <option>{group}</option>)}
           </select>
           <p class="ph-hint">Dùng một que giấy mới cho mỗi mẫu. Nếu dùng lại giấy đã đổi màu, em không thể tin số đo tiếp theo.</p>
+          </div>
         </section>
         <section class="ph-panel ph-observe" aria-labelledby="ph-observe">
           <h3 id="ph-observe" data-lab-closeup-hide>2. Thử giấy và so màu</h3>
@@ -38,10 +50,8 @@ const backdrop = import.meta.env.BASE_URL + 'images/ban-thi-nghiem-nen.webp';
           <div class="ph-scene" data-ph-stage data-phase="empty">
             <svg viewBox="0 0 460 239" aria-hidden="true" focusable="false" data-ph-drawing>
               <defs>
-                <linearGradient id="ph-glass"><stop stop-color="#698981" stop-opacity=".62"/><stop offset=".16" stop-color="#e6f8ee" stop-opacity=".82"/><stop offset=".4" stop-color="#d1e7dc" stop-opacity=".34"/><stop offset=".79" stop-color="#f0f8eb" stop-opacity=".16"/><stop offset=".96" stop-color="#91b3ab" stop-opacity=".71"/><stop offset="1" stop-color="#587e75" stop-opacity=".66"/></linearGradient>
                 <linearGradient id="ph-box" x2=".16" y2="1"><stop stop-color="#a3baae"/><stop offset="1" stop-color="#526e64"/></linearGradient>
                 <filter id="ph-shadow" x="-35%" y="-100%" width="170%" height="300%"><feGaussianBlur stdDeviation="3"/></filter>
-                <clipPath id="ph-beaker"><path d="M275 104h109l-8 87q-1 11-12 11h-69q-11 0-12-11z"/></clipPath>
               </defs>
               <rect width="460" height="239" fill="#ced3c6"/>
               <image href={backdrop} width="460" height="239" preserveAspectRatio="xMidYMid slice"/>
@@ -59,13 +69,9 @@ const backdrop = import.meta.env.BASE_URL + 'images/ban-thi-nghiem-nen.webp';
                 <text x={171.5 + i * 12.5} y="169" text-anchor="middle" class="ph-tray-value">{item.value}</text>
               </g>)}
               <text x="210" y="216" text-anchor="middle" class="ph-card-label">KHAY SO MÀU</text>
-              <path d="M275 104h109l-8 87q-1 11-12 11h-69q-11 0-12-11z" fill="url(#ph-glass)" stroke="#5c7d72" stroke-width="1.4"/>
-              <g clip-path="url(#ph-beaker)">
-                <path class="ph-liquid" data-ph-liquid d="M273 153q60 11 114 0v51H271z" fill="#d5e3dc" fill-opacity=".65"/>
-                <path class="ph-liquid" d="M276 153q55 10 105 0" stroke="#edf9f6" fill="none" stroke-width="1.7"/>
-                <path d="M285 115l7 72q1 8 8 8h25M375 113l-7 65M355 145h17m-13 12h12m-17 12h16m-12 12h11" fill="none" stroke="#d4ebf2" stroke-opacity=".63" stroke-width="2" stroke-linecap="round"/>
-              </g>
-              <path d="M271 103q60-12 116 0m-116 0q60 10 116 0" fill="none" stroke="#577a70" stroke-width="1.5"/>
+              <image href={samplePhoto('beaker')} x="264" y="96" width="127" height="112" preserveAspectRatio="none" data-ph-beaker />
+              <path class="ph-liquid" data-ph-liquid d="M287 161 Q329 171 373 161 L371 198 Q329 205 288 198 Z" fill="#d5e3dc" fill-opacity=".15"/>
+              <ellipse class="ph-ripple" cx="327" cy="159" rx="10" ry="2.5" fill="none" stroke="#fbfffc" stroke-width="1"/>
               <g class="ph-paper" data-ph-paper transform="translate(116 173) rotate(-90)">
                 <rect x="-5.5" y="-70" width="11" height="70" rx="1.5" fill="#f5efd7" stroke="#b7ae88" stroke-width=".6"/>
                 <rect x="-4.8" y="-19" width="9.6" height="18" rx=".8" fill="#e5d99c" data-ph-tip />
@@ -143,7 +149,7 @@ const backdrop = import.meta.env.BASE_URL + 'images/ban-thi-nghiem-nen.webp';
 
   for (const root of document.querySelectorAll<HTMLElement>('[data-ph-lab]')) {
     const get = <T extends Element = HTMLElement>(name: string) => root.querySelector<T>('[data-ph-' + name + ']')!;
-    const sampleInput = get<HTMLSelectElement>('sample');
+    const sampleInputs = Array.from(root.querySelectorAll<HTMLInputElement>('[data-ph-sample]'));
     const prediction = get<HTMLSelectElement>('predict');
     const stage = get('stage');
     const drawing = get<SVGSVGElement>('drawing');
@@ -262,7 +268,8 @@ const backdrop = import.meta.env.BASE_URL + 'images/ban-thi-nghiem-nen.webp';
     }
     function choose() {
       clearTimeout(dipTimeout);
-      chosen = phSamples.find(({ id }) => id === sampleInput.value);
+      const selected = sampleInputs.find((input) => input.checked);
+      chosen = phSamples.find(({ id }) => id === selected?.value);
       get('active').textContent = chosen ? 'Mẫu trên bàn: ' + chosen.label : 'Chưa có mẫu trên bàn.';
       get('liquid').setAttribute('fill', chosen?.liquid ?? '#d5e3dc');
       get('tip').setAttribute('fill', '#e5d99c');
@@ -271,7 +278,7 @@ const backdrop = import.meta.env.BASE_URL + 'images/ban-thi-nghiem-nen.webp';
       setPhase(chosen ? 'selected' : 'empty', chosen ? 'Mẫu đã lên bàn. Cầm que giấy mới từ hộp bên trái.' : 'Chọn một mẫu để đưa cốc lên bàn.');
     }
 
-    sampleInput.addEventListener('change', choose);
+    for (const input of sampleInputs) input.addEventListener('change', choose);
     retry.addEventListener('click', (event) => {
       clearTimeout(dipTimeout);
       get('tip').setAttribute('fill', '#e5d99c');
@@ -376,9 +383,30 @@ const backdrop = import.meta.env.BASE_URL + 'images/ban-thi-nghiem-nen.webp';
   :global(.lesson-text) .ph-panel h3 { margin: 0 0 .35rem; }
   .ph-hint { color: #3b5550; font-size: .9em; }
   .ph-panel label { font-weight: 650; }
+  .ph-sr-only { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0; }
+  .ph-sample-tray { min-inline-size: 0; margin: .6rem 0 0; padding: 0; border: 0; }
+  .ph-sample-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .5rem; }
+  .ph-sample-card { position: relative; min-width: 0; display: grid; grid-template-rows: auto 1fr; overflow:hidden; border: 2px solid #a6b9b0; border-radius: .55rem; background: #fff; color: #183a33; cursor: pointer; }
+  .ph-sample-card:hover { border-color: #136450; }
+  .ph-sample-card:has(input:checked) { border-color: #136450; box-shadow: 0 0 0 2px #136450; background: #edf8f1; }
+  .ph-sample-card:has(input:focus-visible) { outline: 3px solid #094875; outline-offset: 2px; }
+  .ph-sample-card img { display:block; width:100%; height:auto; aspect-ratio: 4/3; object-fit:cover; object-position:center 58%; background: #dedbd4; }
+  .ph-sample-name { display:grid; align-content:center; padding: .32rem .4rem; min-height: 2.2rem; font-size: .88em; line-height: 1.17; }
+  .ph-sample-check { display:none; position:absolute; top:.3rem; right:.3rem; width:1.6rem; height:1.6rem; place-items:center; border:1px solid #fff; border-radius:50%; background:#0d5746; color:#fff; }
+  .ph-sample-card:has(input:checked) .ph-sample-check { display:grid; }
+  .ph-layout[data-phase=empty] .ph-observe, .ph-layout[data-phase=empty] .ph-prediction { display:none; }
+  .ph-layout[data-phase=empty] { grid-template-columns: minmax(0,1fr); }
+  :global(.lesson-text) .ph-photo-note { margin:.4rem 0 .55rem; }
+  @media (min-width: 700px) {
+    .ph-layout[data-phase=empty] .ph-sample-grid { grid-template-columns: repeat(4,minmax(0,1fr)); }
+    .ph-layout[data-phase=empty] .ph-sample-name { font-size: 1em; }
+  }
   .ph-panel select { width: 100%; color: #183a33; background: #fff; border: 1px solid #78958d; border-radius: .4rem; min-height: 44px; padding: .35rem; margin-block: .25rem .55rem; font: inherit; }
   .ph-scene { position: relative; overflow: hidden; border-radius: .65rem; background: #233542; }
   .ph-scene svg { display: block; width: 100%; height: auto; }
+  .ph-ripple { visibility: hidden; }
+  .ph-scene[data-phase=dipping] .ph-ripple { visibility: visible; }
+  .ph-scene:is([data-phase=dipping],[data-phase=wet]) [data-ph-tip] { opacity: .83; }
   .ph-scene[data-phase=empty] .ph-liquid,
   .ph-scene:is([data-phase=empty],[data-phase=selected]):not([data-dragging]) .ph-paper { visibility: hidden; }
   .ph-card-label { font:750 7.8px system-ui,sans-serif; fill:#214039; letter-spacing:.4px; }
@@ -428,7 +456,10 @@ const backdrop = import.meta.env.BASE_URL + 'images/ban-thi-nghiem-nen.webp';
   .ph-confirm { margin-top: .5rem; border: 1px solid #a6874f; background: #fff6df; padding: .5rem; border-radius: .3rem; }
   :global(.lab-projection) .ph-layout { grid-template-columns: minmax(14rem,.26fr) minmax(0,1fr); align-items: start; }
   :global(.lab-projection) .ph-scene { width: min(100%,95dvh); margin-inline: auto; }
-  :global(.lab-projection) .ph-layout[data-phase=ready] { grid-template-columns: minmax(0,1fr); }
+  :global(.lab-projection) .ph-layout[data-phase=ready],
+  :global(.lab-projection) .ph-layout[data-phase=empty] { grid-template-columns: minmax(0,1fr); }
+  :global(.lab-projection) .ph-layout[data-phase=empty] .ph-sample-tray { max-width: 77rem; margin-inline: auto; }
+  :global(.lab-projection[data-view=closeup]) .ph-layout[data-phase=empty] .ph-setup { display: block; }
   :global(.lab-projection) .ph-layout[data-phase=ready] .ph-setup { display: none; }
   :global(.lab-projection) .ph-layout[data-phase=ready] .ph-observe { width: min(100%,75rem); box-sizing: border-box; margin-inline: auto; }
   :global(.lab-projection) .ph-layout[data-phase=ready] .ph-reference { background: #f6f6f3; margin-block: 0; }

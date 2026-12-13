@@ -87,7 +87,7 @@ test('Thu khí: không mất lượt đo khi đang chạy và chuyển sang câu
 
 test('pH: giữ mẫu và que đã nhúng khi mở câu hỏi', async ({ page }) => {
   await prepare(page, 'thu-ph');
-  await page.locator('[data-ph-sample]').selectOption('lemon');
+  await page.locator('.ph-sample-card').filter({ hasText: 'Nước chanh' }).click();
   await page.locator('[data-ph-source=cup]').click();
   await page.locator('[data-ph-target=cup]').click();
   await ask(page, 1);
@@ -131,7 +131,7 @@ for (const size of [{ width: 1280, height: 720 }, { width: 1024, height: 768 }])
     test.skip(testInfo.project.name !== 'projector-4x3', 'Kiểm tra hai tỉ lệ máy chiếu trên Chromium.');
     await page.setViewportSize(size);
     await prepare(page, 'thu-ph');
-    await page.locator('[data-ph-sample]').selectOption('bicarbonate');
+    await page.locator('.ph-sample-card').filter({ hasText: 'Dung dịch baking soda' }).click();
     await closeup(page);
     await page.locator('[data-ph-source=cup]').click();
     await page.locator('[data-ph-target=cup]').click();
@@ -164,3 +164,25 @@ for (const size of [{ width: 1280, height: 720 }, { width: 1024, height: 768 }])
     await expect(page.locator('[data-lab-observed]')).toHaveText(/Dung dịch baking soda\s*8\s*Base/);
   });
 }
+
+test('pH: ảnh khay mẫu tải đủ, chọn bằng chuột và bàn phím', async ({ page }) => {
+  await prepare(page, 'thu-ph');
+  const cards = page.locator('.ph-sample-card');
+  await expect(cards).toHaveCount(4);
+  await expect.poll(() => cards.locator('img').evaluateAll((images: HTMLImageElement[]) =>
+    images.filter((image) => image.complete && image.naturalWidth > 0).length)).toBe(4);
+  await expect(page.locator('[data-ph-stage]')).toBeHidden();
+
+  const water = page.getByRole('radio', { name: 'Nước tinh khiết', exact: true });
+  await water.focus();
+  await page.keyboard.press('Space');
+  await expect(water).toBeChecked();
+  await expect(page.locator('[data-ph-stage]')).toBeVisible();
+  await expect(page.locator('[data-ph-active]')).toContainText('Nước tinh khiết');
+  await expect(page.locator('[data-ph-beaker]')).toHaveAttribute('href', /ph-samples\/beaker\.webp$/);
+
+  await cards.filter({ hasText: 'Nước chanh' }).click();
+  await expect(page.getByRole('radio', { name: 'Nước chanh', exact: true })).toBeChecked();
+  await expect(water).not.toBeChecked();
+  await expect(page.locator('[data-ph-active]')).toContainText('Nước chanh');
+});
