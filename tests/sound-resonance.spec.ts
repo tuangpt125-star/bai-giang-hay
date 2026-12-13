@@ -37,14 +37,18 @@ test('Bài 15: dò sai không ghi, lấy ba cặp, không lộ đáp án trướ
   await expect(page.locator('[data-sound-listen]')).not.toBeChecked();
   await expect(record).toBeDisabled();
   await page.getByRole('button', { name: 'Bật máy phát' }).click();
+  await page.locator('.sound-motion-alt summary').click();
+  const userReading = page.locator('[data-sound-user-reading]');
   await slider.fill('23.0');
   await record.click();
   await expect(page.locator('[data-sound-status]')).toContainText('Chưa ở cực đại');
   for (const first of ['15.9','16.0','16.1']) {
     await slider.fill(first);
+    await userReading.fill(first.replace('.',','));
     await record.click();
     await expect(record).toHaveText(/cực đại thứ hai/);
     await slider.fill('50.3');
+    await userReading.fill('50,3');
     await record.click();
   }
   await expect(page.locator('[data-sound-log-title]')).toHaveText(/3\/3 lượt/);
@@ -137,4 +141,41 @@ test('thiết kế phương án: xem ảnh, lắp đúng thứ tự và nối đ
   await expect(page.locator('[data-sound-power]')).toHaveAttribute('aria-pressed','false');
   await page.getByRole('button',{name:'Sổ đo',exact:true}).click();
   await expect(page.getByRole('heading',{name:'IV. Kết quả thí nghiệm và bài học'})).toBeVisible();
+});
+
+test('kéo dây xuống, pít-tông đi lên và chỉ ghi khi nhập đúng mép vạch', async ({ page }, info) => {
+  test.skip(info.project.name !== 'projector-4x3', 'Kéo dây bằng chuột trên bàn chiếu.');
+  await page.setViewportSize({width:1280,height:720});
+  await page.addInitScript(() => { Element.prototype.requestFullscreen = () => Promise.reject(Error('Dialog fallback')); });
+  await page.goto(route);
+  await page.locator('[data-lab-project]').click();
+  await assemble(page);
+  const p = page.locator('[data-sound-pull]');
+  const piston = page.locator('[data-sound-piston]');
+  const handle = page.locator('[data-sound-handle]');
+  const d = (await page.locator('[data-sound-scene]').boundingBox())!;
+  await page.getByRole('button',{name:'Công tắc nguồn trên máy phát'}).click();
+  await expect(page.getByRole('button',{name:'Tắt máy phát'})).toBeVisible();
+  const a = (await p.boundingBox())!;
+  const x = a.x + a.width / 2, y = a.y + a.height / 2;
+  const py = () => piston.getAttribute('transform').then(s => Number(s!.split(' ')[1].slice(0,-1)));
+  const hy = () => handle.getAttribute('transform').then(s => Number(s!.match(/ ([0-9.]+)/)![1]));
+  const beforeP = await py();
+  const beforeH = await hy();
+  await page.mouse.move(x,y);
+  await page.mouse.down();
+  await page.mouse.move(x, y + d.height * (258 / 360) * (13 / 66), {steps:12});
+  await page.mouse.up();
+  expect(await py()).toBeLessThan(beforeP);
+  expect(await hy()).toBeGreaterThan(beforeH);
+  await page.getByRole('button',{name:/Cận thước/}).click();
+  await expect(page.locator('[data-sound-ruler-panel]')).toBeVisible();
+  const ruler = page.locator('[data-sound-ruler-marks]');
+  await expect(ruler).toContainText('16');
+  await page.locator('[data-sound-user-reading]').fill('11,0');
+  await page.locator('[data-sound-record]').click();
+  await expect(page.locator('[data-sound-status]')).toContainText('chưa khớp');
+  await page.locator('[data-sound-user-reading]').fill('16,0');
+  await page.locator('[data-sound-record]').click();
+  await expect(page.locator('[data-sound-record]')).toContainText('thứ hai');
 });
