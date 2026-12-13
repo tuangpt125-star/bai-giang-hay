@@ -45,9 +45,10 @@ const samplePhoto = (id: string) => import.meta.env.BASE_URL + 'images/ph-sample
         <section class="ph-panel ph-observe" aria-labelledby="ph-observe">
           <h3 id="ph-observe" data-lab-closeup-hide>2. Thử giấy và so màu</h3>
           <p data-ph-active>Chưa có mẫu trên bàn.</p>
-          <p class="ph-hint ph-quick" data-lab-closeup-hide>Kéo giấy từ hộp vào cốc, nhấc lên và đặt cạnh bảng màu. Hoặc bấm vào giấy rồi bấm chỗ đặt.</p>
+          <p class="ph-hint ph-quick" data-lab-closeup-hide>Bấm vào tay rồi vào hộp để cầm que, hoặc kéo ngay từ hộp. Nhúng đầu que vào cốc, sau đó nhấc lên và đặt trên khay.</p>
           <p class="ph-state" role="status" data-ph-status>Chọn một mẫu để đưa cốc lên bàn.</p>
           <div class="ph-scene" data-ph-stage data-phase="empty">
+            <div class="ph-camera">
             <svg viewBox="0 0 460 239" aria-hidden="true" focusable="false" data-ph-drawing>
               <defs>
                 <linearGradient id="ph-box" x2=".16" y2="1"><stop stop-color="#a3baae"/><stop offset="1" stop-color="#526e64"/></linearGradient>
@@ -77,11 +78,19 @@ const samplePhoto = (id: string) => import.meta.env.BASE_URL + 'images/ph-sample
                 <rect x="-4.8" y="-19" width="9.6" height="18" rx=".8" fill="#e5d99c" data-ph-tip />
                 <path d="M-3-65v38" stroke="#fffdf1" stroke-width="1.2" opacity=".8"/>
               </g>
+              <g class="ph-hand" data-ph-hand>
+                <image href={samplePhoto('hand')} x="-10" y="-57" width="112" height="62" />
+              </g>
             </svg>
+            <button type="button" class="ph-hand-tool" data-ph-hand-tool aria-pressed="false" aria-label="Dùng tay cầm que" hidden>
+              <img src={samplePhoto('hand')} width="112" height="62" alt="" />
+              <span>Dùng tay</span>
+            </button>
             <button type="button" class="ph-hit ph-box-hit" data-ph-source="cup" aria-label="Cầm giấy mới từ hộp" aria-pressed="false" hidden></button>
             <button type="button" class="ph-hit ph-cup-target ph-target" data-ph-target="cup" aria-label="Nhúng đầu giấy vào mẫu trong cốc" hidden></button>
             <button type="button" class="ph-hit ph-wet-hit" data-ph-source="card" aria-label="Nhấc giấy đã nhúng khỏi cốc" aria-pressed="false" hidden></button>
             <button type="button" class="ph-hit ph-card-target ph-target" data-ph-target="card" aria-label="Đặt giấy cạnh bảng màu" hidden></button>
+            </div>
           </div>
           <button class="ph-button ph-retry" type="button" data-ph-retry hidden>Dùng giấy mới cho lượt này</button>
           <form class="ph-read" data-ph-read hidden>
@@ -154,6 +163,9 @@ const samplePhoto = (id: string) => import.meta.env.BASE_URL + 'images/ph-sample
     const stage = get('stage');
     const drawing = get<SVGSVGElement>('drawing');
     const paper = get<SVGGElement>('paper');
+    const hand = get<SVGGElement>('hand');
+    const handTool = get<HTMLButtonElement>('hand-tool');
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
     const retry = get<HTMLButtonElement>('retry');
     type Destination = 'cup' | 'card';
     type Point = { x: number; y: number };
@@ -166,20 +178,61 @@ const samplePhoto = (id: string) => import.meta.env.BASE_URL + 'images/ph-sample
     const persisted = readLabSession('ph');
     for (const item of phSamples) if (persisted[item.id] === item.ph) journal.set(item.id, item.ph);
     let chosen: PhSample | undefined;
-    type Phase = 'empty' | 'selected' | 'dipping' | 'wet' | 'ready' | 'logged';
+    type Phase = 'empty' | 'selected' | 'dipping' | 'wet' | 'lifting' | 'placing' | 'ready' | 'logged';
     let phase: Phase = 'empty';
     let dipTimeout = 0;
     let held: Destination | undefined;
     let dragged: { id: number; key: Destination; from: Point; moved: boolean } | undefined;
     let suppressClick = false;
 
-    function setPaper(point: Point, rotation = 0) {
-      paper.setAttribute('transform', `translate(${point.x} ${point.y}) rotate(${rotation})`);
+    const boxPose = { x: 121, y: 172, angle: -90 };
+    const wetPose = { x: 327, y: 173, angle: 0 };
+    const trayPose = { x: 171, y: 196, angle: 90 };
+    let pose = { ...boxPose };
+    let frame = 0;
+
+    function setPaper(point: Point, angle = 0) {
+      pose = { ...point, angle };
+      paper.setAttribute('transform', 'translate(' + point.x + ' ' + point.y + ') rotate(' + angle + ')');
+      // Local y=-60 is the dry grip point; rotate it around the tip along with the strip.
+      const radians = angle * Math.PI / 180;
+      hand.setAttribute('transform', 'translate(' + (point.x + Math.sin(radians) * 60)
+        + ' ' + (point.y - Math.cos(radians) * 60) + ')');
+    }
+    function stopMotion() {
+      cancelAnimationFrame(frame);
+      clearTimeout(dipTimeout);
+    }
+    function movePaper(to: typeof pose, milliseconds: number, done: () => void) {
+      cancelAnimationFrame(frame);
+      if (reducedMotion.matches) {
+        setPaper(to, to.angle);
+        done();
+        return;
+      }
+      const from = pose;
+      const start = performance.now();
+      function tick(now: number) {
+        const progress = Math.min(1, (now - start) / milliseconds);
+        const eased = progress * progress * (3 - 2 * progress);
+        const lerp = (a: number, b: number) => a + (b - a) * eased;
+        setPaper({ x: lerp(from.x, to.x), y: lerp(from.y, to.y) }, lerp(from.angle, to.angle));
+        if (progress < 1) frame = requestAnimationFrame(tick);
+        else done();
+      }
+      frame = requestAnimationFrame(tick);
     }
     function restPaper() {
-      if (phase === 'wet' || phase === 'dipping') setPaper({ x: 327, y: 173 });
-      else if (phase === 'ready' || phase === 'logged') setPaper({ x: 171, y: 196 }, 90);
-      else setPaper({ x: 121, y: 172 }, -90);
+      const next = phase === 'wet' || phase === 'dipping' ? wetPose
+        : phase === 'ready' || phase === 'logged' ? trayPose : boxPose;
+      setPaper(next, next.angle);
+    }
+    function followPointer(key: Destination, point: Point) {
+      const x = Math.min(435, Math.max(25, point.x));
+      const y = Math.min(218, Math.max(64, point.y));
+      const progress = Math.max(0, Math.min(1, key === 'cup' ? (x - 120) / 105 : (306 - x) / 100));
+      setPaper({ x, y }, key === 'cup' ? -90 * (1 - progress) : 90 * progress);
+      target(key).toggleAttribute('data-over', isTarget(key, point));
     }
     function updateTargets() {
       for (const key of ['cup','card'] as const) {
@@ -188,23 +241,27 @@ const samplePhoto = (id: string) => import.meta.env.BASE_URL + 'images/ph-sample
         target(key).removeAttribute('data-over');
       }
     }
-    function setPhase(next: Phase, message: string) {
+    function setPhase(next: Phase, message: string, keepPose = false) {
       if (dragged && source(dragged.key).hasPointerCapture(dragged.id)) source(dragged.key).releasePointerCapture(dragged.id);
       dragged = undefined;
       held = undefined;
       stage.removeAttribute('data-dragging');
+      stage.removeAttribute('data-ph-contact');
       phase = next;
       stage.dataset.phase = next;
       get('layout').dataset.phase = next;
+      stage.toggleAttribute('data-hand-active', ['dipping','wet','lifting','placing'].includes(next));
+      handTool.hidden = next !== 'selected';
+      handTool.setAttribute('aria-pressed', 'false');
       get<HTMLDetailsElement>('color-help').open = false;
       form.hidden = next !== 'ready';
       status.textContent = message;
       source('cup').hidden = next !== 'selected';
       source('card').hidden = next !== 'wet';
       retry.hidden = !['wet','ready','logged'].includes(next);
-      prediction.disabled = ['dipping','wet','ready','logged'].includes(next);
+      prediction.disabled = !['empty','selected'].includes(next);
       updateTargets();
-      restPaper();
+      if (!keepPose) restPaper();
     }
     function toScene(event: PointerEvent): Point {
       const bounds = drawing.getBoundingClientRect();
@@ -215,35 +272,61 @@ const samplePhoto = (id: string) => import.meta.env.BASE_URL + 'images/ph-sample
     }
     function lift(key: Destination) {
       held = key;
+      stage.setAttribute('data-hand-active', '');
+      handTool.hidden = true;
       updateTargets();
       status.textContent = key === 'cup' ? 'Đưa đầu giấy vào cốc đang viền xanh.' : 'Nhấc giấy ra khỏi cốc và đặt lên khay so màu.';
     }
     function restore(key: Destination) {
+      const expected = phase;
       held = undefined;
       updateTargets();
-      restPaper();
+      movePaper(key === 'cup' ? boxPose : wetPose, 230, () => {
+        if (phase !== expected || held) return;
+        if (key === 'cup') {
+          stage.removeAttribute('data-hand-active');
+          handTool.hidden = false;
+        }
+      });
       status.textContent = key === 'cup'
         ? 'Giấy chưa chạm mẫu. Hãy kéo đầu giấy vào cốc.'
         : 'Giấy chưa tới khay so màu. Hãy nhấc ra và thử lại.';
     }
     function usePaper(key: Destination, fromKeyboard = false) {
       if (!chosen || held !== key || phase !== (key === 'cup' ? 'selected' : 'wet')) return;
+      const sample = chosen;
       if (key === 'card') {
-        const color = phSwatches.find(({ value }) => value === chosen?.ph)!;
-        get('chip').style.backgroundColor = color.color;
-        get('color').textContent = color.name;
-        setPhase('ready', 'Giấy đã ở cạnh bảng màu. Chọn ô giống màu giấy nhất, rồi phân loại mẫu.');
-        form.querySelector<HTMLInputElement>('input[type=radio]')?.focus({ preventScroll: true });
+        // A clicked destination lifts clear of the liquid before moving sideways.
+        const alreadyClear = pose.y < 149 || pose.x < 280;
+        const carryToTray = () => {
+          setPhase('placing', 'Tay đang đặt que lên khay so màu.', true);
+          movePaper(trayPose, 360, () => {
+            if (sample !== chosen || phase !== 'placing') return;
+            const color = phSwatches.find(({ value }) => value === sample.ph)!;
+            get('chip').style.backgroundColor = color.color;
+            get('color').textContent = color.name;
+            setPhase('ready', 'Que đã đặt trên khay. Chọn ô giống màu giấy nhất, rồi phân loại mẫu.');
+            form.querySelector<HTMLInputElement>('input[type=radio]')?.focus({ preventScroll: true });
+          });
+        };
+        if (alreadyClear) carryToTray();
+        else {
+          setPhase('lifting', 'Tay đang nhấc que lên khỏi mẫu.', true);
+          movePaper({ x: 327, y: 135, angle: 0 }, 200, carryToTray);
+        }
         return;
       }
-      const sample = chosen;
-      setPhase('dipping', 'Đầu giấy đang tiếp xúc với mẫu.');
-      dipTimeout = window.setTimeout(() => {
-        if (chosen !== sample || phase !== 'dipping') return;
-        get('tip').setAttribute('fill', phSwatches.find(({ value }) => value === sample.ph)!.color);
-        setPhase('wet', 'Đầu giấy đã đổi màu. Nhấc giấy khỏi cốc để đặt lên khay so màu.');
-        if (fromKeyboard) source('card').focus({ preventScroll: true });
-      }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 680);
+      setPhase('dipping', 'Tay đang hạ đầu que vào mẫu.', true);
+      movePaper(wetPose, 275, () => {
+        stage.setAttribute('data-ph-contact', '');
+        status.textContent = 'Đầu que đang tiếp xúc với mẫu.';
+        dipTimeout = window.setTimeout(() => {
+          if (chosen !== sample || phase !== 'dipping') return;
+          get('tip').setAttribute('fill', phSwatches.find(({ value }) => value === sample.ph)!.color);
+          setPhase('wet', 'Đầu giấy đã đổi màu. Nhấc que lên và đưa sang khay so màu.');
+          if (fromKeyboard) source('card').focus({ preventScroll: true });
+        }, reducedMotion.matches ? 0 : 360);
+      });
     }
 
     function renderJournal() {
@@ -267,7 +350,7 @@ const samplePhoto = (id: string) => import.meta.env.BASE_URL + 'images/ph-sample
         : `Đã ghi ${journal.size}/${phSamples.length} mẫu. Đo thêm để đối chiếu các nhóm môi trường.`;
     }
     function choose() {
-      clearTimeout(dipTimeout);
+      stopMotion();
       const selected = sampleInputs.find((input) => input.checked);
       chosen = phSamples.find(({ id }) => id === selected?.value);
       get('active').textContent = chosen ? 'Mẫu trên bàn: ' + chosen.label : 'Chưa có mẫu trên bàn.';
@@ -280,16 +363,28 @@ const samplePhoto = (id: string) => import.meta.env.BASE_URL + 'images/ph-sample
 
     for (const input of sampleInputs) input.addEventListener('change', choose);
     retry.addEventListener('click', (event) => {
-      clearTimeout(dipTimeout);
+      stopMotion();
       get('tip').setAttribute('fill', '#e5d99c');
       form.reset();
       setPhase('selected', 'Đã bỏ giấy cũ. Lấy một que mới từ hộp để đo lại mẫu này.');
       if (!event.detail) source('cup').focus({ preventScroll: true });
     });
+    handTool.addEventListener('click', (event) => {
+      if (phase !== 'selected') return;
+      handTool.setAttribute('aria-pressed', 'true');
+      status.textContent = 'Tay đã sẵn sàng. Bấm vào hộp để cầm que giấy.';
+      if (!event.detail) source('cup').focus({ preventScroll: true });
+    });
+    stage.addEventListener('pointermove', (event) => {
+      if (held && !dragged && event.pointerType === 'mouse' && event.buttons === 0) {
+        followPointer(held, toScene(event));
+      }
+    });
     for (const key of ['cup','card'] as const) {
       const handle = source(key);
       handle.addEventListener('pointerdown', (event) => {
         if (event.button !== 0 || dragged) return;
+        cancelAnimationFrame(frame);
         suppressClick = false;
         dragged = { id: event.pointerId, key, from: toScene(event), moved: false };
         handle.setPointerCapture(event.pointerId);
@@ -303,8 +398,7 @@ const samplePhoto = (id: string) => import.meta.env.BASE_URL + 'images/ph-sample
           lift(key);
           stage.setAttribute('data-dragging','');
         }
-        setPaper(point);
-        target(key).toggleAttribute('data-over', isTarget(key, point));
+        followPointer(key, point);
       });
       handle.addEventListener('pointerup', (event) => {
         if (dragged?.id !== event.pointerId) return;
@@ -403,12 +497,28 @@ const samplePhoto = (id: string) => import.meta.env.BASE_URL + 'images/ph-sample
   }
   .ph-panel select { width: 100%; color: #183a33; background: #fff; border: 1px solid #78958d; border-radius: .4rem; min-height: 44px; padding: .35rem; margin-block: .25rem .55rem; font: inherit; }
   .ph-scene { position: relative; overflow: hidden; border-radius: .65rem; background: #233542; }
+  .ph-camera { position: relative; transform-origin: 68% 65%; transition: transform 450ms cubic-bezier(.2,.7,.3,1); }
+  .ph-scene:is([data-phase=dipping],[data-phase=wet],[data-phase=lifting]) .ph-camera { transform: scale(1.09); }
   .ph-scene svg { display: block; width: 100%; height: auto; }
+  .ph-hand { opacity: 0; pointer-events: none; transition: opacity 140ms ease; }
+  .ph-scene[data-hand-active] .ph-hand { opacity: 1; }
+  [data-ph-tip] { transition: fill 160ms ease; }
+  .ph-hand-tool { position:absolute; z-index:1; left:41%; top:34%; width: clamp(72px,16%,150px); min-height:44px; border:1px solid #ceebfd; border-radius:.55rem; background:#f3f9f7ea; color:#19383e; cursor:pointer; padding:.15rem .28rem; box-shadow:0 .14rem .4rem #172c3755; font:700 .75em system-ui,sans-serif; }
+  .ph-hand-tool[hidden] { display:none; }
+  .ph-hand-tool img { display:block; width:100%; height:auto; }
+  .ph-hand-tool[aria-pressed=true], .ph-hand-tool:focus-visible { outline:3px solid #175876; outline-offset:2px; }
+  @keyframes ph-reveal-tray { from { opacity:.5; transform:translateY(.4rem); } to { opacity:1; transform:translateY(0); } }
+  :global(.lab-projection) .ph-read:not([hidden]) { animation:ph-reveal-tray 230ms ease-out both; }
+  @media (prefers-reduced-motion: reduce) {
+    .ph-camera, .ph-hand, [data-ph-tip] { transition:none; }
+    .ph-scene:is([data-phase=dipping],[data-phase=wet],[data-phase=lifting]) .ph-camera { transform:none; }
+    :global(.lab-projection) .ph-read:not([hidden]) { animation:none; }
+  }
   .ph-ripple { visibility: hidden; }
-  .ph-scene[data-phase=dipping] .ph-ripple { visibility: visible; }
+  .ph-scene[data-ph-contact] .ph-ripple { visibility: visible; }
   .ph-scene:is([data-phase=dipping],[data-phase=wet]) [data-ph-tip] { opacity: .83; }
   .ph-scene[data-phase=empty] .ph-liquid,
-  .ph-scene:is([data-phase=empty],[data-phase=selected]):not([data-dragging]) .ph-paper { visibility: hidden; }
+  .ph-scene:is([data-phase=empty],[data-phase=selected]):not([data-hand-active]) .ph-paper { visibility: hidden; }
   .ph-card-label { font:750 7.8px system-ui,sans-serif; fill:#214039; letter-spacing:.4px; }
   .ph-hit { position:absolute; z-index:1; min-width:38px; min-height:38px; padding:0; border:2px solid #a56f1e; border-radius:.5rem; background:#fff6c120; cursor:grab; transform:translate(-50%,-50%); touch-action:none; box-shadow:0 0 0 1px #fffb inset; }
   .ph-hit[hidden] { display:none; }

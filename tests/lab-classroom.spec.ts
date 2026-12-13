@@ -186,3 +186,60 @@ test('pH: ảnh khay mẫu tải đủ, chọn bằng chuột và bàn phím', a
   await expect(water).not.toBeChecked();
   await expect(page.locator('[data-ph-active]')).toContainText('Nước chanh');
 });
+
+test('pH: tay cầm que theo chuột, nhúng rồi nhấc trước khi so màu', async ({ page }, info) => {
+  test.skip(info.project.name !== 'projector-4x3', 'Luồng chuột trên màn chiếu.');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await prepare(page, 'thu-ph');
+  await page.locator('.ph-sample-card').filter({ hasText: 'Nước chanh' }).click();
+  await closeup(page);
+  const scene = page.locator('[data-ph-stage]');
+  const glove = page.locator('[data-ph-hand]');
+  const draw = page.locator('[data-ph-drawing]');
+  const grip = page.getByRole('button', { name: 'Dùng tay cầm que' });
+  const paper = page.getByRole('button', { name: 'Cầm giấy mới từ hộp' });
+  await grip.click();
+  await expect(grip).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('[data-ph-status]')).toContainText('Bấm vào hộp');
+  await paper.click();
+  await expect(scene).toHaveAttribute('data-hand-active', '');
+  const firstGrip = await glove.getAttribute('transform');
+  const bounds = (await draw.boundingBox())!;
+  await page.mouse.move(bounds.x + bounds.width * .58, bounds.y + bounds.height * .64, { steps: 5 });
+  await expect(glove).not.toHaveAttribute('transform', firstGrip!);
+  await expect(page.locator('[data-ph-tip]')).toHaveAttribute('fill', '#e5d99c');
+  await page.getByRole('button', { name: 'Nhúng đầu giấy vào mẫu trong cốc' }).click();
+  await expect(scene).toHaveAttribute('data-phase', 'wet');
+  await expect(page.locator('[data-ph-tip]')).not.toHaveAttribute('fill', '#e5d99c');
+
+  // Focus and keyboard activation do not move the virtual hand before the action.
+  await page.getByRole('button', { name: 'Nhấc giấy đã nhúng khỏi cốc' }).press('Enter');
+  await page.getByRole('button', { name: 'Đặt giấy cạnh bảng màu' }).press('Enter');
+  await expect(scene).toHaveAttribute('data-phase', 'lifting');
+  await expect(page.locator('[data-ph-read]')).toBeVisible();
+  await expect(scene).toHaveAttribute('data-phase', 'ready');
+  await expect(page.locator('[data-ph-color]')).toBeHidden();
+});
+
+test('pH: kéo thử sai vị trí không đổi màu, kéo đúng mới nhúng', async ({ page }, info) => {
+  test.skip(info.project.name !== 'projector-4x3', 'Luồng kéo chuột trên màn chiếu.');
+  await prepare(page, 'thu-ph');
+  await page.locator('.ph-sample-card').filter({ hasText: 'Nước tinh khiết' }).click();
+  await closeup(page);
+  const stage = page.locator('[data-ph-stage]');
+  const source = page.locator('[data-ph-source=cup]');
+  async function dragTo(x: number, y: number) {
+    const box = (await source.boundingBox())!;
+    const drawing = (await page.locator('[data-ph-drawing]').boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(drawing.x + drawing.width * x, drawing.y + drawing.height * y, {steps: 10});
+    await page.mouse.up();
+  }
+  await dragTo(.43, .33);
+  await expect(stage).toHaveAttribute('data-phase','selected');
+  await expect(page.locator('[data-ph-tip]')).toHaveAttribute('fill','#e5d99c');
+  await expect(page.locator('[data-ph-status]')).toContainText('Giấy chưa chạm mẫu');
+  await dragTo(327 / 460, 155 / 239);
+  await expect(stage).toHaveAttribute('data-phase','wet');
+});
