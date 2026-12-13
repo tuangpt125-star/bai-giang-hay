@@ -13,6 +13,41 @@ const book = 'https://cm.pek.edu.vn/uploads/pekedu-library/pdfs/bo-sgk-thong-nha
       <p>Khi loa vẫn phát cùng một nốt, vì sao kéo pít-tông lại làm âm lúc to, lúc nhỏ?</p>
       <p><a href={book}>Bài 15 · SGK trang 58–59</a> · Dùng sau Bài 14: Sóng dừng</p>
     </header>
+    <section class="sound-challenge" data-sound-challenge aria-labelledby="sound-challenge-title" hidden>
+      <div class="challenge-main">
+        <p class="challenge-kicker">KHỞI ĐỘNG · 30 GIÂY</p>
+        <h2 id="sound-challenge-title">Âm sẽ to lên lần nữa không?</h2>
+        <p>Loa giữ nguyên 500 Hz. Cả lớp quan sát cột khí khi kéo pít-tông lên, rồi dự đoán trước khi kéo tiếp.</p>
+        <div class="challenge-actions"><button type="button" data-challenge-start>Kéo thử lần đầu</button>
+          <label><input type="checkbox" data-challenge-listen /> Bật âm minh họa</label></div>
+        <fieldset data-challenge-guess hidden>
+          <legend>Sau khi âm nhỏ đi, nếu kéo tiếp thì sao?</legend>
+          <label><input type="radio" name="sound-challenge-prediction" value="quiet"/> Âm sẽ nhỏ dần</label>
+          <label><input type="radio" name="sound-challenge-prediction" value="loud"/> Âm sẽ to lên lần nữa</label>
+        </fieldset>
+        <div class="challenge-actions"><button type="button" data-challenge-next hidden disabled>Kéo tiếp để kiểm chứng</button><button type="button" class="challenge-reset" data-challenge-reset hidden>Thử lại</button></div>
+        <p class="challenge-status" role="status" data-challenge-status>Sẵn sàng. Có thể quan sát thanh độ to thay cho nghe.</p>
+        <p class="challenge-after" data-challenge-after hidden><strong>Nhiệm vụ:</strong> Đánh dấu hai vị trí âm to nhất. Làm sao dùng khoảng cách giữa chúng để tính tốc độ âm? <a href="#sound-purpose">Vào bài thực hành ↓</a></p>
+      </div>
+      <figure class="challenge-instrument">
+        <svg viewBox="0 0 240 200" aria-hidden="true">
+          <defs><linearGradient id="challenge-glass"><stop stop-color="#7eb1a7" stop-opacity=".48"/><stop offset=".45" stop-color="#f4fff7"/><stop offset="1" stop-color="#599483" stop-opacity=".55"/></linearGradient></defs>
+          <path d="M172 23v143m-42-103h42m-42 73h42" fill="none" stroke="#456c66" stroke-width="7"/>
+          <path d="M154 171h55" stroke="#304b47" stroke-width="11" stroke-linecap="round"/>
+          <rect x="77" y="25" width="56" height="133" rx="4" fill="url(#challenge-glass)" stroke="#365c54" stroke-width="2"/>
+          <rect data-challenge-column x="81" width="48" y="150" height="8" fill="#43ad91" opacity=".55"/>
+          <g data-challenge-piston transform="translate(0 152)"><rect x="80" y="-12" width="50" height="12" rx="3" fill="#58716c"/><path d="M80 0h50" stroke="#a24a24" stroke-width="2"/></g>
+          <path d="M67 25v133m0-7h-8m8-30h-11m11-30h-8m8-30h-11m11-30h-8" stroke="#448375" fill="none"/>
+          <path d="M69 164h72l-8 16H77z" fill="#254c47"/>
+          <path d="M85 169q20-5 40 0" fill="none" stroke="#c0e4d5" stroke-width="2"/>
+          <text x="106" y="196" fill="#284b44" text-anchor="middle" font-size="13" font-weight="700">LOA · 500 Hz</text>
+          <g fill="#b45724" stroke="#b45724" data-challenge-marker="1" opacity="0"><path d="M34 127h43" stroke-dasharray="4 3"/><circle cx="30" cy="127" r="4"/></g>
+          <g fill="#b45724" stroke="#b45724" data-challenge-marker="2" opacity="0"><path d="M34 63h43" stroke-dasharray="4 3"/><circle cx="30" cy="63" r="4"/></g>
+        </svg>
+        <figcaption><label for="challenge-level">Độ to tương đối</label> <strong data-challenge-level-text>Chưa kéo</strong>
+          <meter id="challenge-level" data-challenge-meter min="0" max="1" value="0"></meter></figcaption>
+      </figure>
+    </section>
     <section class="sound-learning" aria-labelledby="sound-purpose">
       <h2 id="sound-purpose">Mục đích thí nghiệm</h2>
       <p><strong>Đo tốc độ truyền âm trong không khí mà không cần bấm giờ.</strong> Giữ tần số loa không đổi. Kéo pít-tông để thay đổi chiều dài cột khí và tìm hai vị trí liên tiếp mà âm nghe to nhất.</p>
@@ -44,7 +79,121 @@ const book = 'https://cm.pek.edu.vn/uploads/pekedu-library/pdfs/bo-sgk-thong-nha
     </details>
   </article>
 </Shell>
+<script>
+  import { peakLengthCm, relativeSound } from '../../science/sound-resonance';
+
+  const root = document.querySelector<HTMLElement>('[data-sound-challenge]');
+  if (root) {
+    const q = <T extends HTMLElement = HTMLElement>(key: string) => root.querySelector<T>('[data-challenge-' + key + ']')!;
+    const begin = q<HTMLButtonElement>('start'), next = q<HTMLButtonElement>('next'), reset = q<HTMLButtonElement>('reset');
+    const guess = q<HTMLFieldSetElement>('guess'), listen = q<HTMLInputElement>('listen');
+    const status = q('status'), after = q('after');
+    const meter = q<HTMLMeterElement>('meter');
+    const first = peakLengthCm(500,1), second = peakLengthCm(500,2);
+    const pY = (cm: number) => 158 - 1.9 * cm;
+    const markers = [...root.querySelectorAll<SVGGElement>('[data-challenge-marker]')];
+    let frame = 0;
+    let audioCtx: AudioContext | undefined;
+    let gain: GainNode | undefined;
+    function connectSound() {
+      if (!listen.checked || !('AudioContext' in window)) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new AudioContext();
+          gain = audioCtx.createGain();
+          const tone = audioCtx.createOscillator();
+          tone.frequency.value = 500;
+          tone.connect(gain).connect(audioCtx.destination);
+          gain.gain.value=0;
+          tone.start();
+        }
+        void audioCtx.resume().catch(() => {});
+      } catch {}
+    }
+    function paint(cm: number, active: boolean) {
+      const y = pY(cm);
+      root!.querySelector('[data-challenge-piston]')!.setAttribute('transform','translate(0 '+ y +')');
+      const column = root!.querySelector('[data-challenge-column]')!;
+      column.setAttribute('y',String(y)); column.setAttribute('height',String(158-y));
+      const volume = active ? relativeSound(500,cm) : 0;
+      meter.value = volume;
+      q('level-text').textContent = !active ? 'Chưa kéo' : volume >= .86 ? 'Rất to' : volume >= .35 ? 'Vừa' : 'Nhỏ';
+      if (audioCtx && gain) gain.gain.setTargetAtTime(active && listen.checked ? .035 * volume : 0, audioCtx.currentTime,.04);
+    }
+    function silence() {
+      if (audioCtx && gain) gain.gain.setTargetAtTime(0,audioCtx.currentTime,.05);
+    }
+    function play(from: number, to: number, steps: number[], done: () => void) {
+      connectSound();
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const start = performance.now();
+      function tick(now: number) {
+        const phase = Math.min(1,(now-start)/steps[0]);
+        const cm = from+(to-from)*(reduced ? (phase<.36?0:phase<.65?.5:1) : phase);
+        paint(cm,true);
+        if (phase < 1) frame=requestAnimationFrame(tick);
+        else {
+          done();
+          if (audioCtx && gain) gain.gain.setTargetAtTime(0,audioCtx.currentTime+.72,.08);
+        }
+      }
+      frame=requestAnimationFrame(tick);
+    }
+    function mark(i: number, cm: number) {
+      const marker=markers[i];
+      const oldY = i === 0 ? 127 : 63;
+      marker.setAttribute('transform','translate(0 '+(pY(cm)-oldY)+')');
+      marker.setAttribute('opacity','1');
+    }
+    begin.addEventListener('click',()=>{
+      begin.disabled=true; reset.hidden=false; listen.disabled=true;
+      status.textContent='Đang kéo pít-tông lên. Để ý thanh độ to.';
+      play(3,first,[2160],()=>{
+        mark(0,first); guess.hidden=false; next.hidden=false; listen.disabled=false;
+        status.textContent='Vừa gặp một chỗ rất to. Chưa kéo tiếp: cả lớp dự đoán trước.';
+        guess.querySelector<HTMLInputElement>('input')?.focus({preventScroll:true});
+      });
+    });
+    guess.addEventListener('change',()=>{ next.disabled=false; });
+    next.addEventListener('click',()=>{
+      next.disabled=true; guess.disabled=true; listen.disabled=true;
+      status.textContent='Kéo tiếp, vẫn giữ nguyên tần số 500 Hz.';
+      play(first,second,[4500],()=>{
+        mark(1,second); listen.disabled=false; after.hidden=false;
+        status.textContent='Âm vừa nhỏ xuống rồi lại to lên lần hai. Hai vạch cam đánh dấu hai vị trí.';
+      });
+    });
+    reset.addEventListener('click',()=>{
+      cancelAnimationFrame(frame); silence();
+      begin.disabled=false; reset.hidden=true; next.hidden=true; next.disabled=true; guess.hidden=true;
+      guess.disabled=false; guess.querySelectorAll<HTMLInputElement>('input').forEach(i=>i.checked=false);
+      listen.disabled=false; after.hidden=true; markers.forEach(mark=>mark.setAttribute('opacity','0'));
+      paint(3,false); status.textContent='Sẵn sàng. Có thể quan sát thanh độ to thay cho nghe.';
+      begin.focus({preventScroll:true});
+    });
+    listen.addEventListener('change',()=>{ if(!listen.checked) silence(); });
+    document.addEventListener('visibilitychange',()=>{ if(document.hidden) silence(); });
+    paint(3,false);
+    root.hidden=false;
+  }
+</script>
 <style>
+  .sound-challenge:not([hidden]) { display:grid; grid-template-columns:minmax(0,2fr) minmax(12rem,1fr); gap:.8rem; margin:.75rem 0; padding:clamp(.7rem,2vw,1.3rem); border:1px solid #88ab9e; border-left:5px solid #21765f; border-radius:.65rem; background:#edf8f3; }
+  .challenge-main { min-width:0; }
+  .challenge-kicker { color:#206653; font-size:.72rem; font-weight:800; letter-spacing:.08em; }
+  .challenge-main h2,.challenge-main p { margin:.26rem 0; }
+  .challenge-actions { display:flex; flex-wrap:wrap; align-items:center; gap:.45rem .7rem; margin:.4rem 0; }
+  .challenge-actions button { min-height:44px; padding:.37rem .7rem; border:1px solid #1a604e; border-radius:.36rem; background:#146450; color:white; font:inherit; font-weight:700; }
+  .challenge-actions button:disabled { opacity:.55; }
+  .challenge-actions .challenge-reset { background:#f6fcf9; color:#21463d; }
+  .challenge-main fieldset { min-inline-size:0; margin:.45rem 0; padding:.35rem; border:1px solid #94b6a9; border-radius:.4rem; }
+  .challenge-main fieldset label { display:block; padding:.2rem; }
+  .challenge-status { color:#254c42; font-weight:650; }
+  .challenge-after { background:#fffbeb; color:#4d3b19; border-left:4px solid #aa6327; padding:.45rem .5rem; }
+  .challenge-instrument { margin:0; padding:.4rem; background:#fff; border:1px solid #bdd4cb; border-radius:.44rem; color:#244b41; text-align:center; }
+  .challenge-instrument svg { width:100%; max-height:14rem; }
+  .challenge-instrument meter { display:block; width:100%; height:1.05rem; }
+  @media(max-width:680px) { .sound-challenge:not([hidden]) { grid-template-columns:minmax(0,1fr); } .challenge-instrument svg { max-height:10rem; } }
   .sound-page { max-width: 84rem; margin-inline:auto; }
   .sound-kicker { color:#166653; font-weight:800; font-size:.85rem; }
   .sound-learning { border:1px solid #9abaae; border-inline-start:4px solid #24745e; border-radius:.6rem; padding:.7rem .9rem; margin-block:.8rem; background:#f5faf7; }
