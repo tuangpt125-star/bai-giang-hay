@@ -2,14 +2,14 @@
 import { classroomQuestions, classroomStages } from '../science/lab-classroom';
 import type { LabStation } from '../science/lab-room';
 
-interface Props { labId: LabStation['id'] | 'sound'; title: string; instruction: string; customQuestions?: readonly string[] }
-const { labId, title, instruction, customQuestions } = Astro.props;
+interface Props { labId: LabStation['id'] | 'sound'; title: string; instruction: string; customQuestions?: readonly string[]; leadSelector?: string }
+const { labId, title, instruction, customQuestions, leadSelector } = Astro.props;
 const questions = customQuestions ?? (labId === 'sound' ? [] : classroomQuestions[labId]);
 ---
-<div data-lab-projection-root>
+<div data-lab-projection-root data-lab-lead-selector={leadSelector}>
   <div class="lab-launch" data-lab-launch hidden>
     <button type="button" class="lab-project-button" data-lab-project aria-haspopup="dialog">Chiếu lớp · Toàn màn hình</button>
-    <span>Dùng Hỏi lớp để hiện câu hỏi, Cận cảnh để phóng dụng cụ và Sổ đo để so kết quả.</span>
+    <span>{leadSelector ? 'Mở Chiếu lớp để khởi động; chuyển sang Bàn thí nghiệm khi cả lớp đã dự đoán.' : 'Dùng Hỏi lớp để hiện câu hỏi, Cận cảnh để phóng dụng cụ và Sổ đo để so kết quả.'}</span>
   </div>
   <div data-lab-ui-home><div data-lab-ui><slot /></div></div>
   <dialog class="lab-projection" data-lab-projection aria-labelledby={labId + "-project-title"} data-view="bench">
@@ -19,7 +19,8 @@ const questions = customQuestions ?? (labId === 'sound' ? [] : classroomQuestion
         <p class="lab-projection-kicker">CHIẾU LỚP · PHÒNG THÍ NGHIỆM</p>
         <h2 id={labId + "-project-title"}>{title}</h2>
       </div>
-      <nav aria-label="Nội dung trình chiếu">
+      <nav aria-label="Nội dung trình chiếu" data-lab-with-lead={!!leadSelector || undefined}>
+        {leadSelector && <button type="button" data-lab-project-lead aria-pressed="false" aria-controls={labId + "-lead-slot"}>Khởi động</button>}
         <button type="button" data-lab-project-bench aria-pressed="true" aria-controls={labId + "-project-workbench"}>Bàn thí nghiệm</button>
         <button type="button" data-lab-project-closeup aria-pressed="false" aria-controls={labId + "-project-workbench"}>Cận cảnh</button>
         <button type="button" data-lab-project-questions aria-pressed="false" aria-controls={labId + "-project-questions"}>Hỏi lớp</button>
@@ -27,7 +28,12 @@ const questions = customQuestions ?? (labId === 'sound' ? [] : classroomQuestion
       </nav>
       <button type="button" class="lab-projection-close" data-lab-project-close>Thoát chiếu <kbd>Esc</kbd></button>
     </header>
-    <div class="lab-projection-body" data-lab-projection-body></div>
+    <div class="lab-projection-body" data-lab-projection-body>
+      {leadSelector && <div class="lab-projection-lead" id={labId + "-lead-slot"} data-lab-lead-slot hidden>
+        <div data-lab-lead-content></div>
+        <button type="button" class="lab-project-button" data-lab-lead-next>Sang bàn thí nghiệm →</button>
+      </div>}
+    </div>
     <section class="lab-classroom" id={labId + "-project-questions"} data-lab-classroom hidden aria-label="Câu hỏi cho cả lớp">
       <div class="lab-classroom-stages" role="group" aria-label="Bước thảo luận">
         {classroomStages.map((phase, i) => <button type="button" data-lab-classroom-stage={i} aria-pressed={String(i === 0)}>{phase}</button>)}
@@ -59,17 +65,28 @@ const questions = customQuestions ?? (labId === 'sound' ? [] : classroomQuestion
     const stages = [...classroom.querySelectorAll<HTMLButtonElement>('[data-lab-classroom-stage]')];
     const questions = [...classroom.querySelectorAll<HTMLElement>('[data-lab-classroom-question]')];
     const ui = el('ui');
+    const leadSelector = root.dataset.labLeadSelector;
+    const lead = leadSelector ? root.closest('article')?.querySelector<HTMLElement>(leadSelector) : undefined;
+    const leadHome = lead ? document.createComment('vị trí khởi động') : undefined;
+    if (lead && leadHome) lead.before(leadHome);
+    const leadSlot = root.querySelector<HTMLElement>('[data-lab-lead-slot]');
+    const leadContent = root.querySelector<HTMLElement>('[data-lab-lead-content]');
+    const projectLead = root.querySelector<HTMLButtonElement>('[data-lab-project-lead]');
+    if (projectLead && !lead) projectLead.hidden = true;
     let inFullscreen = false;
     let leavingProjection = false;
 
-    function showProjectionView(view: 'bench' | 'closeup' | 'notebook' | 'questions') {
+    function showProjectionView(view: 'lead' | 'bench' | 'closeup' | 'notebook' | 'questions') {
       projection.dataset.view = view;
+      projectLead?.setAttribute('aria-pressed',String(view === 'lead'));
+      if (leadSlot) leadSlot.hidden = view !== 'lead';
+      lead?.dispatchEvent(new CustomEvent('lab-lead-active',{detail:{active:view === 'lead'}}));
       projectBench.setAttribute('aria-pressed', String(view === 'bench'));
       projectCloseup.setAttribute('aria-pressed', String(view === 'closeup'));
       projectNotebook.setAttribute('aria-pressed', String(view === 'notebook'));
       projectQuestions.setAttribute('aria-pressed', String(view === 'questions'));
       classroom.hidden = view !== 'questions';
-      ui.hidden = view === 'questions';
+      ui.hidden = view === 'questions' || view === 'lead';
       projectionShell.scrollTop = 0;
     }
 
@@ -81,6 +98,10 @@ const questions = customQuestions ?? (labId === 'sound' ? [] : classroomQuestion
       projection.close();
       ui.hidden = false;
       el('ui-home').append(ui);
+      if (lead && leadHome) {
+        leadHome.after(lead);
+        lead.dispatchEvent(new CustomEvent('lab-lead-active',{detail:{active:true}}));
+      }
       leavingProjection = false;
       requestAnimationFrame(() => {
         if (!projection.open) launch.focus({ preventScroll: true });
@@ -90,15 +111,28 @@ const questions = customQuestions ?? (labId === 'sound' ? [] : classroomQuestion
     launch.addEventListener('click', () => {
       if (projection.open) return;
       el('projection-body').append(ui);
-      showProjectionView('bench');
+      const hasLead = !!(lead && leadContent);
+      if (lead && leadContent) leadContent.append(lead);
+      showProjectionView(hasLead ? 'lead' : 'bench');
       projection.showModal();
-      projectBench.focus({ preventScroll: true });
+      (hasLead ? projectLead : projectBench)?.focus({ preventScroll:true });
       // A full-viewport dialog remains usable when the browser blocks native fullscreen.
       if (!document.fullscreenElement && document.fullscreenEnabled && projectionShell.requestFullscreen) {
         void projectionShell.requestFullscreen().catch(() => {});
       }
     });
     closeProjection.addEventListener('click', leaveProjection);
+    projectLead?.addEventListener('click', () => showProjectionView('lead'));
+    root.querySelector('[data-lab-lead-next]')?.addEventListener('click', () => {
+      showProjectionView('bench');
+      projectBench.focus({preventScroll:true});
+    });
+    lead?.querySelector('[data-challenge-continue]')?.addEventListener('click', event => {
+      if (!projection.open) return;
+      event.preventDefault();
+      showProjectionView('bench');
+      projectBench.focus({preventScroll:true});
+    });
     projectBench.addEventListener('click', () => showProjectionView('bench'));
     projectCloseup.addEventListener('click', () => showProjectionView('closeup'));
     projectNotebook.addEventListener('click', () => showProjectionView('notebook'));
@@ -148,6 +182,8 @@ const questions = customQuestions ?? (labId === 'sound' ? [] : classroomQuestion
   .lab-projection-bar button[aria-pressed=true] { color: #112c28; background: #d4f1e5; }
   .lab-projection-bar button:focus-visible, .lab-project-button:focus-visible { outline: 3px solid #c87823; outline-offset: 3px; }
   .lab-projection-bar kbd { padding-inline-start: .18em; font-size: .76em; }
+  .lab-projection-lead { max-width:75rem; margin-inline:auto; }
+  .lab-projection-lead > button { margin:.15rem 0 .5rem; }
   .lab-projection-body, .lab-projection-footer { max-width: 115rem; margin: auto; padding: clamp(.45rem, 1.2vw, 1.15rem); }
   .lab-projection-footer { padding-block: 0 .6rem; color: #36504b; font-size: .78em; }
   .lab-projection[data-view=questions] .lab-projection-body { display: none; }
@@ -165,6 +201,7 @@ const questions = customQuestions ?? (labId === 'sound' ? [] : classroomQuestion
     .lab-projection-bar > div { grid-row: 1; grid-column: 1; min-width: 0; }
     .lab-projection-bar .lab-projection-close { grid-row: 1; grid-column: 2; }
     .lab-projection-bar nav { grid-row: 2; grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .24rem; }
+    .lab-projection-bar nav[data-lab-with-lead] { grid-template-columns:repeat(3,minmax(0,1fr)); }
     .lab-projection-bar nav button { min-width: 0; padding: .25rem .18rem; font-size: .84rem; line-height: 1.15; }
     .lab-projection-bar kbd, :global(.lesson-text) .lab-projection-kicker { display: none; }
     .lab-classroom-stages { gap: .3rem; }

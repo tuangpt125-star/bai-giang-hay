@@ -11,7 +11,7 @@ const questions = [
 ];
 ---
 <section class="sound-lab" data-sound-lab aria-label="Trạm đo tốc độ truyền âm">
-  <LabPresentation labId="sound" title="Đo tốc độ truyền âm" instruction="Ống cộng hưởng · Vật lí 11" customQuestions={questions}>
+  <LabPresentation labId="sound" title="Đo tốc độ truyền âm" instruction="Ống cộng hưởng · Vật lí 11" customQuestions={questions} leadSelector="[data-sound-challenge]">
     <div id="sound-project-workbench" data-lab-workbench>
       <SoundSetup />
       <div data-sound-practice hidden>
@@ -182,7 +182,22 @@ const questions = [
         <thead><tr><th scope="col">Lượt</th><th scope="col">ℓ₁ (cm)</th><th scope="col">ℓ₂ (cm)</th><th scope="col">d (cm)</th></tr></thead>
         <tbody data-sound-rows></tbody>
       </table>
-      <p>Tự tính d = ℓ̄₂ − ℓ̄₁, λ = 2d và v = λf. Đổi chiều dài sang mét trước khi tính v.</p>
+      <section class="sound-inquiry" aria-labelledby="sound-evidence-title">
+        <h4 id="sound-evidence-title">Giải thích bằng số đo của em</h4>
+        <p data-sound-prediction-recap>Chưa ghi dự đoán ở phần Khởi động. Em vẫn có thể giải thích bằng kết quả tự đo.</p>
+        <p data-sound-evidence-empty>Ghi ít nhất một cặp số đo để chọn làm bằng chứng.</p>
+        <form class="sound-inquiry-form" data-sound-evidence hidden>
+          <label for="sound-evidence-pair">Chọn một lượt đo làm bằng chứng</label>
+          <select id="sound-evidence-pair" data-sound-evidence-pair required><option value="">Chọn lượt đã ghi</option></select>
+          <p data-sound-evidence-values>Chọn một lượt để xem lại hai số đo.</p>
+          <label for="sound-evidence-reason">Từ hai số đo đó, em suy ra điều gì? Vì sao phải chọn hai lần âm to liên tiếp?</label>
+          <textarea id="sound-evidence-reason" data-sound-evidence-reason required rows="2" minlength="8" maxlength="280" placeholder="Em kết luận… vì số đo cho thấy…"></textarea>
+          <div class="sound-inquiry-actions"><button type="submit">Lưu lời giải thích</button>
+            <button type="button" data-sound-class-explained title="Chỉ bấm sau khi một học sinh nêu bằng chứng trước lớp">Cả lớp đã giải thích</button></div>
+        </form>
+        <p class="sound-inquiry-feedback" role="status" data-sound-evidence-feedback></p>
+      </section>
+      <p>Sau ba lượt, tự tính d, λ và v rồi đối chiếu kết quả.</p>
       <div class="sound-controls-row"><button type="button" data-sound-reveal aria-expanded="false" aria-controls="sound-result" disabled>Đối chiếu kết quả</button><button type="button" data-sound-export disabled>Tải CSV</button><button type="button" data-sound-undo disabled title="Lùi một lần kéo, chỉnh hoặc ghi số đo">↶ Hoàn tác</button></div>
       <p class="sound-notebook-notice" data-sound-notebook-notice role="status"></p>
       <details class="sound-reset" data-sound-reset-panel hidden>
@@ -201,7 +216,22 @@ const questions = [
         <p data-sound-calculation></p>
         <p data-sound-uncertainty></p>
         <p>Dữ liệu mô phỏng, không phải kết quả đo trong phòng học.</p>
+        <button type="button" data-sound-go-transfer>Sang câu vận dụng ↓</button>
       </div>
+      <section class="sound-inquiry" data-sound-transfer hidden aria-labelledby="sound-transfer-title">
+        <h4 id="sound-transfer-title" tabindex="-1">Vận dụng · Nếu bỏ qua một đỉnh thì sao?</h4>
+        <p>Giữ tần số. Em đo từ lần âm to thứ nhất đến lần thứ ba, nhưng vẫn dùng công thức dành cho hai đỉnh liên tiếp. Kết quả tốc độ sẽ thế nào?</p>
+        <form class="sound-inquiry-form" data-sound-transfer-form>
+          <label for="sound-transfer-choice">Kết quả tính được</label>
+          <select id="sound-transfer-choice" data-sound-transfer-choice required>
+            <option value="">Chọn dự đoán của em</option><option value="same">Không đổi</option><option value="high">Cao gấp đôi</option><option value="low">Thấp còn một nửa</option>
+          </select>
+          <label for="sound-transfer-reason">Lí do</label>
+          <textarea id="sound-transfer-reason" data-sound-transfer-reason required rows="2" minlength="8" maxlength="240" placeholder="Gợi ý: so số khoảng cách giữa các đỉnh."></textarea>
+          <button type="submit">Kiểm tra lựa chọn</button>
+        </form>
+        <p class="sound-inquiry-feedback" data-sound-transfer-feedback role="status"></p>
+      </section>
       <details class="sound-lesson">
         <summary>Sau thí nghiệm, em rút ra gì?</summary>
         <ul>
@@ -285,7 +315,21 @@ const questions = [
     let volume: GainNode | undefined;
     let oscillator: OscillatorNode | undefined;
     let lastInput = Number(input.value);
-    type Run = { l1?: number; trials: Reading[]; trace: Map<number, number>; show: boolean };
+    type Run = {
+      l1?: number; trials: Reading[]; trace: Map<number, number>; show: boolean;
+      explanation?: { pair:number; reason:string; spoken:boolean };
+      transfer?: { choice:string; reason:string };
+    };
+    const sourcePage = root.closest('article');
+    const evidenceForm = q<HTMLFormElement>('evidence');
+    const evidencePair = q<HTMLSelectElement>('evidence-pair');
+    const evidenceReason = q<HTMLTextAreaElement>('evidence-reason');
+    const evidenceFeedback = q('evidence-feedback');
+    const transferChoice = q<HTMLSelectElement>('transfer-choice');
+    const transferReason = q<HTMLTextAreaElement>('transfer-reason');
+    const transferFeedback = q('transfer-feedback');
+    let evidenceFrequency: number | undefined;
+    let evidenceCount = -1;
     const perFrequency = new Map<number, Run>();
     const undoButtons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-sound-undo]'));
     const history: { frequency: number; cm: number; run: Run; entry: string; action: string }[] = [];
@@ -329,7 +373,7 @@ const questions = [
     function audio(f: number, level: number) {
       if (!context || !oscillator || !volume) return;
       const view = root.querySelector<HTMLDialogElement>('[data-lab-projection]');
-      const quiet = document.hidden || (view?.open && ['notebook','questions'].includes(view.dataset.view ?? ''));
+      const quiet = document.hidden || (view?.open && ['notebook','questions','lead'].includes(view.dataset.view ?? ''));
       oscillator.frequency.setTargetAtTime(f, context.currentTime, .03);
       // Soft start/stop; relative level, not a calibrated loudness.
       volume.gain.setTargetAtTime(on && listen.checked && !quiet ? .042 * Number(amplitude.value) / 100 * level : 0, context.currentTime, .04);
@@ -454,6 +498,43 @@ const questions = [
       draw(sweep ? old : undefined);
       lastInput = Number(input.value);
     }
+    function renderPrediction() {
+      const pred = sourcePage?.querySelector<HTMLInputElement>('[name=sound-challenge-prediction]:checked');
+      const reason = sourcePage?.querySelector<HTMLInputElement>('[data-challenge-reason]')?.value.trim();
+      q('prediction-recap').textContent = pred
+        ? 'Dự đoán ban đầu: ' + (pred.value === 'loud' ? 'Âm sẽ to lên lần nữa.' : 'Âm sẽ nhỏ dần.') + (reason ? ' Lí do: ' + reason : '')
+        : 'Chưa ghi dự đoán ở phần Khởi động. Em vẫn có thể giải thích bằng kết quả tự đo.';
+    }
+    function renderEvidencePair(run: Run) {
+      const row = evidencePair.value === '' ? undefined : run.trials[Number(evidencePair.value)];
+      q('evidence-values').textContent = row
+        ? 'Lượt ' + (Number(evidencePair.value)+1) + ': ℓ₁ = ' + fmt(row.l1) + ' cm; ℓ₂ = ' + fmt(row.l2) + ' cm.'
+        : 'Chọn một lượt để xem lại hai số đo.';
+    }
+    function renderInquiry(f: number, run: Run) {
+      renderPrediction();
+      if (evidenceFrequency !== f || evidenceCount !== run.trials.length) {
+        const restore = evidenceFrequency === f ? evidencePair.value : '';
+        evidencePair.replaceChildren(new Option('Chọn lượt đã ghi',''),...run.trials.map((_,i)=>new Option('Lượt '+(i+1),String(i))));
+        evidencePair.value = run.explanation ? String(run.explanation.pair) : Number(restore) < run.trials.length ? restore : '';
+        if (evidenceFrequency !== f || run.trials.length === 0) {
+          evidenceReason.value = run.explanation?.reason ?? '';
+          transferChoice.value = run.transfer?.choice ?? '';
+          transferReason.value = run.transfer?.reason ?? '';
+          transferFeedback.textContent = '';
+        }
+        evidenceFrequency = f;
+        evidenceCount = run.trials.length;
+      }
+      evidenceForm.hidden = !run.trials.length;
+      q('evidence-empty').hidden = !!run.trials.length;
+      evidenceFeedback.textContent = run.explanation
+        ? run.explanation.spoken ? 'Đã đánh dấu: cả lớp giải thích bằng lượt '+(run.explanation.pair+1)+'.' : 'Đã lưu lời giải thích dựa trên lượt '+(run.explanation.pair+1)+'.'
+        : '';
+      q('transfer').hidden = !run.show || !run.explanation;
+      root.querySelector<HTMLDetailsElement>('.sound-lesson')!.hidden = !run.show || !run.explanation;
+      renderEvidencePair(run);
+    }
     function renderLog() {
       const f = Number(frequency.value);
       const run = state();
@@ -478,7 +559,10 @@ const questions = [
       const result = summarize(f,run.trials);
       record.disabled = !on || !!result;
       record.textContent = result ? 'Đã ghi đủ ba lượt' : run.l1 === undefined ? 'Ghi cực đại thứ nhất (ℓ₁)' : 'Ghi cực đại thứ hai (ℓ₂)';
-      reveal.disabled = !result;
+      if (!result || !run.explanation) run.show = false;
+      reveal.disabled = !result || !run.explanation;
+      reveal.title = !result ? 'Cần đủ ba lượt đo' : !run.explanation ? 'Chọn bằng chứng và giải thích trước' : '';
+      renderInquiry(f,run);
       reveal.setAttribute('aria-expanded', String(run.show && !!result));
       reveal.textContent = run.show && result ? 'Ẩn kết quả đối chiếu' : 'Đối chiếu kết quả';
       q('result').hidden = !run.show || !result;
@@ -573,7 +657,7 @@ const questions = [
     });
     const projection = root.querySelector<HTMLDialogElement>('[data-lab-projection]');
     if (projection) new MutationObserver(() => {
-      if (demoRunning && (!projection.open || ['notebook','questions'].includes(projection.dataset.view ?? ''))) {
+      if (demoRunning && (!projection.open || ['notebook','questions','lead'].includes(projection.dataset.view ?? ''))) {
         stopDemo('Minh họa đã dừng khi đổi màn.');
       } else draw();
     }).observe(projection, {attributes:true,attributeFilter:['data-view','open']});
@@ -715,7 +799,48 @@ const questions = [
         record.click();
       }
     });
-    reveal.addEventListener('click', () => { state().show = !state().show; renderLog(); });
+    sourcePage?.querySelector('[data-sound-challenge]')?.addEventListener('input',renderPrediction);
+    evidencePair.addEventListener('change',()=>renderEvidencePair(state()));
+    function keepExplanation(spoken: boolean) {
+      const run=state();
+      const pair=Number(evidencePair.value), reason=evidenceReason.value.trim();
+      if (evidencePair.value === '' || !run.trials[pair]) {
+        evidenceFeedback.textContent='Chọn một lượt đo làm bằng chứng trước.';
+        evidencePair.focus();
+        return;
+      }
+      if (!spoken && reason.length < 8) {
+        evidenceFeedback.textContent='Viết ít nhất một ý ngắn giải thích bằng hai số đo.';
+        evidenceReason.focus();
+        return;
+      }
+      run.explanation={pair, reason, spoken};
+      renderLog();
+    }
+    evidenceForm.addEventListener('submit',event=>{event.preventDefault();keepExplanation(false);});
+    q('class-explained').addEventListener('click',()=>keepExplanation(true));
+    reveal.addEventListener('click', () => {
+      if (reveal.disabled) return;
+      state().show = !state().show; renderLog();
+      if (state().show) q('result').scrollIntoView({block:'nearest'});
+    });
+    q('go-transfer').addEventListener('click',()=>{
+      const title = root.querySelector<HTMLElement>('#sound-transfer-title')!;
+      title.focus({preventScroll:true});
+      title.scrollIntoView({block:'nearest'});
+    });
+    q<HTMLFormElement>('transfer-form').addEventListener('submit',event=>{
+      event.preventDefault();
+      const choice=transferChoice.value, reason=transferReason.value.trim();
+      if (!choice || reason.length < 8) {
+        transferFeedback.textContent='Chọn một kết quả và ghi lí do trước khi kiểm tra.';
+        return;
+      }
+      state().transfer={choice,reason};
+      transferFeedback.textContent=choice === 'high'
+        ? 'Đúng về kết quả. Từ đỉnh 1 đến đỉnh 3 có hai khoảng nửa bước sóng. Gán khoảng gấp đôi này cho λ/2 sẽ làm v tính được cao gấp đôi. Hãy đối chiếu với lí do em viết.'
+        : 'Chưa khớp. Giữa đỉnh 1 và đỉnh 3 có bao nhiêu khoảng bằng khoảng từ đỉnh 1 đến đỉnh 2? Thử lại trước khi xem lời giải.';
+    });
     q('reset').addEventListener('click', () => {
       remember('xóa số đo');
       perFrequency.delete(Number(frequency.value));
@@ -743,6 +868,18 @@ const questions = [
   .sound-practice-heading { display:flex; gap:.4rem .75rem; flex-wrap:wrap; align-items:center; justify-content:space-between; margin-bottom:.35rem; }
   :global(.lesson-text) .sound-practice-heading h3 { margin:.1rem 0; font-size:1.12em; }
   .sound-practice-heading button { min-height:44px; border:1px solid #80a89b; border-radius:.35rem; padding:.26rem .55rem; background:#f4faf7; font:inherit; color:var(--ink); font-size:.85em; }
+  .sound-inquiry { margin:.48rem 0; padding:.5rem .66rem; border:1px solid #9dbeb0; border-radius:.45rem; background:#eef8f3; }
+  :global(.lesson-text) .sound-inquiry :is(h4,p) { margin:.18rem 0 .36rem; }
+  .sound-inquiry-form:not([hidden]) { display:grid; gap:.25rem; }
+  .sound-inquiry-form label { font-weight:680; }
+  .sound-inquiry-form textarea { box-sizing:border-box; width:100%; padding:.32rem .48rem; border:1px solid #789e91; border-radius:.28rem; font:inherit; background:#fff; color:#183b31; }
+  .sound-inquiry-form select { justify-self:start; }
+  .sound-inquiry-form button { justify-self:start; }
+  .sound-inquiry-actions { display:flex; flex-wrap:wrap; gap:.35rem; }
+  [data-sound-class-explained] { display:none; }
+  :global(.lab-projection) [data-sound-class-explained] { display:inline-block; }
+  .sound-inquiry-feedback:empty { display:none; }
+  .sound-inquiry-feedback { font-weight:680; }
   .sound-lesson { margin-top:.55rem; padding:.35rem .45rem; border:1px solid #b5cbbf; border-radius:.36rem; background:#f0f8f4; }
   .sound-lesson summary { cursor:pointer; font-weight:750; }
   .sound-guide { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(13rem,1fr); gap:.65rem 1rem; align-items:center; padding:.63rem .85rem; border:1px solid #7eb2a0; border-left:5px solid #166653; border-radius:.6rem; background:#eef8f4; }
